@@ -637,7 +637,7 @@ export default function ProductDetailPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={activeImage}
-                  alt={product.name}
+                  alt={product.name ? `Sản phẩm: ${product.name}` : 'Sản phẩm'}
                   className="w-full h-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
                 />
               ) : (
@@ -670,7 +670,11 @@ export default function ProductDetailPage() {
                       activeImage === img ? 'border-p-s600 shadow-md ring-2 ring-p-s100' : 'border-gray-200 opacity-60 hover:opacity-100'
                     }`}
                   >
-                    <img src={img} alt={`thumb-${i}`} className="w-full h-full object-cover" />
+                    <img
+                      src={img}
+                      alt={`Thumbnail ảnh sản phẩm ${product.name}, vị trí ${i + 1}`}
+                      className="w-full h-full object-cover"
+                    />
                   </button>
                 ))}
               </div>

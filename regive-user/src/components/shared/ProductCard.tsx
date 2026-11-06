@@ -23,7 +23,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow }) =
       <div className={`relative h-48 w-full overflow-hidden ${hasImage ? '' : 'bg-gradient-to-br from-p-s100 to-p-s200'}`}>
         {hasImage ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+          <img src={product.images[0]} alt={product.name} title={product.name.length > 30 ? product.name : undefined} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2.5">
             <Package className="w-14 h-14 text-p-s500 stroke-[1.5]" />
@@ -37,7 +37,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow }) =
           {!inStock && <span className="px-2 py-0.5 rounded-full bg-n-s900/60 backdrop-blur-md text-white text-[10px] font-bold">Hết hàng</span>}
         </div>
         <Link href={`/marketplace/${product._id}`} className="no-underline">
-          <div className="absolute inset-0 bg-n-s900/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-[5]">
+          <div className="absolute inset-0 bg-n-s900/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-[5]" title={`Xem chi tiết sản phẩm ${product.name}`}>
             <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/95 backdrop-blur-md text-n-s900 text-xs font-bold shadow-md"><Package className="w-4 h-4" /> Xem chi tiết</span>
           </div>
         </Link>
@@ -50,7 +50,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onBuyNow }) =
             {hasAi && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-p-s50 border border-p-s200/50 text-[10px] font-bold text-p-s700"><Sparkles className="w-3 h-3" /> AI ✓</span>}
           </div>
           <Link href={`/marketplace/${product._id}`} className="no-underline block mt-1">
-            <h3 className="text-base font-bold text-n-s900 leading-snug mb-2 line-clamp-2 hover:text-p-s700 transition-colors">{product.name}</h3>
+            <h3
+              className="text-base font-bold text-n-s900 leading-snug mb-2 line-clamp-2 hover:text-p-s700 transition-colors"
+              title={product.name}
+            >
+              {product.name}
+            </h3>
           </Link>
           {hasCampaign && (
             <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-w-s50/70 border border-w-s200/40 mb-1.5">

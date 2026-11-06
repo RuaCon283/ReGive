@@ -173,7 +173,12 @@ export default function AiReviewPage() {
             {product?.images?.length ? (
               <div className="mb-4 flex gap-2 overflow-x-auto">
                 {product.images.map((src) => (
-                  <img key={src} src={src} alt={`Ảnh sản phẩm ${product?.name || ''}`} className="h-36 w-36 rounded-2xl object-cover" />
+                  <img
+              key={src}
+              src={src}
+              alt={product.name ? `Ảnh sản phẩm: ${product.name}` : 'Ảnh sản phẩm'}
+              className="h-36 w-36 rounded-2xl object-cover"
+            />
                 ))}
               </div>
             ) : (
