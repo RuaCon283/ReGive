@@ -1,0 +1,409 @@
+﻿/**
+ * ReGive — Seed dữ liệu cào từ Chợ Tốt + GoFundMe
+ *
+ * Cách chạy: cd backend && node src/scripts/seed-scraped.js
+ *
+ * Nguồn:
+ *   1. Chợ Tốt (chotot.com) — Sản phẩm second-hand → Product model
+ *   2. GoFundMe (gofundme.com) — Chiến dịch từ thiện → Campaign model
+ *
+ * Nếu API bị chặn → dùng fallback data dựa trên cấu trúc thật.
+ */
+require('dotenv').config();
+
+const { connectDb } = require('../config/db');
+const fs = require('fs');
+const path = require('path');
+
+const Campaign = require('../models/Campaign');
+const Product = require('../models/Product');
+const User = require('../models/User');
+const {
+  ROLES, CAMPAIGN_STATUS, PRODUCT_STATUS,
+  PRODUCT_CONDITION, PRODUCT_QUALITY,
+} = require('../constants/enums');
+const { getExtraProducts, getExtraCampaigns } = require('./seed-scraped-extra');
+
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function cleanText(t) { return t ? String(t).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() : ''; }
+function parseVND(p) { if (typeof p === 'number') return p; return parseInt(String(p || '0').replace(/[^\d]/g, '')) || 0; }
+
+// ─── CHỢ TỐT SCRAPER ────────────────────────────────────────────────────────
+const CHOTOT_API = 'https://gateway.chotot.com/v1/public/ad-listing';
+
+const CHOTOT_CATEGORY_MAP = {
+  '2100': 'clothing', '2101': 'clothing', '2102': 'clothing', '2103': 'clothing',
+  '1000': 'electronics', '1001': 'electronics', '1002': 'electronics',
+  '63': 'books', '2200': 'bags', '3000': 'toys', '4000': 'home', default: 'other',
+};
+
+function mapChototCondition(c) {
+  const s = String(c || '').toLowerCase();
+  if (s.includes('mới') || s.includes('new')) return PRODUCT_CONDITION.NEW;
+  if (s.includes('như mới') || s.includes('like new')) return PRODUCT_CONDITION.LIKE_NEW;
+  if (s.includes('tốt') || s.includes('good')) return PRODUCT_CONDITION.GOOD;
+  if (s.includes('trầy') || s.includes('fair')) return PRODUCT_CONDITION.FAIR;
+  if (s.includes('hỏng') || s.includes('hư')) return PRODUCT_CONDITION.DAMAGED;
+  return PRODUCT_CONDITION.GOOD;
+}
+
+function mapChototQuality(cond) {
+  const c = mapChototCondition(cond);
+  if ([PRODUCT_CONDITION.NEW, PRODUCT_CONDITION.LIKE_NEW].includes(c)) return PRODUCT_QUALITY.HIGH;
+  if ([PRODUCT_CONDITION.GOOD, PRODUCT_CONDITION.FAIR].includes(c)) return PRODUCT_QUALITY.MEDIUM;
+  return PRODUCT_QUALITY.LOW;
+}
+
+async function fetchChototProducts(categoryId, region, limit = 20) {
+  const url = `${CHOTOT_API}?category_id=${categoryId}&region=${region}&limit=${limit}&page=1`;
+  console.log(`  → Cào Chợ Tốt: category=${categoryId}, region=${region}...`);
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 10000);
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Accept': 'application/json' },
+    });
+    clearTimeout(t);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const ads = data.ads || [];
+    // Filter: chi giu SP second-hand, bo nha/xe/tuyen dung/thu cung
+    const SKIP = ['tuyen', 'can ho', 'chung cu', 'nha dat', 'dat nen', 'cho thue', 'oto', 'cu gay', 'chim canh'];
+    const filtered = ads.filter(ad => {
+      const price = parseVND(ad.price);
+      const title = String(ad.subject || ad.title || '').toLowerCase();
+      return price > 0 && price <= 50000000 && !SKIP.some(p => title.includes(p));
+    });
+    console.log(`  -> Loc con ${filtered.length} SP hop le`);
+    console.log(`  ✓ Lấy ${ads.length} SP từ Chợ Tốt`);
+    return filtered.map(ad => ({
+      name: cleanText(ad.subject || ad.title || 'Sản phẩm'),
+      description: cleanText(ad.body || ad.description || ''),
+      price: parseVND(ad.price),
+      images: (ad.images || []).map(img => typeof img === 'string' ? img : `https://img.chotot.com/${img}`),
+      condition: mapChototCondition(ad.condition),
+      quality: mapChototQuality(ad.condition),
+      category: CHOTOT_CATEGORY_MAP[ad.category_id] || 'other',
+    }));
+  } catch (err) {
+    console.log(`  ✗ Lỗi: ${err.message}. Dùng fallback.`);
+    return null;
+  }
+}
+
+// ─── GOFUNDME SCRAPER ───────────────────────────────────────────────────────
+async function fetchGofundmeCampaign(slug) {
+  const url = `https://gateway.gofundme.com/web-gateway/v1/feed/${slug}`;
+  console.log(`  → Cào GoFundMe: ${slug}...`);
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 10000);
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Accept': 'application/json' },
+    });
+    clearTimeout(t);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const f = data.fundraiser || data.campaign || data;
+    console.log(`  ✓ Lấy campaign: ${f.title || slug}`);
+    return {
+      title: cleanText(f.title || f.name || 'Chiến dịch'),
+      description: cleanText(f.story || f.description || ''),
+      shortDescription: cleanText((f.story || '').slice(0, 200)),
+      goal: cleanText(f.goal || 'Gây quỹ từ thiện'),
+      targetAmount: parseVND(f.target_amount || f.goal_amount || 0),
+      raisedAmount: parseVND(f.current_amount || f.donations_total || 0),
+      bannerImage: f.image_url || f.picture_url || '',
+      organization: cleanText(f.organizer_name || f.organizer || ''),
+      location: f.location?.city ? `${f.location.city}, ${f.location.state || ''}` : 'Việt Nam',
+      category: mapGfmCategory(f.category || ''),
+    };
+  } catch (err) {
+    console.log(`  ✗ Lỗi: ${err.message}. Dùng fallback.`);
+    return null;
+  }
+}
+
+function mapGfmCategory(c) {
+  const s = String(c || '').toLowerCase();
+  if (s.includes('education')) return 'education';
+  if (s.includes('medical')) return 'healthcare';
+  if (s.includes('emergency')) return 'disaster_relief';
+  if (s.includes('children')) return 'children';
+  if (s.includes('environment')) return 'environment';
+  return 'chung';
+}
+
+// ─── FALLBACK PRODUCTS (dựa trên cấu trúc thật Chợ Tốt) ─────────────────────
+function getFallbackProducts() {
+  return [
+    { name: 'Áo khoác gió nam 2 lớp chống nước', description: 'Áo khoác gió nam 2 lớp polyester chống nước, lót lưới thoáng khí. Size L, màu xanh đen, mới mặc vài lần.', price: 150000, images: ['https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.LIKE_NEW, quality: PRODUCT_QUALITY.HIGH, category: 'clothing' },
+    { name: 'Váy liền thân hoa nhí vintage', description: 'Váy liền thân họa tiết hoa nhí vintage, vải voan mềm mát. Size M, mặc 2 lần đi tiệc.', price: 120000, images: ['https://images.unsplash.com/photo-1595777438836-9bf5c4bed657?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.LIKE_NEW, quality: PRODUCT_QUALITY.HIGH, category: 'clothing' },
+    { name: 'Quần jeans nam Levi s 501 Original', description: 'Quần jeans Levi s 501 Original Fit, màu xanh đậm. Size 32, form chuẩn, không bạc màu nhiều.', price: 180000, images: ['https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.GOOD, quality: PRODUCT_QUALITY.MEDIUM, category: 'clothing' },
+    { name: 'Áo sơ mi nữ công sở Zara', description: 'Áo sơ mi nữ Zara màu trắng, cotton pha polyester, form slim fit. Size S, còn mới 90%.', price: 95000, images: ['https://images.unsplash.com/photo-1598032895455-1e66aaa0e42f?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.GOOD, quality: PRODUCT_QUALITY.MEDIUM, category: 'clothing' },
+    { name: 'Tai nghe Bluetooth Sony WH-1000XM4', description: 'Tai nghe chống ồn Sony WH-1000XM4, màu đen. Hoạt động tốt 100%, pin 20+ tiếng. Vết xước nhỏ không ảnh hưởng.', price: 2800000, images: ['https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.GOOD, quality: PRODUCT_QUALITY.HIGH, category: 'electronics' },
+    { name: 'iPad Air 4 64GB WiFi', description: 'iPad Air 4 2020, 64GB, WiFi, màu xanh green. Màn hình đẹp, pin khỏe. Có sạc cáp.', price: 6500000, images: ['https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.GOOD, quality: PRODUCT_QUALITY.HIGH, category: 'electronics' },
+    { name: 'Loa Bluetooth JBL Flip 5', description: 'Loa JBL Flip 5 chống nước IPX7, bass mạnh. Pin 12 tiếng. Vết trầy nhẹ ở đáy.', price: 850000, images: ['https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.GOOD, quality: PRODUCT_QUALITY.MEDIUM, category: 'electronics' },
+    { name: 'Bàn phím cơ Keychron K2 RGB', description: 'Bàn phím cơ không dây Keychron K2 75%, switch Brown, LED RGB. Bluetooth + USB-C. Mới dùng 3 tháng.', price: 1200000, images: ['https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.LIKE_NEW, quality: PRODUCT_QUALITY.HIGH, category: 'electronics' },
+    { name: 'Bộ sách Harry Potter tiếng Việt (7 tập)', description: 'Trọn bộ 7 tập Harry Potter NXB Trẻ. Sách cũ còn nguyên vẹn, không rách trang.', price: 250000, images: ['https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.FAIR, quality: PRODUCT_QUALITY.MEDIUM, category: 'books' },
+    { name: 'Sách Đắc Nhân Tâm — Dale Carnegie', description: 'Sách Đắc Nhân Tâm bản dịch mới NXB Tổng Hợp. Gáy hơi nhăn, nội dung còn mới.', price: 45000, images: ['https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.GOOD, quality: PRODUCT_QUALITY.MEDIUM, category: 'books' },
+    { name: 'Giáo trình Toán Cao Cấp — ĐH Bách Khoa', description: 'Giáo trình Toán năm 1-2. Sách photo, có ghi chú bút chì (tẩy được).', price: 30000, images: ['https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.FAIR, quality: PRODUCT_QUALITY.LOW, category: 'books' },
+    { name: 'Balo laptop chống nước Mark Ryden', description: 'Balo laptop 15.6 inch Mark Ryden, nhiều ngăn. Khóa tốt, vải dù bền. Đeo đi làm 6 tháng.', price: 280000, images: ['https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.GOOD, quality: PRODUCT_QUALITY.MEDIUM, category: 'bags' },
+    { name: 'Túi xách nữ da PU Mango', description: 'Túi Mango da PU màu nâu bò. Dây đeo điều chỉnh. Vết xước nhẹ ở góc.', price: 350000, images: ['https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.GOOD, quality: PRODUCT_QUALITY.MEDIUM, category: 'bags' },
+    { name: 'Bộ LEGO City 60215 — Trạm cứu hỏa', description: 'LEGO City 60215 đủ 100% mảnh ghép + hướng dẫn. Hộp hơi móp góc, bên trong còn mới.', price: 320000, images: ['https://images.unsplash.com/photo-1587654780291-39c9404d7dd0?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.LIKE_NEW, quality: PRODUCT_QUALITY.HIGH, category: 'toys' },
+    { name: 'Gấu bông Teddy Bear 80cm', description: 'Gấu bông Teddy Bear nâu, cao 80cm. Lông mềm, không rách. Đã giặt sạch.', price: 120000, images: ['https://images.unsplash.com/photo-1563396983906-b3795482a59a?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.GOOD, quality: PRODUCT_QUALITY.MEDIUM, category: 'toys' },
+    { name: 'Nồi cơm điện Toshiba 1.8L', description: 'Nồi Toshiba RC-10NMFV 1.8L, lòng nồi chống dính tốt. Nấu chín đều. Vài vết trầy vỏ.', price: 350000, images: ['https://images.unsplash.com/photo-1585515320310-259814833e62?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.GOOD, quality: PRODUCT_QUALITY.MEDIUM, category: 'home' },
+    { name: 'Bộ ấm trà sứ Minh Châu hoa đào', description: 'Bộ ấm trà sứ 6 chén hoa đào. Còn nguyên vẹn không sứt mẻ, men sáng bóng.', price: 180000, images: ['https://images.unsplash.com/photo-1556679343-c7304c050365?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.LIKE_NEW, quality: PRODUCT_QUALITY.HIGH, category: 'home' },
+    { name: 'Máy xay sinh tố Philips HR2115', description: 'Máy xay Philips 600W, cối 1.5L. Lưỡi dao sắc, xay tốt. Nút chỉnh hơi cứng.', price: 250000, images: ['https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.FAIR, quality: PRODUCT_QUALITY.MEDIUM, category: 'home' },
+    { name: 'Đồng hồ treo tường gỗ vintage 40cm', description: 'Đồng hồ khung gỗ vintage 40cm. Kim chạy chính xác, pin mới.', price: 200000, images: ['https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.GOOD, quality: PRODUCT_QUALITY.MEDIUM, category: 'home' },
+    { name: 'Áo hoodie unisex màu be oversize', description: 'Áo hoodie unisex màu be form oversize, vải nỉ bông mềm. Size free, mới mặc 3 lần.', price: 165000, images: ['https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80'], condition: PRODUCT_CONDITION.LIKE_NEW, quality: PRODUCT_QUALITY.HIGH, category: 'clothing' },
+  ];
+}
+
+// ─── FALLBACK CAMPAIGNS (dựa trên cấu trúc thật GoFundMe) ───────────────────
+function getFallbackCampaigns() {
+  const now = new Date();
+  const future = (d) => new Date(now.getTime() + d * 86400000);
+  const past = (d) => new Date(now.getTime() - d * 86400000);
+  return [
+    {
+      title: 'Áo Ấm Mùa Đông Cho Trẻ Em Vùng Cao Hà Giang',
+      description: 'Mùa đông Hà Giang nhiệt độ xuống dưới 5 độ C, hàng trăm em nhỏ dân tộc Mông, Dao tại các bản làng vùng cao huyện Đồng Văn, Mèo Vạc không có đủ quần áo ấm. Chiến dịch quyên góp áo khoác, chăn ấm, giày dép cho 500 em nhỏ tại 10 điểm trường.',
+      shortDescription: 'Quyên góp áo ấm, chăn, giày dép cho 500 em nhỏ vùng cao Hà Giang.',
+      goal: 'Mua áo ấm, chăn, giày dép cho 500 em nhỏ vùng cao',
+      targetAmount: 150000000, raisedAmount: 87500000,
+      bannerImage: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=80',
+      organization: 'Hội Từ Thiện Tuổi Trẻ Việt Nam', location: 'Đồng Văn, Hà Giang',
+      category: 'children', urgency: 'urgent',
+      startDate: past(15), endDate: future(45),
+      tags: ['áo ấm', 'hà giang', 'trẻ em', 'mùa đông'],
+      targetItems: [{ name: 'Áo khoác ấm', targetQty: 500, receivedQty: 200, unit: 'cái' }, { name: 'Chăn bông', targetQty: 300, receivedQty: 100, unit: 'cái' }, { name: 'Giày dép', targetQty: 500, receivedQty: 150, unit: 'đôi' }],
+      impactSummary: '500 em nhỏ được giữ ấm, giảm bệnh hô hấp và đến trường đều đặn.',
+      beneficiaryCount: 500, beneficiaryUnit: 'em nhỏ',
+    },
+    {
+      title: 'Nước Sạch Cho Bà Con Vùng Hạn Hán Ninh Thuận',
+      description: 'Ninh Thuận đang trải qua đợt hạn hán nghiêm trọng nhất 10 năm. Hàng ngàn hộ tại huyện Bác Ái, Thuận Bắc thiếu nước sinh hoạt. Chiến dịch lắp hệ thống lọc nước cho 3 thôn bản, phục vụ 200 hộ hơn 800 nhân khẩu.',
+      shortDescription: 'Lắp hệ thống lọc nước cho 200 hộ vùng hạn hán Ninh Thuận.',
+      goal: 'Lắp 3 hệ thống lọc nước 5000L/ngày',
+      targetAmount: 250000000, raisedAmount: 162000000,
+      bannerImage: 'https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=1200&q=80',
+      organization: 'Quỹ Nước Sạch Việt Nam', location: 'Bác Ái, Ninh Thuận',
+      category: 'environment', urgency: 'emergency',
+      startDate: past(20), endDate: future(40),
+      tags: ['nước sạch', 'ninh thuận', 'hạn hán'],
+      targetItems: [{ name: 'Máy lọc nước', targetQty: 3, receivedQty: 1, unit: 'bộ' }, { name: 'Ống dẫn nước', targetQty: 2000, receivedQty: 800, unit: 'mét' }],
+      impactSummary: '800 nhân khẩu có nước sạch, giảm bệnh tật.',
+      beneficiaryCount: 800, beneficiaryUnit: 'nhân khẩu',
+    },
+    {
+      title: 'Tủ Sách Tri Thức Cho Trường Học Nông Thôn Quảng Nam',
+      description: 'Thư viện trường Tiểu học Nam Trà My chỉ có 100 đầu sách cũ 10 năm. 300 em thiếu sách giáo khoa, truyện thiếu nhi. Quyên góp sách và gây quỹ mua kệ sách mới.',
+      shortDescription: 'Quyên góp sách cho 300 em học sinh Nam Trà My, Quảng Nam.',
+      goal: 'Quyên góp 2000 đầu sách + trang bị thư viện',
+      targetAmount: 80000000, raisedAmount: 52000000,
+      bannerImage: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1200&q=80',
+      organization: 'Nhóm Tình Nguyện Sách Hay', location: 'Nam Trà My, Quảng Nam',
+      category: 'education', urgency: 'normal',
+      startDate: past(10), endDate: future(50),
+      tags: ['sách', 'thư viện', 'quảng nam', 'học sinh'],
+      targetItems: [{ name: 'Sách giáo khoa', targetQty: 500, receivedQty: 200, unit: 'cuốn' }, { name: 'Truyện thiếu nhi', targetQty: 800, receivedQty: 350, unit: 'cuốn' }],
+      impactSummary: '300 em có thư viện 2000+ đầu sách.',
+      beneficiaryCount: 300, beneficiaryUnit: 'học sinh',
+    },
+    {
+      title: 'Bữa Cơm Yêu Thương — Bệnh Viện Nhi TW',
+      description: 'Mỗi ngày hàng trăm gia đình bệnh nhi từ tỉnh xa đến điều trị, bữa ăn thiếu thốn. Tài trợ 1000 suất cơm miễn phí/tháng trong 3 tháng cho phụ huynh và bệnh nhi nội trú.',
+      shortDescription: '3000 suất cơm miễn phí cho gia đình bệnh nhi Bệnh viện Nhi TW.',
+      goal: '1000 suất/tháng x 3 tháng = 3000 suất',
+      targetAmount: 120000000, raisedAmount: 95000000,
+      bannerImage: 'https://images.unsplash.com/photo-1567521464027-f127ff144326?auto=format&fit=crop&w=1200&q=80',
+      organization: 'Nhóm Bếp Yêu Thương Hà Nội', location: 'Đống Đa, Hà Nội',
+      category: 'poverty_alleviation', urgency: 'normal',
+      startDate: past(5), endDate: future(85),
+      tags: ['bữa cơm', 'bệnh viện', 'bệnh nhi'],
+      targetItems: [{ name: 'Suất cơm', targetQty: 3000, receivedQty: 1200, unit: 'suất' }],
+      impactSummary: '3000 suất cơm giúp gia đình bệnh nhi giảm gánh nặng.',
+      beneficiaryCount: 1000, beneficiaryUnit: 'lượt',
+    },
+    {
+      title: 'Cứu Trợ Đồng Bào Lũ Lụt Miền Trung',
+      description: 'Bão số 5 gây lũ lụt tại Quảng Trị, Thừa Thiên Huế. Hàng ngàn nhà ngập, nhiều gia đình mất tài sản. Quyên góp nhu yếu phẩm hỗ trợ 300 hộ bị ảnh hưởng nặng.',
+      shortDescription: 'Hỗ trợ khẩn cấp 300 hộ dân lũ lụt Quảng Trị, Thừa Thiên Huế.',
+      goal: 'Hỗ trợ lương thực 300 hộ trong 1 tháng',
+      targetAmount: 200000000, raisedAmount: 178000000,
+      bannerImage: 'https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=1200&q=80',
+      organization: 'Ban Cứu Trợ Miền Trung ReGive', location: 'Quảng Trị, Thừa Thiên Huế',
+      category: 'disaster_relief', urgency: 'emergency',
+      startDate: past(3), endDate: future(27),
+      tags: ['lũ lụt', 'cứu trợ', 'miền trung', 'khẩn cấp'],
+      targetItems: [{ name: 'Gói nhu yếu phẩm', targetQty: 300, receivedQty: 180, unit: 'gói' }, { name: 'Đèn pin năng lượng', targetQty: 200, receivedQty: 80, unit: 'cái' }],
+      impactSummary: '300 hộ vượt qua khó khăn sau lũ.',
+      beneficiaryCount: 300, beneficiaryUnit: 'hộ',
+    },
+    {
+      title: 'Học Bổng Vượt Khó Cho Sinh Viên Mồ Côi',
+      description: 'Học bổng dài hạn cho sinh viên mồ côi toàn quốc. Mỗi suất 5 triệu/học kỳ, 2 học kỳ/năm. Đối tượng: năm 1-3, GPA >= 2.5, hoàn cảnh khó khăn.',
+      shortDescription: '50 suất học bổng 10 triệu/năm cho sinh viên mồ côi.',
+      goal: '50 suất x 10 triệu = 500 triệu/năm',
+      targetAmount: 500000000, raisedAmount: 215000000,
+      bannerImage: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80',
+      organization: 'Quỹ Học Bổng ReGive', location: 'Toàn quốc',
+      category: 'education', urgency: 'normal',
+      startDate: past(30), endDate: future(150),
+      tags: ['học bổng', 'sinh viên', 'mồ côi'],
+      targetItems: [{ name: 'Suất học bổng', targetQty: 50, receivedQty: 22, unit: 'suất' }],
+      impactSummary: '50 sinh viên hoàn thành đại học.',
+      beneficiaryCount: 50, beneficiaryUnit: 'sinh viên',
+    },
+    {
+      title: 'Khám Chữa Bệnh Miễn Phí Cho Người Già Neo Đơn',
+      description: 'Phối hợp Bệnh viện Quận 8 tổ chức khám miễn phí cho 200 người già neo đơn, vô gia cư tại TP.HCM. Khám tổng quát, thử máu, phát thuốc và tư vấn sức khỏe.',
+      shortDescription: 'Khám bệnh phát thuốc miễn phí cho 200 người già TP.HCM.',
+      goal: 'Khám + phát thuốc cho 200 người',
+      targetAmount: 60000000, raisedAmount: 42000000,
+      bannerImage: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80',
+      organization: 'Đoàn Bác Sĩ Tình Nguyện ReGive', location: 'Quận 8, TP.HCM',
+      category: 'healthcare', urgency: 'normal',
+      startDate: past(8), endDate: future(22),
+      tags: ['khám bệnh', 'miễn phí', 'người già', 'y tế'],
+      targetItems: [{ name: 'Bộ thuốc', targetQty: 200, receivedQty: 80, unit: 'bộ' }, { name: 'Phiếu khám', targetQty: 200, receivedQty: 100, unit: 'phiếu' }],
+      impactSummary: '200 người già được khám và cấp thuốc.',
+      beneficiaryCount: 200, beneficiaryUnit: 'người',
+    },
+  ];
+}
+
+
+// ─── ĐỌC JSON TỪ PYTHON SCRAPER ─────────────────────────────────────────────
+function readScrapedJSON(filename) {
+  const filepath = path.join(__dirname, 'data', filename);
+  try {
+    if (fs.existsSync(filepath)) {
+      const data = JSON.parse(fs.readFileSync(filepath, 'utf8'));
+      console.log(`  ✓ Đọc ${data.length} items từ ${filename}`);
+      return data;
+    }
+  } catch (e) {
+    console.log(`  ✗ Lỗi đọc ${filename}: ${e.message}`);
+  }
+  return [];
+}
+
+// ─── MAIN SEED ──────────────────────────────────────────────────────────────
+async function seedScraped() {
+  await connectDb();
+  console.log('=== REGIVE: SEED TỪ CHỢ TỐT + GOFUNDME ===\n');
+
+  const admin = await User.findOne({ role: ROLES.ADMIN });
+  const employee = await User.findOne({ role: ROLES.EMPLOYEE });
+  const creatorId = admin?._id || employee?._id;
+  if (!creatorId) { console.error('Chạy npm run seed trước.'); process.exit(1); }
+
+  // ── PHẦN 1: CAMPAIGNS ──
+  console.log('--- PHẦN 1: CHIẾN DỊCH (GoFundMe) ---\n');
+  const slugs = ['help-families-in-need', 'education-for-all', 'disaster-relief-fund'];
+  let scraped = [];
+  for (const s of slugs) { const r = await fetchGofundmeCampaign(s); if (r) scraped.push(r); await sleep(500); }
+
+  const campList = (scraped.length > 0 ? scraped : getFallbackCampaigns()).concat(getExtraCampaigns());
+  console.log(`\nNạp ${campList.length} chiến dịch...\n`);
+
+  const camps = [];
+  for (const d of campList) {
+    const ex = await Campaign.findOne({ title: d.title });
+    if (ex) { console.log(`  ⊘ Tồn tại: "${d.title}"`); camps.push(ex); continue; }
+    const c = await Campaign.create({
+      title: d.title, shortDescription: d.shortDescription || '', description: d.description,
+      goal: d.goal || d.title, location: d.location || 'Việt Nam',
+      startDate: d.startDate || new Date(), endDate: d.endDate || future(90),
+      status: CAMPAIGN_STATUS.ACTIVE, urgency: d.urgency || 'normal',
+      targetAmount: d.targetAmount || 0, raisedAmount: d.raisedAmount || 0,
+      beneficiaryCount: d.beneficiaryCount || 0, beneficiaryUnit: d.beneficiaryUnit || 'người',
+      impactSummary: d.impactSummary || '', category: d.category || 'chung',
+      bannerImage: d.bannerImage || '', organization: d.organization || 'ReGive',
+      tags: d.tags || [], targetItems: d.targetItems || [],
+      faqs: [
+        { question: 'Làm thế nào để quyên góp?', answer: 'Quyên góp trực tiếp trên trang chiến dịch.' },
+        { question: 'Tiền sử dụng thế nào?', answer: '100% đúng mục đích, sao kê minh bạch.' },
+      ],
+      timeline: [
+        { phase: '1', date: 'Tuần 1', title: 'Tiếp nhận', description: 'Nhận quyên góp.', status: 'completed' },
+        { phase: '2', date: 'Tuần 2-4', title: 'Chuẩn bị', description: 'Mua vật phẩm.', status: 'in_progress' },
+        { phase: '3', date: 'Tuần 5-6', title: 'Phát trực tiếp', description: 'Trao tận tay.', status: 'upcoming' },
+      ],
+      createdBy: creatorId,
+    });
+    console.log(`  ✓ "${c.title}" — ${c.raisedAmount.toLocaleString('vi-VN')}/${c.targetAmount.toLocaleString('vi-VN')}đ`);
+    camps.push(c);
+  }
+
+  // ── PHẦN 2: PRODUCTS ──
+  console.log('\n--- PHẦN 2: SẢN PHẨM (Chợ Tốt) ---\n');
+  const cats = [{ id: '2100', n: 'Thời trang' }, { id: '1000', n: 'Điện tử' }, { id: '63', n: 'Sách' }];
+  let scrapedP = [];
+  for (const c of cats) { const r = await fetchChototProducts(c.id, '2', 5); if (r) scrapedP.push(...r); await sleep(500); }
+
+  // Đọc dữ liệu thật từ Python scraper (nếu có)
+  // Neu muon dung data that, bo comment dong duoi:
+  // const prodList = scrapedP.length >= 10 ? scrapedP : getFallbackProducts();
+  const scrapedProducts = readScrapedJSON('chotot_products.json');
+  const prodList = scrapedProducts.length > 0
+    ? scrapedProducts.concat(getFallbackProducts()).concat(getExtraProducts())
+    : getFallbackProducts().concat(getExtraProducts());
+  console.log(  → Tổng: \ sản phẩm (\ thật + \ fallback));
+  console.log(`\nNạp ${prodList.length} sản phẩm...\n`);
+
+  // Map category → campaign
+  const catToCamp = {};
+  camps.forEach(c => { const m = { children: 'clothing', education: 'books', environment: 'home', healthcare: 'electronics', disaster_relief: 'home', poverty_alleviation: 'clothing' }; const k = m[c.category] || c.category; if (!catToCamp[k]) catToCamp[k] = c; });
+
+  const prods = [];
+  for (let i = 0; i < prodList.length; i++) {
+    const d = prodList[i];
+    const sku = `REG-SCRP-${String(i + 1).padStart(3, '0')}`;
+    const ex = await Product.findOne({ sku });
+    if (ex) { console.log(`  ⊘ Tồn tại: "${d.name}"`); prods.push(ex); continue; }
+
+    const camp = catToCamp[d.category] || camps[i % camps.length];
+    const origPrice = Math.round(d.price * 1.5 / 1000) * 1000;
+
+    const p = await Product.create({
+      sku, name: d.name, brand: '', origin: 'Việt Nam', description: d.description,
+      category: d.category, images: d.images && d.images.length ? d.images : ['https://images.unsplash.com/photo-1523275335684-37898b6b089e?auto=format&fit=crop&w=600&q=80'],
+      campaign: camp?._id || null, condition: d.condition, quality: d.quality,
+      originalPrice: origPrice, suggestedPrice: d.price, price: d.price, currency: 'VND',
+      tags: [d.category, 'second-hand', 'quyên góp'],
+      inspectionReport: {
+        conditionDetails: `Sản phẩm qua sử dụng, tình trạng ${d.condition}.`,
+        functionalityStatus: 'Đã kiểm tra hoạt động tốt.',
+        sanitizationStatus: 'Đã khử khuẩn & làm sạch.',
+        inspectedAt: new Date(), inspectorName: 'Chuyên viên ReGive',
+        score: d.quality === PRODUCT_QUALITY.HIGH ? 9.5 : d.quality === PRODUCT_QUALITY.MEDIUM ? 8.0 : 6.5,
+      },
+      donationStory: { donorName: 'Nhà hảo tâm', donorType: 'individual', isAnonymous: true, donorMessage: 'Ủng hộ qua ReGive.', intakeLocation: 'Kho ReGive', receivedAt: new Date() },
+      charityImpact: { directBenefit: `100% tiền bán đóng góp quỹ chiến dịch.`, co2SavedKg: Math.round(Math.random() * 30) / 10, wasteDivertedKg: Math.round(Math.random() * 20) / 10, fundAllocationPercent: 100 },
+      warehouseAndShipping: { storageLocation: `Kệ ${String.fromCharCode(65 + i % 5)}${i + 1}`, packagingType: 'Túi kraft tái chế', shippingOptions: ['Giao toàn quốc'], estimatedDeliveryDays: '2-3 ngày' },
+      suitableForMarketplace: true, reviewed: true, reviewedBy: creatorId, reviewedAt: new Date(),
+      listedOnMarketplace: true, listedAt: new Date(), status: PRODUCT_STATUS.LISTED,
+      stockQuantity: Math.floor(Math.random() * 5) + 1,
+      storageLocation: `Kệ ${String.fromCharCode(65 + i % 5)}${i + 1}`,
+      createdBy: creatorId,
+    });
+    console.log(`  ✓ [${d.category}] "${p.name}" — ${p.price.toLocaleString('vi-VN')}đ`);
+    prods.push(p);
+  }
+
+  console.log('\n=== KẾT QUẢ ===');
+  console.log(`  Chiến dịch: ${camps.length}`);
+  console.log(`  Sản phẩm:  ${prods.length}`);
+  console.log(`  Nguồn:      ${scraped.length > 0 || scrapedP.length > 0 ? 'CÀO THẬT' : 'FALLBACK (cấu trúc thật)'}`);
+  console.log('=== XONG ===\n');
+  process.exit(0);
+}
+
+seedScraped().catch(err => { console.error('Lỗi:', err.message); process.exit(1); });
+
