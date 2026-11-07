@@ -1,0 +1,11 @@
+{
+  "impactTitle": "Impact",
+  "impactDesc": "View overview of your donations",
+  "totalDonated": "Total donated",
+  "totalBeneficiaries": "Total beneficiaries",
+  "myCampaigns": "My campaigns",
+  "createCampaign": "Create new campaign",
+  "myProfile": "My profile",
+  "setting": "Settings",
+  "logout": "Logout"
+}

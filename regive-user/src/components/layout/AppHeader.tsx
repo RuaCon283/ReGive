@@ -1,7 +1,8 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
 import { usePathname, useRouter } from 'next/navigation';
 import { Badge, Drawer } from 'antd';
 import {
@@ -13,8 +14,11 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { notificationService } from '@/services/notificationService';
+import Link from 'next/link';
 
 export const AppHeader: React.FC = () => {
+  const translate = useTranslations("ui");
+
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout, loadUser } = useAuthStore();
@@ -47,11 +51,11 @@ export const AppHeader: React.FC = () => {
   };
 
   const navLinks = [
-    { label: 'Chiến dịch', href: '/campaigns' },
-    { label: 'Cửa hàng', href: '/marketplace' },
-    { label: 'Minh bạch', href: '/transparency' },
-    { label: 'Về ReGive', href: '/about' },
-    { label: 'Hỏi đáp', href: '/faq' },
+    { label: translate("campaigns_250"), href: '/campaigns' },
+    { label: translate("marketplace_1394"), href: '/marketplace' },
+    { label: translate("transparency_1395"), href: '/transparency' },
+    { label: translate("aboutRegive_1385"), href: '/about' },
+    { label: translate("faq_1396"), href: '/faq' },
   ];
 
   return (
@@ -61,26 +65,27 @@ export const AppHeader: React.FC = () => {
           : 'bg-white/90 border-b-2 border-transparent'
         }`}
     >
-      <div className="max-w-7xl mx-auto px-6 h-[68px] flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-2 sm:gap-4">
         {/* ── Brand Logo ── */}
-        <Link href="/" className="flex items-center gap-3 group no-underline shrink-0">
+        <Link href="/" aria-label="ReGive" className="flex items-center gap-3 group no-underline shrink-0">
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-p-s500 to-p-s400 flex items-center justify-center shadow-md shadow-p-s500/25 group-hover:scale-110 transition-transform duration-200">
             <Heart className="w-5 h-5 fill-white text-white" />
           </div>
-          <div>
+          <div className="hidden sm:block">
             <span className="font-bold text-xl sm:text-2xl text-n-s900 leading-tight tracking-tight block">
               Re<span className="text-p-s600">Give</span>
             </span>
             <span className="block text-[10px] text-n-s400 font-semibold tracking-wider -mt-0.5">
-              Trao tặng · Thiện nguyện
+
+              {translate("givingCharity_1397")}
             </span>
           </div>
         </Link>
 
         {/* ── Desktop Navigation ── */}
         <nav
-          className="hidden md:flex items-center gap-1"
-          aria-label="Điều hướng chính"
+          className="hidden xl:flex items-center gap-1"
+          aria-label={translate("mainNavigation_1398")}
         >
           {navLinks.map((link) => {
             const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
@@ -103,20 +108,22 @@ export const AppHeader: React.FC = () => {
               href="/support/new"
               className="ml-1 px-4 py-2 rounded-full bg-sec-s50 text-sec-s700 text-xs font-bold border border-sec-s300/40 no-underline shadow-sm hover:bg-sec-s100 transition-colors"
             >
-              🆘 Gửi hỗ trợ
+
+              {translate("requestSupport_1399")}
             </Link>
           )}
         </nav>
 
         {/* ── Right controls ── */}
         <div className="flex items-center gap-2.5 shrink-0">
+          <LanguageSwitcher compact />
           {user ? (
             <>
               {/* Notification Bell */}
               <Link
                 href="/notifications"
                 className="relative p-2.5 rounded-2xl bg-white flex items-center justify-center shadow-sm border border-n-s200 text-sec-s600 no-underline hover:border-sec-s400 hover:text-sec-s500 transition-colors"
-                aria-label={`Thông báo — ${unreadCount} chưa đọc`}
+                aria-label={translate("notificationsUnread_1400", { value1: unreadCount })}
               >
                 <Badge count={unreadCount} size="small" offset={[3, -3]}>
                   <Bell className="w-5 h-5" />
@@ -128,7 +135,7 @@ export const AppHeader: React.FC = () => {
                 <button
                   className="flex items-center gap-2 py-1.5 pr-2.5 pl-1.5 rounded-full border-2 border-n-s200 bg-white shadow-sm cursor-pointer hover:border-p-s400 transition-colors"
                   aria-haspopup="true"
-                  aria-label={`Tài khoản của ${user.fullName}`}
+                  aria-label={translate("accountFor_1401", { value1: user.fullName })}
                 >
                   <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-p-s100 to-p-s200 text-p-s700 font-black text-sm flex items-center justify-center border border-p-s300/60">
                     {user.fullName.charAt(0).toUpperCase()}
@@ -146,17 +153,17 @@ export const AppHeader: React.FC = () => {
                     </p>
                     <p className="text-[11px] text-n-s400 my-0.5 truncate">{user.email}</p>
                     <span className="clay-badge clay-badge-green text-[10px] mt-1 inline-flex">
-                      {user.role === 'BENEFICIARY' ? 'Người thụ hưởng' : 'Thành viên'}
+                      {user.role === 'BENEFICIARY' ? translate("beneficiaries_206") : translate("member_1161")}
                     </span>
                   </div>
                   {[
-                    { href: '/me/dashboard', label: 'Tổng quan của tôi' },
-                    { href: '/me/donations', label: 'Quyên góp của tôi' },
-                    { href: '/me/volunteers', label: 'Đăng ký tình nguyện' },
-                    { href: '/me/orders', label: 'Đơn hàng Marketplace' },
-                    { href: '/me/payments', label: 'Lịch sử thanh toán' },
-                    ...(user.role === 'BENEFICIARY' ? [{ href: '/me/support-requests', label: 'Yêu cầu hỗ trợ' }] : []),
-                    { href: '/profile', label: 'Cài đặt tài khoản' },
+                    { href: '/me/dashboard', label: translate("myDashboard_1402") },
+                    { href: '/me/donations', label: translate("myDonations_1403") },
+                    { href: '/me/volunteers', label: translate("volunteerRegistration_942") },
+                    { href: '/me/orders', label: translate("marketplaceOrders_464") },
+                    { href: '/me/payments', label: translate("paymentHistory_1404") },
+                    ...(user.role === 'BENEFICIARY' ? [{ href: '/me/support-requests', label: translate("supportRequests_466") }] : []),
+                    { href: '/profile', label: translate("accountSettings_1405") },
                   ].map((item) => (
                     <Link
                       key={item.href}
@@ -172,25 +179,27 @@ export const AppHeader: React.FC = () => {
                       className="flex items-center gap-2.5 px-4 py-2 text-xs sm:text-sm font-bold text-red-500 bg-transparent border-0 w-full cursor-pointer text-left hover:bg-red-50 transition-colors"
                     >
                       <LogOut className="w-4 h-4" />
-                      Đăng xuất
+
+                      {translate("signOut_1406")}
                     </button>
                   </div>
                 </div>
               </div>
             </>
           ) : (
-            <div className="hidden sm:flex items-center gap-2">
+            <div className="hidden xl:flex items-center gap-2">
               <Link
                 href="/login"
                 className="px-5 py-2 rounded-full text-sm font-bold text-n-s800 no-underline border-2 border-n-s200 bg-white shadow-sm hover:border-p-s400 hover:text-p-s700 transition-colors"
               >
-                Đăng nhập
+
+                {translate("signIn_293")}
               </Link>
               <Link
                 href="/register"
                 className="inline-flex items-center justify-center px-5 py-2 rounded-full text-sm font-bold text-white bg-p-s500 hover:bg-p-s600 no-underline shadow-md shadow-p-s500/30 transition-colors"
               >
-                Tham gia ngay
+                {translate('joinNow')}
               </Link>
             </div>
           )}
@@ -199,8 +208,8 @@ export const AppHeader: React.FC = () => {
           <button
             id="mobile-menu-toggle"
             onClick={() => setMobileOpen(true)}
-            className="md:hidden p-2.5 rounded-xl bg-white border border-n-s200 shadow-sm text-n-s900 cursor-pointer flex items-center justify-center hover:bg-n-s50"
-            aria-label="Mở menu điều hướng"
+            className="xl:hidden p-2.5 rounded-xl bg-white border border-n-s200 shadow-sm text-n-s900 cursor-pointer flex items-center justify-center hover:bg-n-s50"
+            aria-label={translate("openNavigationMenu_1407")}
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -249,7 +258,8 @@ export const AppHeader: React.FC = () => {
               onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2.5 px-4 py-3 rounded-2xl text-sm font-bold text-sec-s700 bg-sec-s50 no-underline border border-sec-s300/40"
             >
-              Gửi yêu cầu hỗ trợ
+
+              {translate("submitASupportRequest_641")}
             </Link>
           )}
 
@@ -271,7 +281,8 @@ export const AppHeader: React.FC = () => {
                   className="py-3 px-4 rounded-2xl bg-red-50 text-red-500 font-bold text-sm border border-red-200 cursor-pointer flex items-center justify-center gap-2"
                 >
                   <LogOut className="w-4 h-4" />
-                  Đăng xuất
+
+                  {translate("signOut_1406")}
                 </button>
               </div>
             ) : (
@@ -281,14 +292,15 @@ export const AppHeader: React.FC = () => {
                   onClick={() => setMobileOpen(false)}
                   className="clay-btn-outline w-full justify-center no-underline"
                 >
-                  Đăng nhập
+
+                  {translate("signIn_293")}
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
                   className="clay-btn-primary w-full justify-center no-underline"
                 >
-                  Tham gia ngay
+                  {translate('joinNow')}
                 </Link>
               </div>
             )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import { Alert } from 'antd';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -10,6 +11,8 @@ import { useAuthStore } from '@/store/useAuthStore';
  * (backend hiện chưa enforce), chỉ nudge + dẫn link xác thực.
  */
 export function VerifyEmailNotice() {
+  const translate = useTranslations("ui");
+
   const { user } = useAuthStore();
 
   if (!user || user.isEmailVerified) return null;
@@ -18,14 +21,17 @@ export function VerifyEmailNotice() {
     <Alert
       type="warning"
       showIcon
-      message="Email của bạn chưa được xác thực"
+      message={translate("yourEmailIsNotVerified_1468")}
       description={
         <span>
-          Bạn vẫn có thể gửi yêu cầu, nhưng hãy{' '}
+
+          {translate("youCanStillSubmitRequestsButPlease_1469")}{' '}
           <Link href="/verify-email" className="font-bold text-p-s600 hover:text-p-s700 underline">
-            xác thực email ngay tại đây
+
+            {translate("verifyYourEmailHere_1470")}
           </Link>{' '}
-          để nhận biên lai, thông báo trạng thái quyên góp/đơn hàng qua email và không bị chặn ở các tính năng sau này.
+
+          {translate("toReceiveReceiptsDonationAndOrderUpdatesByEmail_1471")}
         </span>
       }
     />

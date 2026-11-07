@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button, Progress } from 'antd';
@@ -23,47 +23,41 @@ import { volunteerService } from '@/services/volunteerService';
 import { orderService } from '@/services/orderService';
 import { supportService } from '@/services/supportService';
 import { Donation, VolunteerRegistration, Order, SupportRequest } from '@/types';
-import { formatVND, formatDate } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { CardSkeleton } from '@/components/shared/LoadingSkeleton';
 
-function getImpactBadge(totalMoney: number, volCount: number) {
-  if (totalMoney >= 5000000 || volCount >= 5) {
-    return { title: 'Đại Sứ Thiện Nguyện', level: 'Bạch Kim', color: 'from-amber-500 to-yellow-600', icon: '', nextGoal: 'Đạt danh hiệu cao nhất' };
-  }
-  if (totalMoney >= 1000000 || volCount >= 2) {
-    return { title: 'Trái Tim Vàng', level: 'Vàng', color: 'from-p-s600 to-sec-s700', icon: '', nextGoal: 'Ủng hộ thêm để đạt hạng Bạch Kim' };
-  }
-  return { title: 'Hạt Giống Hy Vọng', level: 'Đồng Hành', color: 'from-sec-s600 to-sky-700', icon: '', nextGoal: 'Tích lũy từ 1.000.000đ để đạt Trái Tim Vàng' };
-}
-
-function formatCompact(n: number) {
-  if (n >= 1000000) {
-    const m = n / 1000000;
-    return `${m >= 10 ? Math.round(m) : m.toFixed(1)}tr`;
-  }
-  if (n >= 1000) return `${Math.round(n / 1000)}k`;
-  return `${n}`;
-}
-
-function buildMonthlyData(donations: Donation[]) {
-  const now = new Date();
-  const months: { key: string; label: string; total: number }[] = [];
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    months.push({ key: `${d.getFullYear()}-${d.getMonth()}`, label: `T${d.getMonth() + 1}`, total: 0 });
-  }
-  donations.forEach((don) => {
-    if (don.type !== 'money' || don.status !== 'completed') return;
-    const d = new Date(don.createdAt);
-    const key = `${d.getFullYear()}-${d.getMonth()}`;
-    const m = months.find((x) => x.key === key);
-    if (m) m.total += don.amount || 0;
-  });
-  return months;
-}
 
 export default function UserDashboardPage() {
+  const { formatVND, formatDate, formatCompact, formatMonth } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+  function getImpactBadge(totalMoney: number, volCount: number) {
+    if (totalMoney >= 5000000 || volCount >= 5) {
+      return { title: translate("charityAmbassador_449"), level: translate("platinum_450"), color: 'from-amber-500 to-yellow-600', icon: '', nextGoal: translate("highestRankAchieved_451") };
+    }
+    if (totalMoney >= 1000000 || volCount >= 2) {
+      return { title: translate("goldenHeart_452"), level: translate("gold_453"), color: 'from-p-s600 to-sec-s700', icon: '', nextGoal: translate("contributeMoreToReachPlatinum_454") };
+    }
+    return { title: translate("seedOfHope_455"), level: translate("companion_456"), color: 'from-sec-s600 to-sky-700', icon: '', nextGoal: translate("contributeVnd1000000ToBecomeAGolden_457") };
+  }
+
+  function buildMonthlyData(donations: Donation[]) {
+    const now = new Date();
+    const months: { key: string; label: string; total: number }[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      months.push({ key: `${d.getFullYear()}-${d.getMonth()}`, label: formatMonth(d), total: 0 });
+    }
+    donations.forEach((don) => {
+      if (don.type !== 'money' || don.status !== 'completed') return;
+      const d = new Date(don.createdAt);
+      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      const m = months.find((x) => x.key === key);
+      if (m) m.total += don.amount || 0;
+    });
+    return months;
+  }
+
   const { user } = useAuthStore();
   const [donations, setDonations] = useState<Donation[]>([]);
   const [volunteers, setVolunteers] = useState<VolunteerRegistration[]>([]);
@@ -106,8 +100,8 @@ export default function UserDashboardPage() {
 
   return (
     <DashboardLayout
-      title={`Xin chào, ${user?.fullName}!`}
-      subtitle="Bảng điều khiển cá nhân & tổng hợp hành trình thiện nguyện của bạn trên ReGive"
+      title={translate("hello_458", { value1: user?.fullName || translate("regiveMember_1146") })}
+      subtitle={translate("yourPersonalDashboardAndGivingJourneyOnRegive_459")}
     >
       <div className="space-y-8">
         {/* Metric Cards */}
@@ -120,12 +114,12 @@ export default function UserDashboardPage() {
                 <Gift className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-xs text-gray-400 font-medium block">Tổng tiền quyên góp</span>
+                <span className="text-xs text-gray-400 font-medium block">{translate("totalMoneyDonated_460")}</span>
                 <span className="text-lg font-black text-gray-900 truncate block">
                   {formatVND(totalDonatedMoney)}
                 </span>
                 <span className="text-[11px] text-p-s600 font-semibold">
-                  {donations.length} lượt đóng góp ({productDonations.length} hiện vật)
+                  {donations.length}  {translate("contributions_461")}{productDonations.length}  {translate("itemDonations_462")}
                 </span>
               </div>
             </div>
@@ -135,12 +129,13 @@ export default function UserDashboardPage() {
                 <HandHeart className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-xs text-gray-400 font-medium block">Tình nguyện viên</span>
+                <span className="text-xs text-gray-400 font-medium block">{translate("volunteers_210")}</span>
                 <span className="text-xl font-black text-gray-900 block">
                   {volunteers.length}
                 </span>
                 <span className="text-[11px] text-sky-600 font-semibold">
-                  Chiến dịch đã đăng ký
+
+                  {translate("registeredCampaigns_463")}
                 </span>
               </div>
             </div>
@@ -150,9 +145,9 @@ export default function UserDashboardPage() {
                 <Package className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-xs text-gray-400 font-medium block">Đơn hàng Marketplace</span>
+                <span className="text-xs text-gray-400 font-medium block">{translate("marketplaceOrders_464")}</span>
                 <span className="text-xl font-black text-gray-900 block">{orders.length}</span>
-                <span className="text-[11px] text-sec-s600 font-semibold">Vật phẩm trao tặng</span>
+                <span className="text-[11px] text-sec-s600 font-semibold">{translate("donatedItems_465")}</span>
               </div>
             </div>
 
@@ -162,9 +157,9 @@ export default function UserDashboardPage() {
                   <LifeBuoy className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-xs text-gray-400 font-medium block">Yêu cầu hỗ trợ</span>
+                  <span className="text-xs text-gray-400 font-medium block">{translate("supportRequests_466")}</span>
                   <span className="text-xl font-black text-gray-900 block">{supports.length}</span>
-                  <span className="text-[11px] text-indigo-600 font-semibold">Hồ sơ thụ hưởng</span>
+                  <span className="text-[11px] text-indigo-600 font-semibold">{translate("beneficiaryProfile_467")}</span>
                 </div>
               </div>
             ) : (
@@ -173,12 +168,13 @@ export default function UserDashboardPage() {
                   <TrendingUp className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-xs text-gray-400 font-medium block">Hạng thành viên</span>
+                  <span className="text-xs text-gray-400 font-medium block">{translate("membershipRank_468")}</span>
                   <span className="text-base font-black text-gray-900 block truncate">
                     {badgeInfo.title}
                   </span>
                   <span className="text-[11px] text-amber-600 font-semibold">
-                    Cấp độ {badgeInfo.level}
+
+                    {translate("level_469")} {badgeInfo.level}
                   </span>
                 </div>
               </div>
@@ -191,9 +187,9 @@ export default function UserDashboardPage() {
           <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-5">
             <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-p-s600" />
-              <span>Xu hướng quyên góp</span>
+              <span>{translate("donationTrends_470")}</span>
             </h3>
-            <span className="text-xs text-gray-400">6 tháng gần đây</span>
+            <span className="text-xs text-gray-400">{translate("last6Months_471")}</span>
           </div>
           <div className="flex items-end gap-3 sm:gap-4">
             {monthlyData.map((m) => (
@@ -204,7 +200,7 @@ export default function UserDashboardPage() {
                 <div
                   className="w-full max-w-[44px] rounded-t-lg bg-gradient-to-t from-p-s500 to-sec-s400 transition-all"
                   style={{ height: `${m.total > 0 ? Math.max(8, (m.total / maxMonthly) * 140) : 4}px` }}
-                  title={m.total > 0 ? formatVND(m.total) : 'Không có dữ liệu'}
+                  title={m.total > 0 ? formatVND(m.total) : translate("noData_472")}
                 />
                 <span className="text-[10px] text-n-s500">{m.label}</span>
               </div>
@@ -218,27 +214,29 @@ export default function UserDashboardPage() {
             <div className="space-y-2">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold border border-white/20">
                 <Award className="w-3.5 h-3.5 text-amber-300" />
-                <span>Hộ Chiếu Thiện Nguyện ReGive</span>
+                <span>{translate("regiveGivingPassport_473")}</span>
               </div>
               <h3 className="text-2xl font-black">
                 {badgeInfo.icon} {badgeInfo.title} — {user?.fullName}
               </h3>
               <p className="text-xs sm:text-sm text-white/90 max-w-lg leading-relaxed">
-                Cảm ơn bạn đã đồng hành cùng cộng đồng ReGive. Mỗi đóng góp của bạn đã trực tiếp giúp đỡ các em nhỏ vùng cao và gia đình khó khăn.
+
+                {translate("thankYouForSupportingTheRegiveCommunityEveryContribution_474")}
               </p>
             </div>
 
             <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 min-w-[240px] space-y-2 text-xs">
               <div className="flex justify-between items-center text-white/90">
-                <span>Cấp độ hiện tại:</span>
+                <span>{translate("currentLevel_475")}</span>
                 <span className="font-bold text-amber-300">{badgeInfo.level}</span>
               </div>
               <div className="flex justify-between items-center text-white/90">
-                <span>Điểm hoạt động:</span>
-                <span className="font-bold text-white">{donations.length * 10 + volunteers.length * 20} điểm</span>
+                <span>{translate("activityPoints_476")}</span>
+                <span className="font-bold text-white">{donations.length * 10 + volunteers.length * 20}  {translate("points_477")}</span>
               </div>
               <p className="text-[11px] text-white/80 pt-1 border-t border-white/10">
-                Mục tiêu: {badgeInfo.nextGoal}
+
+                {translate("goal_216")} {badgeInfo.nextGoal}
               </p>
             </div>
           </div>
@@ -250,46 +248,47 @@ export default function UserDashboardPage() {
             <div className="flex items-center gap-2">
               <span className="text-xl"></span>
               <div>
-                <h4 className="font-extrabold text-gray-900 text-base">Dấu Chân Sinh Thái & Tác Động Xã Hội Cá Nhân</h4>
-                <p className="text-xs text-gray-500">Lượng hóa giá trị bảo vệ môi trường và đóng góp cộng đồng từ hành trình của bạn</p>
+                <h4 className="font-extrabold text-gray-900 text-base">{translate("yourEnvironmentalFootprintSocialImpact_478")}</h4>
+                <p className="text-xs text-gray-500">{translate("measureTheEnvironmentalAndCommunityValueOfYourGiving_479")}</p>
               </div>
             </div>
             <span className="text-xs font-bold px-3 py-1 rounded-full bg-p-s600 text-white self-start sm:self-auto">
-              Chỉ số ESG Cá Nhân
+
+              {translate("personalEsgMetrics_480")}
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-1">
             <div className="bg-white/90 p-4 rounded-2xl border border-p-s100 shadow-xs">
-              <span className="text-xs text-gray-400 font-medium block">Vật phẩm đã tuần hoàn</span>
+              <span className="text-xs text-gray-400 font-medium block">{translate("itemsRecirculated_481")}</span>
               <span className="text-2xl font-black text-p-s800 font-mono mt-1 block">
-                {productDonations.length} món
+                {productDonations.length}  {translate("items_426")}
               </span>
-              <span className="text-[10px] text-p-s600 font-semibold block mt-1">Được cứu khỏi bãi rác</span>
+              <span className="text-[10px] text-p-s600 font-semibold block mt-1">{translate("savedFromLandfill_482")}</span>
             </div>
 
             <div className="bg-white/90 p-4 rounded-2xl border border-p-s100 shadow-xs">
-              <span className="text-xs text-gray-400 font-medium block">Rác thải giảm thiểu</span>
+              <span className="text-xs text-gray-400 font-medium block">{translate("wasteReduced_483")}</span>
               <span className="text-2xl font-black text-sec-s800 font-mono mt-1 block">
                 ~{(productDonations.length * 1.2).toFixed(1)} kg
               </span>
-              <span className="text-[10px] text-sec-s600 font-semibold block mt-1">Chuyển hướng tái sinh</span>
+              <span className="text-[10px] text-sec-s600 font-semibold block mt-1">{translate("redirectedForReuse_484")}</span>
             </div>
 
             <div className="bg-white/90 p-4 rounded-2xl border border-p-s100 shadow-xs">
-              <span className="text-xs text-gray-400 font-medium block">Giảm phát thải CO2</span>
+              <span className="text-xs text-gray-400 font-medium block">{translate("reducedCo2Emissions_387")}</span>
               <span className="text-2xl font-black text-sky-800 font-mono mt-1 block">
                 ~{(productDonations.length * 1.2 * 2.5).toFixed(1)} kg
               </span>
-              <span className="text-[10px] text-sky-600 font-semibold block mt-1">Tiết kiệm năng lượng sản xuất</span>
+              <span className="text-[10px] text-sky-600 font-semibold block mt-1">{translate("manufacturingEnergySaved_485")}</span>
             </div>
 
             <div className="bg-white/90 p-4 rounded-2xl border border-p-s100 shadow-xs">
-              <span className="text-xs text-gray-400 font-medium block">Bữa ăn dinh dưỡng tạo ra</span>
+              <span className="text-xs text-gray-400 font-medium block">{translate("nutritiousMealsProvided_486")}</span>
               <span className="text-2xl font-black text-amber-700 font-mono mt-1 block">
-                ~{Math.max(1, Math.floor(totalDonatedMoney / 30000))} bữa
+                ~{Math.max(1, Math.floor(totalDonatedMoney / 30000))}  {translate("meals_487")}
               </span>
-              <span className="text-[10px] text-amber-600 font-semibold block mt-1">Cho các em nhỏ vùng cao</span>
+              <span className="text-[10px] text-amber-600 font-semibold block mt-1">{translate("forChildrenInRemoteAreas_488")}</span>
             </div>
           </div>
         </div>
@@ -297,26 +296,30 @@ export default function UserDashboardPage() {
         {/* Quick Action Shortcuts */}
         <div className="bg-gradient-to-r from-p-s50 via-sec-s50 to-i-s50 rounded-3xl p-6 sm:p-8 shadow-sm border-2 border-p-s200/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="text-lg font-bold text-n-s900">Chung tay lan tỏa yêu thương</h3>
+            <h3 className="text-lg font-bold text-n-s900">{translate("keepSpreadingKindness_489")}</h3>
             <p className="text-xs text-n-s500 max-w-md">
-              Bạn có thể tiếp tục ủng hộ tiền mặt, trao tặng hiện vật còn tốt hoặc tham gia các sự kiện tình nguyện mới nhất.
+
+              {translate("continueDonatingMoneyGivingUsableItemsOrJoiningThe_490")}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Link href="/campaigns">
               <Button type="primary" className="h-10 rounded-xl bg-p-s500 hover:bg-p-s600 text-white font-bold border-0">
-                Ủng hộ chiến dịch
+
+                {translate("supportACampaign_491")}
               </Button>
             </Link>
             <Link href="/marketplace">
               <Button className="h-10 rounded-xl border-2 border-p-s300 text-p-s700 font-semibold hover:border-p-s400 bg-white">
-                Chợ vật phẩm
+
+                {translate("itemMarketplace_492")}
               </Button>
             </Link>
             {user?.role === 'BENEFICIARY' && (
               <Link href="/support/new">
                 <Button className="h-10 rounded-xl bg-w-s500 hover:bg-w-s600 text-white font-bold border-0">
-                  + Tạo yêu cầu hỗ trợ
+
+                  {translate("createASupportRequest_493")}
                 </Button>
               </Link>
             )}
@@ -330,15 +333,16 @@ export default function UserDashboardPage() {
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
                 <Gift className="w-4 h-4 text-p-s600" />
-                <span>Quyên góp gần đây</span>
+                <span>{translate("recentDonations_494")}</span>
               </h3>
               <Link href="/me/donations" className="text-xs font-semibold text-p-s600 hover:underline">
-                Xem tất cả ({donations.length})
+
+                {translate("viewAll_495")}{donations.length})
               </Link>
             </div>
 
             {donations.length === 0 ? (
-              <p className="text-xs text-gray-400 py-6 text-center">Chưa có giao dịch quyên góp nào.</p>
+              <p className="text-xs text-gray-400 py-6 text-center">{translate("noDonationsYet_496")}</p>
             ) : (
               <div className="space-y-3">
                 {donations.slice(0, 4).map((d) => (
@@ -350,10 +354,10 @@ export default function UserDashboardPage() {
                       <p className="font-bold text-gray-800">
                         {typeof d.campaign === 'object' && d.campaign?.title
                           ? d.campaign.title
-                          : 'Chiến dịch thiện nguyện'}
+                          : translate("charityCampaigns_200")}
                       </p>
                       <p className="text-gray-500 mt-0.5">
-                        {d.type === 'money' ? formatVND(d.amount) : `Hiện vật: ${d.productInfo?.name || 'Vật phẩm'}`} • {formatDate(d.createdAt)}
+                        {d.type === 'money' ? formatVND(d.amount) : translate("items_497", { value1: d.productInfo?.name || translate("item_408") })} • {formatDate(d.createdAt)}
                       </p>
                     </div>
                     <StatusBadge type="donation" status={d.status} />
@@ -368,15 +372,16 @@ export default function UserDashboardPage() {
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
                 <HandHeart className="w-4 h-4 text-sky-600" />
-                <span>Hoạt động tình nguyện</span>
+                <span>{translate("volunteerActivities_498")}</span>
               </h3>
               <Link href="/me/volunteers" className="text-xs font-semibold text-sky-600 hover:underline">
-                Xem tất cả ({volunteers.length})
+
+                {translate("viewAll_495")}{volunteers.length})
               </Link>
             </div>
 
             {volunteers.length === 0 ? (
-              <p className="text-xs text-gray-400 py-6 text-center">Bạn chưa đăng ký tình nguyện viên cho chiến dịch nào.</p>
+              <p className="text-xs text-gray-400 py-6 text-center">{translate("youHavenTRegisteredToVolunteerForACampaign_499")}</p>
             ) : (
               <div className="space-y-3">
                 {volunteers.slice(0, 4).map((v) => (
@@ -388,13 +393,13 @@ export default function UserDashboardPage() {
                       <p className="font-bold text-gray-800">
                         {typeof v.campaign === 'object' && v.campaign?.title
                           ? v.campaign.title
-                          : 'Chiến dịch thiện nguyện'}
+                          : translate("charityCampaigns_200")}
                       </p>
                       <p className="text-gray-500 mt-0.5">
                         {v.schedule?.date ? (
-                          <>📅 {formatDate(v.schedule.date)} {v.schedule.timeSlot ? `• ${v.schedule.timeSlot}` : '• Cả ngày'}{v.schedule.location ? ` • 📍 ${v.schedule.location}` : ''}</>
+                          <>📅 {formatDate(v.schedule.date)} {v.schedule.timeSlot ? `• ${v.schedule.timeSlot}` : translate("allDay_500")}{v.schedule.location ? ` • 📍 ${v.schedule.location}` : ''}</>
                         ) : (
-                          <>Lịch: {v.schedule?.timeSlot || 'Cả ngày'} • {formatDate(v.createdAt)}</>
+                          <>{translate("schedule_180")} {v.schedule?.timeSlot || translate("allDay_181")} • {formatDate(v.createdAt)}</>
                         )}
                       </p>
                     </div>

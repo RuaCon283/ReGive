@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React from 'react';
 import { Empty, Button } from 'antd';
 import Link from 'next/link';
@@ -12,13 +13,17 @@ interface EmptyStateProps {
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
-  title = 'Không có dữ liệu',
-  description = 'Chưa có thông tin hiển thị tại mục này.',
+  title: providedTitle,
+  description: providedDescription,
   actionText,
   actionHref,
   onAction,
   className = '',
 }) => {
+  const translate = useTranslations("ui");
+  const title = providedTitle ?? translate("noData_472");
+  const description = providedDescription ?? translate("noInformationToDisplayInThisSectionYet_1430");
+
   return (
     <div className={`py-12 px-4 flex flex-col items-center justify-center text-center bg-white rounded-2xl border border-dashed border-gray-200 ${className}`}>
       <Empty

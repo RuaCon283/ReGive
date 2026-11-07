@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React from 'react';
 import Link from 'next/link';
 import { ChevronRight, Copy } from 'lucide-react';
@@ -14,9 +15,11 @@ export interface DetailCrumb {
 export const DetailBreadcrumb: React.FC<{ items: DetailCrumb[]; className?: string }> = ({
   items,
   className = '',
-}) => (
+}) => {
+  const translate = useTranslations('ui');
+  return (
   <nav
-    aria-label="Đường dẫn"
+    aria-label={translate('breadcrumb_1427')}
     className={`flex flex-wrap items-center gap-1.5 text-xs font-semibold text-gray-500 ${className}`}
   >
     {items.map((item, index) => (
@@ -35,7 +38,8 @@ export const DetailBreadcrumb: React.FC<{ items: DetailCrumb[]; className?: stri
       </React.Fragment>
     ))}
   </nav>
-);
+  );
+};
 
 /* ─── Khối nội dung (section card) thống nhất toàn bộ trang chi tiết ─── */
 interface DetailSectionProps {
@@ -109,6 +113,7 @@ export const InfoRow: React.FC<InfoRowProps> = ({
   mono = false,
   className = '',
 }) => {
+
   const content = children ?? value ?? '—';
 
   return (
@@ -183,6 +188,7 @@ export const StatTile: React.FC<StatTileProps> = ({
   tone = 'primary',
   className = '',
 }) => {
+
   const cfg = STAT_TONE[tone];
 
   return (
@@ -215,16 +221,19 @@ interface CodeChipProps {
 
 export const CodeChip: React.FC<CodeChipProps> = ({
   value,
-  label = 'mã',
+  label: providedLabel,
   display,
   className = '',
 }) => {
+  const translate = useTranslations("ui");
+  const label = providedLabel ?? translate("code_1428");
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(value);
-      message.success(`Đã sao chép ${label}!`);
+      message.success(translate("copied_1093", { value1: label }));
     } catch {
-      message.error('Trình duyệt không cho phép sao chép tự động');
+      message.error(translate("yourBrowserDoesNotAllowAutomaticCopying_939"));
     }
   };
 
@@ -236,7 +245,7 @@ export const CodeChip: React.FC<CodeChipProps> = ({
       <button
         type="button"
         onClick={handleCopy}
-        aria-label={`Sao chép ${label}`}
+        aria-label={translate("copy_1429", { value1: label })}
         className="p-1 rounded-md text-gray-500 hover:text-p-s700 hover:bg-white transition-colors cursor-pointer shrink-0"
       >
         <Copy className="w-3 h-3" />

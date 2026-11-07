@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useEffect, useState, Suspense } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -12,9 +13,12 @@ import { Campaign } from '@/types';
 import { MoneyInput } from '@/components/shared/MoneyInput';
 import { AuthGuard } from '@/components/shared/AuthGuard';
 import { VerifyEmailNotice } from '@/components/shared/VerifyEmailNotice';
-import { formatVND } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 
 function DonateMoneyContent() {
+  const { formatVND } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -33,13 +37,13 @@ function DonateMoneyContent() {
     campaignService
       .getById(campaignId)
       .then((c) => setCampaign(c))
-      .catch((err) => setError(err.message || 'Không tìm thấy chiến dịch'))
+      .catch((err) => setError(err.message || translate("campaignNotFound_51")))
       .finally(() => setLoadingCampaign(false));
-  }, [campaignId]);
+  }, [campaignId, translate]);
 
   const handleSubmit = async (values: { note?: string }) => {
     if (!amount || amount < 10000) {
-      message.error('Số tiền tối thiểu là 10.000 VND');
+      message.error(translate("theMinimumAmountIsVnd10000_52"));
       return;
     }
 
@@ -62,13 +66,13 @@ function DonateMoneyContent() {
         donationId: donation._id,
       });
 
-      message.success('Tạo yêu cầu quyên góp thành công. Đang chuyển đến cổng thanh toán...');
+      message.success(translate("donationRequestCreatedRedirectingToPayment_53"));
 
       // 3. Redirect to Sandbox Checkout
       const paymentId = payment.id || payment._id;
       window.location.href = payment.checkoutUrl || `/payments/${paymentId}/checkout`;
     } catch (err: any) {
-      setError(err.message || 'Có lỗi xảy ra khi tạo giao dịch quyên góp');
+      setError(err.message || translate("unableToCreateTheDonation_54"));
       setSubmitting(false);
     }
   };
@@ -81,7 +85,7 @@ function DonateMoneyContent() {
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-p-s600 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Quay lại chi tiết chiến dịch</span>
+          <span>{translate("backToCampaignDetails_55")}</span>
         </Link>
       </div>
 
@@ -89,24 +93,24 @@ function DonateMoneyContent() {
         <div className="border-b border-gray-100 pb-5">
           <div className="flex items-center gap-2 text-p-s600 font-bold text-xs uppercase tracking-wider mb-1">
             <Heart className="w-4 h-4 fill-p-s600" />
-            <span>Ủng hộ tài chính</span>
+            <span>{translate("financialSupport_56")}</span>
           </div>
-          <h1 className="text-2xl font-black text-gray-900">Quyên Góp Tiền Mặt</h1>
+          <h1 className="text-2xl font-black text-gray-900">{translate("donateMoney_57")}</h1>
           {campaign && (
             <div className="mt-2 p-3 bg-p-s50/60 rounded-xl border border-p-s100/80">
-              <p className="text-xs text-p-s800 font-medium">Chiến dịch tiếp nhận:</p>
+              <p className="text-xs text-p-s800 font-medium">{translate("receivingCampaign_58")}</p>
               <p className="text-sm font-bold text-gray-900 mt-0.5">{campaign.title}</p>
             </div>
           )}
         </div>
 
-        {error && <Alert message="Lỗi" description={error} type="error" showIcon />}
+        {error && <Alert message={translate("error_59")} description={error} type="error" showIcon />}
 
         <VerifyEmailNotice />
 
         <Form layout="vertical" onFinish={handleSubmit} requiredMark="optional">
           {/* Amount Input with Presets */}
-          <Form.Item label="Chọn hoặc nhập số tiền ủng hộ (VND)" required>
+          <Form.Item label={translate("chooseOrEnterADonationAmountVnd_60")} required>
             <MoneyInput
               value={amount}
               onChange={(val) => setAmount(val || 0)}
@@ -121,18 +125,20 @@ function DonateMoneyContent() {
               onChange={(e) => setIsAnonymous(e.target.checked)}
               className="text-sm font-bold text-gray-800"
             >
-              Ủng hộ ẩn danh
+
+              {translate("donateAnonymously_61")}
             </Checkbox>
             <p className="text-xs text-gray-500 ml-6 mt-1">
-              Tên của bạn sẽ được hiển thị dưới dạng &quot;Nhà hảo tâm ẩn danh&quot; trên Bảng vàng đóng góp công khai của chiến dịch.
+
+              {translate("yourNameWillAppearAsAnonymousDonorOnThe_62")}
             </p>
           </div>
 
           {/* Note */}
-          <Form.Item label="Lời nhắn gửi (không bắt buộc)" name="note">
+          <Form.Item label={translate("messageOptional_63")} name="note">
             <Input.TextArea
               rows={3}
-              placeholder="Gửi lời chúc, nhắn nhủ đến các hoàn cảnh hoặc ban tổ chức chiến dịch..."
+              placeholder={translate("sendYourWishesToTheBeneficiariesOrCampaignOrganizers_64")}
               maxLength={300}
               showCount
               className="!rounded-xl"
@@ -142,14 +148,14 @@ function DonateMoneyContent() {
           {/* Summary preview */}
           <div className="bg-p-s50/70 border border-p-s200/60 rounded-2xl p-4 space-y-2 text-xs text-gray-700">
             <div className="flex justify-between items-center">
-              <span>Số tiền quyên góp:</span>
+              <span>{translate("donationAmount_65")}</span>
               <span className="text-lg font-black text-p-s700">
                 {formatVND(amount)}
               </span>
             </div>
             <div className="flex justify-between items-center text-gray-500">
-              <span>Phương thức thanh toán:</span>
-              <span>Cổng thanh toán ReGive Sandbox</span>
+              <span>{translate("paymentMethod_66")}</span>
+              <span>{translate("regiveSandboxPaymentGateway_67")}</span>
             </div>
           </div>
 
@@ -161,14 +167,15 @@ function DonateMoneyContent() {
               size="large"
               className="w-full h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-base shadow-lg shadow-p-s600/25"
             >
-              Tiến hành thanh toán {formatVND(amount)}
+
+              {translate("proceedToPayment_68")} {formatVND(amount)}
             </Button>
           </div>
         </Form>
 
         <div className="pt-2 flex items-center justify-center gap-2 text-xs text-gray-400 text-center">
           <ShieldCheck className="w-4 h-4 text-p-s600" />
-          <span>Khoản tiền sẽ được chuyển thẳng vào quỹ chiến dịch sau khi hoàn tất.</span>
+          <span>{translate("yourDonationGoesDirectlyToTheCampaignFundAfter_69")}</span>
         </div>
       </div>
     </div>
@@ -176,9 +183,11 @@ function DonateMoneyContent() {
 }
 
 export default function DonateMoneyPage() {
+  const translate = useTranslations("ui");
+
   return (
     <AuthGuard>
-      <Suspense fallback={<div className="p-12 text-center text-gray-400">Đang tải...</div>}>
+      <Suspense fallback={<div className="p-12 text-center text-gray-400">{translate("loading_70")}</div>}>
         <DonateMoneyContent />
       </Suspense>
     </AuthGuard>

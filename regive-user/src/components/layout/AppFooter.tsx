@@ -1,8 +1,11 @@
+import { useTranslations } from "next-intl";
 import React from 'react';
 import Link from 'next/link';
 import { Heart, ShieldCheck, Mail, Phone, MapPin, Sprout } from 'lucide-react';
 
 export const AppFooter: React.FC = () => {
+  const translate = useTranslations("ui");
+
   return (
     <footer className="bg-white text-n-s600 pt-16 pb-10 relative overflow-hidden border-t border-n-s100">
       {/* Decorative blobs */}
@@ -32,19 +35,21 @@ export const AppFooter: React.FC = () => {
             </Link>
 
             <p className="text-sm leading-relaxed text-n-s500 max-w-sm mb-5">
-              ReGive là nền tảng trao tặng và tuần hoàn thiện nguyện minh bạch, kết nối người cho đi,
-              tình nguyện viên và người thụ hưởng nhằm tạo nên giá trị nhân văn bền vững.
+
+              {translate("regiveIsATransparentCircularGivingPlatformConnectingDonors_1378")}
             </p>
 
             {/* Trust Badges */}
             <div className="flex flex-wrap gap-2.5">
               <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-p-s100 border border-p-s200 text-p-s700 text-xs font-bold">
                 <ShieldCheck className="w-4 h-4" />
-                100% Minh bạch tài chính
+
+                {translate("100FinancialTransparency_1379")}
               </div>
               <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-i-s100 border border-i-s200 text-i-s700 text-xs font-bold">
                 <Sprout className="w-4 h-4" />
-                Kinh tế tuần hoàn
+
+                {translate("circularEconomy_1380")}
               </div>
             </div>
           </div>
@@ -52,15 +57,16 @@ export const AppFooter: React.FC = () => {
           {/* Khám phá */}
           <div>
             <h4 className="font-bold text-sm text-n-s900 tracking-wider uppercase mb-5">
-              Khám phá
+
+              {translate("explore_1381")}
             </h4>
             <ul className="list-none p-0 m-0 flex flex-col gap-3">
               {[
-                { href: '/campaigns', label: 'Chiến dịch gây quỹ' },
-                { href: '/marketplace', label: 'Cửa hàng trao tặng' },
-                { href: '/transparency', label: 'Sổ cái minh bạch', highlight: true },
-                { href: '/campaigns', label: 'Đăng ký tình nguyện' },
-                { href: '/support/new', label: 'Yêu cầu hỗ trợ' },
+                { href: '/campaigns', label: translate("fundraisingCampaigns_1382") },
+                { href: '/marketplace', label: translate("givingMarketplace_1383") },
+                { href: '/transparency', label: translate("transparencyLedger_1384"), highlight: true },
+                { href: '/campaigns', label: translate("volunteerRegistration_942") },
+                { href: '/support/new', label: translate("supportRequests_466") },
               ].map((item) => (
                 <li key={item.href + item.label}>
                   <Link
@@ -81,13 +87,14 @@ export const AppFooter: React.FC = () => {
           {/* Về ReGive */}
           <div>
             <h4 className="font-bold text-sm text-n-s900 tracking-wider uppercase mb-5">
-              Về ReGive
+
+              {translate("aboutRegive_1385")}
             </h4>
             <ul className="list-none p-0 m-0 flex flex-col gap-3">
               {[
-                { href: '/about', label: 'Giới thiệu sứ mệnh' },
-                { href: '/faq', label: 'Câu hỏi thường gặp' },
-                { href: '/policy', label: 'Chính sách & Điều khoản' },
+                { href: '/about', label: translate("ourMission_1386") },
+                { href: '/faq', label: translate("frequentlyAskedQuestions_642") },
+                { href: '/policy', label: translate("policiesTerms_1387") },
               ].map((item) => (
                 <li key={item.href}>
                   <Link
@@ -104,12 +111,13 @@ export const AppFooter: React.FC = () => {
           {/* Liên hệ */}
           <div>
             <h4 className="font-bold text-sm text-n-s900 tracking-wider uppercase mb-5">
-              Liên hệ & Hỗ trợ
+
+              {translate("contactSupport_1388")}
             </h4>
             <ul className="list-none p-0 m-0 flex flex-col gap-3.5">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-p-s500" />
-                <span className="text-sm text-n-s500">Hà Nội & TP. Hồ Chí Minh, Việt Nam</span>
+                <span className="text-sm text-n-s500">{translate("hanoiHoChiMinhCityVietnam_1389")}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 shrink-0 text-i-s500" />
@@ -117,7 +125,7 @@ export const AppFooter: React.FC = () => {
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 shrink-0 text-sec-s600" />
-                <span className="text-sm text-n-s500">1900 8888 (Miễn phí)</span>
+                <span className="text-sm text-n-s500">{translate("19008888TollFree_1390")}</span>
               </li>
             </ul>
 
@@ -127,7 +135,8 @@ export const AppFooter: React.FC = () => {
               className="inline-flex items-center gap-2 mt-5 px-5 py-2.5 rounded-full bg-p-s500 hover:bg-p-s600 text-white text-xs font-bold no-underline shadow-md shadow-p-s500/30 transition-colors"
             >
               <Heart className="w-3.5 h-3.5 fill-white" />
-              Ủng hộ ngay
+
+              {translate("donateNow_1391")}
             </Link>
           </div>
         </div>
@@ -136,10 +145,11 @@ export const AppFooter: React.FC = () => {
         <div className="pt-7 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-n-s400 m-0">
             © {new Date().getFullYear()}{' '}
-            <span className="text-p-s600 font-bold">ReGive</span> Platform — Đồng lòng sẻ chia yêu thương
+            <span className="text-p-s600 font-bold">ReGive</span>  {translate("platformSharingKindnessTogether_1392")}
           </p>
           <p className="text-xs text-n-s500 m-0">
-            Đồ án Capstone 2 · ReGive Community Platform
+
+            {translate("capstone2ProjectRegiveCommunityPlatform_1393")}
           </p>
         </div>
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -9,6 +10,8 @@ import { authService } from '@/services/authService';
 import { useAuthStore } from '@/store/useAuthStore';
 
 function VerifyEmailContent() {
+  const translate = useTranslations("ui");
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams?.get('token') || '';
@@ -24,7 +27,7 @@ function VerifyEmailContent() {
 
   const handleResendVerification = async () => {
     if (!user) {
-      message.warning('Vui lòng đăng nhập trước, sau đó quay lại đây để gửi lại email xác thực.');
+      message.warning(translate("signInFirstThenReturnHereToResendYour_1240"));
       router.push('/login');
       return;
     }
@@ -34,7 +37,7 @@ function VerifyEmailContent() {
       setResent(true);
       message.success(msg);
     } catch (err: any) {
-      message.error(err.message || 'Không thể gửi lại email xác thực lúc này');
+      message.error(err.message || translate("unableToResendTheVerificationEmailRightNow_1241"));
     } finally {
       setResending(false);
     }
@@ -54,7 +57,7 @@ function VerifyEmailContent() {
         setSuccess(true);
       })
       .catch((err: any) => {
-        setError(err.message || 'Xác thực email thất bại');
+        setError(err.message || 'emailVerificationFailed_1242');
       })
       .finally(() => {
         setLoading(false);
@@ -65,7 +68,7 @@ function VerifyEmailContent() {
     return (
       <div className="text-center space-y-4">
         <Spin size="large" />
-        <p className="text-sm text-gray-500">Đang xác thực email...</p>
+        <p className="text-sm text-gray-500">{translate("verifyingEmail_1243")}</p>
       </div>
     );
   }
@@ -78,17 +81,19 @@ function VerifyEmailContent() {
           <Heart className="w-8 h-8 text-p-s600" />
         </div>
         <div>
-          <h3 className="text-xl font-bold text-gray-900">Xác thực email ReGive</h3>
+          <h3 className="text-xl font-bold text-gray-900">{translate("regiveEmailVerification_1244")}</h3>
           <p className="mt-2 text-sm text-gray-500 leading-relaxed">
-            Trang này chỉ hoạt động qua <strong className="text-gray-700">link xác thực được gửi đến email của bạn</strong>{' '}
-            (dạng <code className="text-xs bg-slate-50 px-1.5 py-0.5 rounded">/verify-email?token=…</code>, hiệu lực 24 giờ).
+
+            {translate("thisPageWorksOnlyWithA_1245")} <strong className="text-gray-700">{translate("verificationLinkSentToYourEmail_1246")}</strong>{' '}
+
+            {translate("inTheFormat_1247")} <code className="text-xs bg-slate-50 px-1.5 py-0.5 rounded">/verify-email?token=…</code>{translate("validFor24Hours_1248")}
           </p>
         </div>
 
         <div className="text-left bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-2 text-xs text-gray-600">
-          <p className="font-bold text-gray-800">Chưa nhận được email? Thử các bước sau:</p>
-          <p>1. Kiểm tra hộp thư đến và mục <strong>Spam/Junk</strong>.</p>
-          <p>2. <strong>Đăng nhập</strong> rồi quay lại đây và nhấn nút <strong>"Gửi lại email xác thực"</strong> bên dưới.</p>
+          <p className="font-bold text-gray-800">{translate("didnTReceiveTheEmailTryTheseSteps_1249")}</p>
+          <p>{translate("1CheckYourInboxAnd_1250")} <strong>{translate('spamFolder')}</strong>.</p>
+          <p>2. <strong>{translate("signIn_293")}</strong>  {translate("thenReturnHereAndClick_1251")} <strong>{translate("resendVerificationEmail_1252")}</strong>  {translate("below_1253")}</p>
         </div>
 
         <div className="flex flex-col gap-3">
@@ -106,11 +111,12 @@ function VerifyEmailContent() {
             loading={resending}
             disabled={resent}
           >
-            {resent ? 'Đã gửi lại email xác thực' : user ? 'Gửi lại email xác thực' : 'Đăng nhập để gửi lại email xác thực'}
+            {resent ? translate("verificationEmailResent_1254") : user ? translate("resendVerificationEmail_1255") : translate("signInToResendVerificationEmail_1256")}
           </Button>
           <Link href="/">
             <Button size="large" className="w-full h-12 rounded-xl font-bold">
-              Về trang chủ
+
+              {translate("backToHome_1105")}
             </Button>
           </Link>
         </div>
@@ -123,13 +129,14 @@ function VerifyEmailContent() {
       <div className="space-y-4">
         <div className="text-center">
           <XCircle className="w-16 h-16 text-red-400 mx-auto" />
-          <h3 className="mt-4 text-xl font-bold text-gray-900">Xác thực thất bại</h3>
+          <h3 className="mt-4 text-xl font-bold text-gray-900">{translate("verificationFailed_1257")}</h3>
         </div>
-        <Alert message="Lỗi xác thực" description={error} type="error" showIcon />
+        <Alert message={translate("verificationError_1258")} description={error === 'emailVerificationFailed_1242' ? translate('emailVerificationFailed_1242') : error} type="error" showIcon />
         <div className="flex flex-col gap-3">
           <Link href="/login">
             <Button type="primary" size="large" className="w-full h-12 rounded-xl bg-p-s600 font-bold">
-              Quay lại đăng nhập
+
+              {translate("backToSignIn_277")}
             </Button>
           </Link>
           <Button
@@ -139,7 +146,7 @@ function VerifyEmailContent() {
             disabled={resent}
             onClick={handleResendVerification}
           >
-            {resent ? 'Đã gửi lại email xác thực' : 'Gửi lại email xác thực'}
+            {resent ? translate("verificationEmailResent_1254") : translate("resendVerificationEmail_1255")}
           </Button>
         </div>
       </div>
@@ -150,9 +157,10 @@ function VerifyEmailContent() {
     <div className="space-y-4">
       <div className="text-center">
         <CheckCircle className="w-16 h-16 text-green-500 mx-auto" />
-        <h3 className="mt-4 text-xl font-bold text-gray-900">Xác thực email thành công!</h3>
+        <h3 className="mt-4 text-xl font-bold text-gray-900">{translate("emailVerifiedSuccessfully_1259")}</h3>
         <p className="mt-2 text-sm text-gray-500">
-          Tài khoản ReGive của bạn đã được xác thực. Giờ bạn có thể sử dụng đầy đủ các tính năng.
+
+          {translate("yourRegiveAccountIsVerifiedYouCanNowAccess_1260")}
         </p>
       </div>
       <Button
@@ -162,13 +170,16 @@ function VerifyEmailContent() {
         icon={<ArrowRight className="w-4 h-4" />}
         className="w-full h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold"
       >
-        Vào trang cá nhân
+
+        {translate("goToMyDashboard_1261")}
       </Button>
     </div>
   );
 }
 
 export default function VerifyEmailPage() {
+  const translate = useTranslations("ui");
+
   return (
     <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8 bg-white p-8 sm:p-10 rounded-3xl border border-gray-100 shadow-xl">
@@ -182,7 +193,7 @@ export default function VerifyEmailPage() {
               Re<span className="text-p-s600">Give</span>
             </span>
           </Link>
-          <h2 className="mt-4 text-2xl font-black text-gray-900">Xác Thực Email</h2>
+          <h2 className="mt-4 text-2xl font-black text-gray-900">{translate("verifyEmail_1262")}</h2>
         </div>
 
         <Suspense fallback={<Spin size="large" />}>

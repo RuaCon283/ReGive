@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -10,20 +10,23 @@ import { donationService } from '@/services/donationService';
 import { aiService } from '@/services/aiService';
 import { uploadService } from '@/services/uploadService';
 import { Campaign, Donation, AiDonationPreview } from '@/types';
-import { formatVND } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { AuthGuard } from '@/components/shared/AuthGuard';
 import { VerifyEmailNotice } from '@/components/shared/VerifyEmailNotice';
 
-const PRODUCT_CATEGORIES = [
-  { value: 'clothing', label: 'Quần áo ấm & Thời trang' },
-  { value: 'books_stationery', label: 'Sách giáo khoa, truyện & Vở viết' },
-  { value: 'electronics', label: 'Thiết bị điện tử & Gia dụng' },
-  { value: 'toys', label: 'Đồ chơi & Bộ phát triển trí tuệ' },
-  { value: 'essentials', label: 'Nhu yếu phẩm & Đồ khô' },
-  { value: 'other', label: 'Khác' },
-];
 
 export default function DonateProductPage() {
+  const { formatVND } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+  const PRODUCT_CATEGORIES = [
+    { value: 'clothing', label: translate("warmClothingFashion_71") },
+    { value: 'books_stationery', label: translate("textbooksStoriesNotebooks_72") },
+    { value: 'electronics', label: translate("electronicsHouseholdAppliances_73") },
+    { value: 'toys', label: translate("toysLearningKits_74") },
+    { value: 'essentials', label: translate("essentialsDryFood_75") },
+    { value: 'other', label: translate("other_76") },
+  ];
+
   const params = useParams();
   const router = useRouter();
   const campaignId = params?.id as string;
@@ -47,7 +50,7 @@ export default function DonateProductPage() {
       setImageUrls((prev) => (prev.length >= 5 ? prev : [...prev, res.url]));
       onSuccess?.(res);
     } catch (err: any) {
-      message.error(err.message || 'Tải ảnh thất bại. Vui lòng thử ảnh khác (JPEG/PNG/GIF/WebP, tối đa 5MB).');
+      message.error(err.message || translate("imageUploadFailedTryAnotherImageJpegPngGif_77"));
       onError?.(err);
     } finally {
       setUploadingImages(false);
@@ -67,13 +70,13 @@ export default function DonateProductPage() {
     campaignService
       .getById(campaignId)
       .then((c) => setCampaign(c))
-      .catch((err) => setError(err.message || 'Không tìm thấy chiến dịch'));
-  }, [campaignId]);
+      .catch((err) => setError(err.message || translate("campaignNotFound_51")));
+  }, [campaignId, translate]);
 
   const handleAiAnalyze = async () => {
     const name = form.getFieldValue('name');
     if (!name || !name.trim()) {
-      message.warning('Vui lòng nhập tên vật phẩm trước khi yêu cầu AI thẩm định!');
+      message.warning(translate("enterTheItemNameBeforeRequestingAnAiAssessment_78"));
       return;
     }
     try {
@@ -86,9 +89,9 @@ export default function DonateProductPage() {
         extraNote: form.getFieldValue('conditionNote'),
       });
       setAiResult(res);
-      message.success('AI đã hoàn tất thẩm định và tính toán giá trị tác động!');
+      message.success(translate("aiAssessmentAndImpactCalculationComplete_79"));
     } catch (err: any) {
-      message.error(err.message || 'Không thể gọi AI thẩm định lúc này');
+      message.error(err.message || translate("aiAssessmentIsCurrentlyUnavailable_80"));
     } finally {
       setAiLoading(false);
     }
@@ -109,9 +112,9 @@ export default function DonateProductPage() {
     form.setFieldsValue({
       category: mappedCategory,
       estimatedValue: aiResult.assessment.suggestedPrice,
-      conditionNote: `Độ mới: ${aiResult.assessment.condition}, chất lượng: ${aiResult.assessment.quality}`,
+      conditionNote: translate("conditionQuality_81", { value1: aiResult.assessment.condition, value2: aiResult.assessment.quality }),
     });
-    message.success('Đã áp dụng các thông số gợi ý từ AI vào mẫu quyên góp!');
+    message.success(translate("aiSuggestionsAppliedToTheDonationForm_82"));
   };
 
   const handleSubmit = async (values: any) => {
@@ -120,7 +123,7 @@ export default function DonateProductPage() {
       setError(null);
 
       if (uploadingImages) {
-        message.warning('Ảnh đang được tải lên, vui lòng đợi một chút rồi thử lại.');
+        message.warning(translate("imagesAreUploadingPleaseWaitAndTryAgain_83"));
         return;
       }
 
@@ -141,9 +144,9 @@ export default function DonateProductPage() {
       });
 
       setCreatedDonation(donation);
-      message.success('Gửi đăng ký quyên góp hiện vật thành công!');
+      message.success(translate("itemDonationSubmittedSuccessfully_84"));
     } catch (err: any) {
-      setError(err.message || 'Có lỗi xảy ra khi gửi thông tin');
+      setError(err.message || translate("unableToSubmitYourInformation_85"));
     } finally {
       setSubmitting(false);
     }
@@ -158,7 +161,7 @@ export default function DonateProductPage() {
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-p-s600 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Quay lại chi tiết chiến dịch</span>
+            <span>{translate("backToCampaignDetails_55")}</span>
           </Link>
         </div>
 
@@ -167,45 +170,49 @@ export default function DonateProductPage() {
           {createdDonation ? (
             <Result
               status="success"
-              title="Đăng Ký Quyên Góp Hiện Vật Thành Công!"
+              title={translate("itemDonationSubmitted_86")}
               subTitle={
                 <div className="text-gray-600 text-sm space-y-3 mt-3">
                   <p>
-                    Mã quyên góp của bạn là:{' '}
+
+                    {translate("yourDonationId_87")}{' '}
                     <strong className="text-p-s700 font-mono text-base">
                       {createdDonation._id}
                     </strong>
                   </p>
                   <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 text-left space-y-1.5 text-xs text-gray-700">
                     <div>
-                      <strong>Vật phẩm:</strong> {createdDonation.productInfo?.name}
+                      <strong>{translate("item_88")}</strong> {createdDonation.productInfo?.name}
                     </div>
                     <div>
-                      <strong>Số lượng:</strong> {createdDonation.productInfo?.quantity}
+                      <strong>{translate("quantity_89")}</strong> {createdDonation.productInfo?.quantity}
                     </div>
                     {createdDonation.productInfo?.conditionNote && (
                       <div>
-                        <strong>Tình trạng:</strong> {createdDonation.productInfo?.conditionNote}
+                        <strong>{translate("condition_90")}</strong> {createdDonation.productInfo?.conditionNote}
                       </div>
                     )}
                   </div>
                   <div className="bg-sec-s50 text-sec-s900 p-4 rounded-2xl text-xs text-left leading-relaxed border border-sec-s200">
                     <strong className="flex items-center gap-1 mb-1 font-bold text-sec-s950">
                       <Sparkles className="w-3.5 h-3.5" />
-                      Quy trình tiếp nhận tiếp theo:
+
+                      {translate("whatHappensNext_91")}
                     </strong>
-                    Điều phối viên kho ReGive sẽ liên hệ với bạn qua số điện thoại tài khoản trong vòng 24h để xác nhận phương thức vận chuyển hoặc điểm tập kết vật phẩm gần bạn nhất.
+
+                    {translate("aRegiveWarehouseCoordinatorWillCallYourAccountPhone_92")}
                   </div>
                 </div>
               }
               extra={[
                 <Link key="me" href="/me/donations">
                   <Button type="primary" className="bg-p-s600 rounded-xl h-11 px-6 font-bold">
-                    Xem lịch sử quyên góp
+
+                    {translate("viewDonationHistory_93")}
                   </Button>
                 </Link>,
                 <Link key="back" href={`/campaigns/${campaignId}`}>
-                  <Button className="rounded-xl h-11 px-6">Về chiến dịch</Button>
+                  <Button className="rounded-xl h-11 px-6">{translate("backToCampaign_94")}</Button>
                 </Link>,
               ]}
             />
@@ -214,12 +221,12 @@ export default function DonateProductPage() {
               <div className="border-b border-gray-100 pb-5">
                 <div className="flex items-center gap-2 text-sec-s600 font-bold text-xs uppercase tracking-wider mb-1">
                   <Package className="w-4 h-4" />
-                  <span>Tuần hoàn vật phẩm</span>
+                  <span>{translate("giveItemsASecondLife_95")}</span>
                 </div>
-                <h1 className="text-2xl font-black text-gray-900">Quyên Góp Hiện Vật</h1>
+                <h1 className="text-2xl font-black text-gray-900">{translate("donateItems_96")}</h1>
                 {campaign && (
                   <div className="mt-2 p-3 bg-sec-s50/60 rounded-xl border border-sec-s100/80">
-                    <p className="text-xs text-sec-s800 font-medium">Chiến dịch tiếp nhận:</p>
+                    <p className="text-xs text-sec-s800 font-medium">{translate("receivingCampaign_58")}</p>
                     <p className="text-sm font-bold text-gray-900 mt-0.5">{campaign.title}</p>
                   </div>
                 )}
@@ -229,14 +236,15 @@ export default function DonateProductPage() {
               <div className="bg-amber-50/70 border border-amber-200/80 p-4 rounded-2xl flex items-start gap-3 text-xs text-amber-900">
                 <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-bold">Tiêu chuẩn vật phẩm tiếp nhận ReGive:</p>
+                  <p className="font-bold">{translate("regiveItemAcceptanceStandards_97")}</p>
                   <p>
-                    Vật phẩm cần còn sử dụng tốt (độ mới từ 70% trở lên), đã được giặt sạch hoặc vệ sinh cẩn thận. Không gửi các đồ vật dễ cháy nổ, đồ ăn ôi thiu hoặc đồ đã hư hỏng nặng.
+
+                    {translate("itemsMustBeUsableAtLeast70LikeNew_98")}
                   </p>
                 </div>
               </div>
 
-              {error && <Alert message="Lỗi" description={error} type="error" showIcon />}
+              {error && <Alert message={translate("error_59")} description={error} type="error" showIcon />}
 
               <Form
                 form={form}
@@ -253,8 +261,8 @@ export default function DonateProductPage() {
                         <Sparkles className="w-4 h-4" />
                       </div>
                       <div>
-                        <h4 className="font-bold text-gray-900 text-sm">Trợ lý AI Thẩm định & Định giá</h4>
-                        <p className="text-xs text-gray-500">Tự động nhận diện tình trạng, gợi ý giá trị và tính toán số suất cơm hỗ trợ.</p>
+                        <h4 className="font-bold text-gray-900 text-sm">{translate("aiAssessmentValuationAssistant_99")}</h4>
+                        <p className="text-xs text-gray-500">{translate("automaticallyAssessConditionSuggestValueAndEstimateTheNumber_100")}</p>
                       </div>
                     </div>
                     <button
@@ -264,7 +272,7 @@ export default function DonateProductPage() {
                       className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-sec-s600 hover:bg-sec-s700 text-white font-bold text-xs shadow-md shadow-sec-s600/20 disabled:bg-n-s200 disabled:text-n-s500 disabled:shadow-none transition-all shrink-0 cursor-pointer disabled:cursor-not-allowed"
                     >
                       <Sparkles className={`w-3.5 h-3.5 ${aiLoading ? 'animate-spin' : ''}`} />
-                      <span>{aiLoading ? 'AI đang phân tích...' : 'Thẩm định cùng AI'}</span>
+                      <span>{aiLoading ? translate("aiIsAnalyzing_101") : translate("assessWithAi_102")}</span>
                     </button>
                   </div>
 
@@ -272,9 +280,10 @@ export default function DonateProductPage() {
                     <div className="mt-3 p-4 bg-white/90 rounded-xl border border-sec-s200 space-y-3 text-xs">
                       <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                         <span className="font-bold text-sec-s900 text-sm flex items-center gap-1.5">
-                          <span>Kết quả thẩm định AI</span>
+                          <span>{translate("aiAssessmentResults_103")}</span>
                           <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sec-s100 text-sec-s800">
-                            Độ tin cậy {(aiResult.assessment.confidence * 100).toFixed(0)}%
+
+                            {translate("confidence_104")} {(aiResult.assessment.confidence * 100).toFixed(0)}%
                           </span>
                           {aiResult.provider && (
                             <span
@@ -297,27 +306,29 @@ export default function DonateProductPage() {
                           onClick={handleApplyAi}
                           className="!text-sec-s700 !border-sec-s400 font-bold hover:!bg-sec-s50"
                         >
-                          Áp dụng thông số này
+
+                          {translate("applyTheseSuggestions_105")}
                         </Button>
                       </div>
 
                       {aiResult.fallbackReason && (
                         <div className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-[11px] leading-relaxed text-amber-900">
-                          Gemini tạm thời không trả kết quả, hệ thống đang dùng bộ đánh giá dự phòng. Lý do: {aiResult.fallbackReason}
+
+                          {translate("geminiIsTemporarilyUnavailableAFallbackAssessmentIsBeing_106")} {aiResult.fallbackReason}
                         </div>
                       )}
 
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         <div className="p-2 bg-slate-50 rounded-lg">
-                          <span className="text-gray-400 block text-[10px]">Tình trạng:</span>
+                          <span className="text-gray-400 block text-[10px]">{translate("condition_90")}</span>
                           <span className="font-bold text-gray-800 uppercase">{aiResult.assessment.condition}</span>
                         </div>
                         <div className="p-2 bg-slate-50 rounded-lg">
-                          <span className="text-gray-400 block text-[10px]">Phẩm chất:</span>
+                          <span className="text-gray-400 block text-[10px]">{translate("quality_107")}</span>
                           <span className="font-bold text-gray-800 uppercase">{aiResult.assessment.quality}</span>
                         </div>
                         <div className="p-2 bg-p-s50 rounded-lg col-span-2 sm:col-span-1 border border-p-s100">
-                          <span className="text-p-s600 block text-[10px] font-medium">Giá trị ước tính:</span>
+                          <span className="text-p-s600 block text-[10px] font-medium">{translate("estimatedValue_108")}</span>
                           <span className="font-black text-p-s800 text-sm">
                             {formatVND(aiResult.assessment.suggestedPrice)}
                           </span>
@@ -328,13 +339,15 @@ export default function DonateProductPage() {
                       {aiResult.impactMetrics && (
                         <div className="p-3 rounded-lg bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/70 text-amber-900 space-y-1">
                           <p className="font-bold text-xs flex items-center gap-1">
-                            Tác động xã hội & môi trường ước tính:
+
+                            {translate("estimatedSocialEnvironmentalImpact_109")}
                           </p>
                           <p className="text-[11px] leading-relaxed">
                             {aiResult.impactMetrics.quote}
                           </p>
                           <p className="text-[10px] text-amber-800/80 font-medium">
-                            Giảm thiểu ~{aiResult.impactMetrics.wasteDivertedKg} kg rác thải ra bãi chôn lấp (tiết kiệm ~{aiResult.impactMetrics.co2SavedKg} kg CO2).
+
+                            {translate("reduceApproximately_110")}{aiResult.impactMetrics.wasteDivertedKg}  {translate("kgOfLandfillWasteSavingApproximately_111")}{aiResult.impactMetrics.co2SavedKg} kg CO2).
                           </p>
                         </div>
                       )}
@@ -344,49 +357,49 @@ export default function DonateProductPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Form.Item
-                    label="Danh mục vật phẩm"
+                    label={translate("itemCategory_112")}
                     name="category"
-                    rules={[{ required: true, message: 'Vui lòng chọn danh mục' }]}
+                    rules={[{ required: true, message: translate("pleaseSelectACategory_113") }]}
                   >
                     <Select options={PRODUCT_CATEGORIES} size="large" className="!rounded-xl" />
                   </Form.Item>
 
                   <Form.Item
-                    label="Số lượng"
+                    label={translate("quantity_114")}
                     name="quantity"
-                    rules={[{ required: true, message: 'Vui lòng nhập số lượng' }]}
+                    rules={[{ required: true, message: translate("pleaseEnterTheQuantity_115") }]}
                   >
                     <InputNumber min={1} max={1000} size="large" className="w-full !rounded-xl" />
                   </Form.Item>
                 </div>
 
                 <Form.Item
-                  label="Tên vật phẩm quyên góp"
+                  label={translate("donationItemName_116")}
                   name="name"
-                  rules={[{ required: true, message: 'Vui lòng nhập tên vật phẩm' }]}
+                  rules={[{ required: true, message: translate("pleaseEnterTheItemName_117") }]}
                 >
                   <Input
-                    placeholder="Ví dụ: Áo khoác lông vũ mùa đông, 10 Bộ sách giáo khoa lớp 4..."
+                    placeholder={translate("eGWinterDownJacket10SetsOfGrade_118")}
                     size="large"
                     className="!rounded-xl"
                   />
                 </Form.Item>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Form.Item label="Tình trạng vật phẩm" name="conditionNote">
+                  <Form.Item label={translate("itemCondition_119")} name="conditionNote">
                     <Input
-                      placeholder="Ví dụ: Mới 95%, nguyên cúc áo, đã giặt thơm..."
+                      placeholder={translate("eG95LikeNewAllButtonsIntactFreshly_120")}
                       size="large"
                       className="!rounded-xl"
                     />
                   </Form.Item>
 
-                  <Form.Item label="Giá trị ước tính (VND)" name="estimatedValue">
+                  <Form.Item label={translate("estimatedValueVnd_121")} name="estimatedValue">
                     <InputNumber
                       min={0}
                       step={50000}
                       formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                      placeholder="Ví dụ: 300,000"
+                      placeholder={translate("eG300000_122")}
                       size="large"
                       className="w-full !rounded-xl"
                     />
@@ -394,9 +407,9 @@ export default function DonateProductPage() {
                 </div>
 
                 <Form.Item
-                  label="Ảnh chụp thực tế vật phẩm (tối đa 5 ảnh, JPEG/PNG/GIF/WebP ≤ 5MB)"
+                  label={translate("actualItemPhotosUpTo5JpegPngGif_123")}
                   required={false}
-                  extra="Ảnh thật giúp nhân viên ReGive và AI thẩm định chính xác hơn."
+                  extra={translate("realPhotosHelpRegiveStaffAndAiAssessThe_124")}
                 >
                   <Upload
                     accept="image/jpeg,image/png,image/gif,image/webp"
@@ -408,24 +421,24 @@ export default function DonateProductPage() {
                   >
                     <div className="flex flex-col items-center justify-center gap-1 text-gray-500">
                       <UploadIcon className="w-5 h-5 text-sec-s600" />
-                      <span className="text-[11px] font-medium">Chọn / chụp ảnh</span>
+                      <span className="text-[11px] font-medium">{translate("chooseTakePhotos_125")}</span>
                     </div>
                   </Upload>
-                  {uploadingImages && <p className="text-xs text-gray-400 mt-1">Đang tải ảnh lên…</p>}
+                  {uploadingImages && <p className="text-xs text-gray-400 mt-1">{translate("uploadingImages_126")}</p>}
                 </Form.Item>
 
-                <Form.Item label="Mô tả chi tiết" name="description">
+                <Form.Item label={translate("detailedDescription_127")} name="description">
                   <Input.TextArea
                     rows={3}
-                    placeholder="Màu sắc, kích thước, các đặc điểm cần lưu ý..."
+                    placeholder={translate("colorSizeAndOtherDetailsToNote_128")}
                     className="!rounded-xl"
                   />
                 </Form.Item>
 
-                <Form.Item label="Ghi chú giao nhận / thời gian liên hệ thuận tiện" name="note">
+                <Form.Item label={translate("deliveryNotesPreferredContactTime_129")} name="note">
                   <Input.TextArea
                     rows={2}
-                    placeholder="Địa chỉ quận/huyện hoặc khung giờ bạn có thể nghe máy..."
+                    placeholder={translate("yourDistrictOrTheTimesYouCanAnswerA_130")}
                     className="!rounded-xl"
                   />
                 </Form.Item>
@@ -437,7 +450,8 @@ export default function DonateProductPage() {
                     onChange={(e) => setIsAnonymous(e.target.checked)}
                     className="text-xs font-bold text-gray-800"
                   >
-                    Ủng hộ ẩn danh trên Bảng vàng đóng góp
+
+                    {translate("appearAnonymouslyOnTheDonorBoard_131")}
                   </Checkbox>
                 </div>
 
@@ -449,14 +463,15 @@ export default function DonateProductPage() {
                     size="large"
                     className="w-full h-12 rounded-xl bg-sec-s600 hover:bg-sec-s700 text-white font-bold text-base shadow-lg shadow-sec-s600/25"
                   >
-                    Xác nhận gửi thông tin quyên góp
+
+                    {translate("submitItemDonation_132")}
                   </Button>
                 </div>
               </Form>
 
               <div className="pt-2 flex items-center justify-center gap-2 text-xs text-gray-400 text-center">
                 <ShieldCheck className="w-4 h-4 text-p-s600" />
-                <span>Vật phẩm sẽ được nhân viên ReGive kiểm định và chuyển giao minh bạch.</span>
+                <span>{translate("regiveStaffWillInspectYourItemsAndDistributeThem_133")}</span>
               </div>
             </div>
           )}

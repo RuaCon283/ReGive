@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -10,6 +11,8 @@ interface AuthGuardProps {
 }
 
 export const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
+  const translate = useTranslations("ui");
+
   const router = useRouter();
   const { user, loading, initialized, loadUser } = useAuthStore();
 
@@ -29,7 +32,7 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center p-8">
         <Spin size="large" />
-        <p className="mt-4 text-sm text-gray-500">Đang kiểm tra thông tin đăng nhập...</p>
+        <p className="mt-4 text-sm text-gray-500">{translate("checkingSignInDetails_1412")}</p>
       </div>
     );
   }

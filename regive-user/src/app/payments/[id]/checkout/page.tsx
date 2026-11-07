@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button, Input, Alert, message, Result, Tabs } from 'antd';
@@ -18,12 +19,15 @@ import {
 } from 'lucide-react';
 import { paymentService } from '@/services/paymentService';
 import { Payment } from '@/types';
-import { formatVND, formatDate } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { AuthGuard } from '@/components/shared/AuthGuard';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { DetailSkeleton } from '@/components/shared/LoadingSkeleton';
 
 export default function PaymentCheckoutPage() {
+  const { formatVND } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const params = useParams();
   const router = useRouter();
   const id = params?.id as string;
@@ -35,7 +39,7 @@ export default function PaymentCheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
 
-  const fetchPayment = async () => {
+  const fetchPayment = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -48,26 +52,26 @@ export default function PaymentCheckoutPage() {
         setConfirmed(true);
       }
     } catch (err: any) {
-      setError(err.message || 'Không thể tải thông tin thanh toán');
+      setError(err.message || translate("unableToLoadPaymentDetails_1092"));
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, translate]);
 
   useEffect(() => {
     if (id) fetchPayment();
-  }, [id]);
+  }, [id, fetchPayment]);
 
   const handleCopy = (text: string, label: string) => {
     if (typeof window !== 'undefined') {
       navigator.clipboard.writeText(text);
-      message.success(`Đã sao chép ${label}!`);
+      message.success(translate("copied_1093", { value1: label }));
     }
   };
 
   const handleConfirmPayment = async () => {
     if (!sandboxToken.trim()) {
-      message.error('Vui lòng nhập sandboxToken để xác nhận thanh toán thử nghiệm');
+      message.error(translate("enterASandboxtokenToConfirmATestPayment_1094"));
       return;
     }
 
@@ -82,9 +86,9 @@ export default function PaymentCheckoutPage() {
 
       setPayment(updated);
       setConfirmed(true);
-      message.success('Thanh toán thành công qua Sandbox!');
+      message.success(translate("sandboxPaymentSuccessful_1095"));
     } catch (err: any) {
-      setError(err.message || 'Xác nhận thanh toán thất bại');
+      setError(err.message || translate("paymentConfirmationFailed_1096"));
     } finally {
       setSubmitting(false);
     }
@@ -110,13 +114,13 @@ export default function PaymentCheckoutPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-16">
         <Alert
-          message="Không tìm thấy thanh toán"
+          message={translate("paymentNotFound_1097")}
           description={error}
           type="error"
           showIcon
           action={
             <Link href="/me/dashboard">
-              <Button size="small">Về Dashboard</Button>
+              <Button size="small">{translate("backToDashboard_1098")}</Button>
             </Link>
           }
         />
@@ -134,17 +138,20 @@ export default function PaymentCheckoutPage() {
           {confirmed || payment?.status === 'success' ? (
             <Result
               status="success"
-              title="Thanh Toán Quyên Góp Thành Công!"
+              title={translate("donationPaymentSuccessful_1099")}
               subTitle={
                 <div className="text-sm text-gray-600 space-y-3 mt-3">
                   <p>
-                    Giao dịch <strong className="font-mono text-gray-900">{payment?.paymentCode}</strong> đã được ghi nhận trực tiếp vào hệ thống cơ sở dữ liệu ReGive.
+
+                    {translate("transaction_1100")} <strong className="font-mono text-gray-900">{payment?.paymentCode}</strong>  {translate("hasBeenRecordedDirectlyInRegiveSDatabase_1101")}
                   </p>
                   <div className="p-4 bg-p-s50 rounded-2xl border border-p-s200 text-p-s950 font-bold text-lg inline-block">
-                    Số tiền đóng góp: {formatVND(payment?.amount)}
+
+                    {translate("contributionAmount_1102")} {formatVND(payment?.amount)}
                   </div>
                   <p className="text-xs text-gray-500 max-w-md mx-auto leading-relaxed">
-                    Sự hỗ trợ của bạn đã trực tiếp tiếp sức cho hành trình lan tỏa yêu thương. Toàn bộ thông tin được cập nhật tức thì trên Bảng vàng đóng góp của chiến dịch.
+
+                    {translate("yourSupportHelpsSpreadKindnessAllInformationIsImmediately_1103")}
                   </p>
                 </div>
               }
@@ -152,18 +159,20 @@ export default function PaymentCheckoutPage() {
                 payment?.purpose === 'donation' ? (
                   <Link key="donation" href="/me/donations">
                     <Button type="primary" className="bg-p-s600 rounded-xl h-11 px-6 font-bold">
-                      Xem lịch sử quyên góp
+
+                      {translate("viewDonationHistory_93")}
                     </Button>
                   </Link>
                 ) : (
                   <Link key="order" href="/me/orders">
                     <Button type="primary" className="bg-p-s600 rounded-xl h-11 px-6 font-bold">
-                      Xem đơn hàng của tôi
+
+                      {translate("viewMyOrders_1104")}
                     </Button>
                   </Link>
                 ),
                 <Link key="home" href="/">
-                  <Button className="rounded-xl h-11 px-6">Về trang chủ</Button>
+                  <Button className="rounded-xl h-11 px-6">{translate("backToHome_1105")}</Button>
                 </Link>,
               ]}
             />
@@ -174,35 +183,36 @@ export default function PaymentCheckoutPage() {
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-p-s100 text-p-s700 flex items-center justify-center mb-3">
                   <CreditCard className="w-7 h-7" />
                 </div>
-                <h1 className="text-2xl font-black text-gray-900">Cổng Thanh Toán ReGive Sandbox</h1>
+                <h1 className="text-2xl font-black text-gray-900">{translate("regiveSandboxPaymentGateway_1106")}</h1>
                 <p className="text-xs text-gray-500 mt-1">
-                  Môi trường mô phỏng thanh toán an toàn, minh bạch theo tiêu chuẩn VietQR & MoMo
+
+                  {translate("aSafeTransparentPaymentSimulationUsingVietqrMomoStandards_1107")}
                 </p>
               </div>
 
-              {error && <Alert message="Lỗi" description={error} type="error" showIcon />}
+              {error && <Alert message={translate("error_59")} description={error} type="error" showIcon />}
 
               {/* Transaction details card */}
               <div className="bg-slate-50 rounded-2xl p-5 border border-slate-100 space-y-3 text-sm">
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-500">Mã giao dịch:</span>
+                  <span className="text-gray-500">{translate("transactionId_1108")}</span>
                   <span className="font-mono font-bold text-gray-800">{payment?.paymentCode}</span>
                 </div>
 
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-500">Mục đích:</span>
+                  <span className="text-gray-500">{translate("purpose_1109")}</span>
                   <span className="font-semibold text-gray-800 capitalize">
-                    {payment?.purpose === 'donation' ? 'Quyên góp chiến dịch thiện nguyện' : 'Mua vật phẩm gây quỹ'}
+                    {payment?.purpose === 'donation' ? translate("charityCampaignDonation_1110") : translate("fundraisingItemPurchase_1111")}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-500">Trạng thái hiện tại:</span>
+                  <span className="text-gray-500">{translate("currentStatus_1112")}</span>
                   <StatusBadge type="payment" status={payment?.status} />
                 </div>
 
                 <div className="pt-2 border-t border-gray-200/60 flex justify-between items-center">
-                  <span className="font-bold text-gray-700">Tổng tiền cần thanh toán:</span>
+                  <span className="font-bold text-gray-700">{translate("totalAmountDue_1113")}</span>
                   <span className="text-2xl font-black text-p-s700">
                     {formatVND(payment?.amount)}
                   </span>
@@ -215,9 +225,9 @@ export default function PaymentCheckoutPage() {
                   <div className="flex items-start gap-3">
                     <ShieldCheck className="w-5 h-5 text-p-s700 shrink-0 mt-0.5" />
                     <div>
-                      <h2 className="font-black text-gray-900">Thanh toan qua VNPay</h2>
+                      <h2 className="font-black text-gray-900">{translate('payViaVnpay')}</h2>
                       <p className="text-xs text-gray-600 leading-relaxed mt-1">
-                        Ban se duoc chuyen sang VNPay de hoan tat giao dich. Sau khi VNPay xac nhan, ReGive tu dong cap nhat don hang hoac khoan quyen gop.
+                        {translate('vnpayInstructions')}
                       </p>
                     </div>
                   </div>
@@ -229,7 +239,7 @@ export default function PaymentCheckoutPage() {
                     className="w-full h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-sm shadow-lg shadow-p-s600/25"
                     icon={<CreditCard className="w-4 h-4" />}
                   >
-                    Thanh toan qua VNPay ({formatVND(payment?.amount)})
+                    {translate('payViaVnpayAmount')}{formatVND(payment?.amount)})
                   </Button>
                 </div>
               ) : (
@@ -238,7 +248,7 @@ export default function PaymentCheckoutPage() {
                 items={[
                   {
                     key: 'vietqr',
-                    label: 'Quét mã VietQR (Khuyên dùng)',
+                    label: translate("scanVietqrRecommended_1114"),
                     children: (
                       <div className="pt-2 space-y-6">
                         <div className="flex flex-col sm:flex-row items-center gap-6 p-6 rounded-2xl bg-p-s50/60 border border-p-s200/70">
@@ -246,19 +256,20 @@ export default function PaymentCheckoutPage() {
                           <div className="bg-white p-3 rounded-2xl shadow-sm border border-p-s100 shrink-0 text-center">
                             <img src={qrUrl} alt="VietQR" className="w-44 h-44 mx-auto rounded-lg" />
                             <span className="text-[10px] text-gray-400 mt-2 block font-medium">
-                              Quét bằng ứng dụng Ngân hàng
+
+                              {translate("scanWithYourBankingApp_1115")}
                             </span>
                           </div>
 
                           {/* Bank account details */}
                           <div className="flex-1 space-y-2.5 text-xs text-gray-700 w-full">
                             <div>
-                              <span className="text-gray-400 block text-[11px]">Ngân hàng thụ hưởng:</span>
-                              <strong className="text-gray-900 text-sm">MB Bank (Ngân hàng Quân Đội)</strong>
+                              <span className="text-gray-400 block text-[11px]">{translate("receivingBank_1116")}</span>
+                              <strong className="text-gray-900 text-sm">{translate("mbBankMilitaryBank_1117")}</strong>
                             </div>
 
                             <div>
-                              <span className="text-gray-400 block text-[11px]">Số tài khoản:</span>
+                              <span className="text-gray-400 block text-[11px]">{translate("accountNumber_1118")}</span>
                               <div className="flex items-center gap-2">
                                 <span className="font-mono font-extrabold text-base text-p-s800">
                                   0909REGIVE2026
@@ -266,21 +277,22 @@ export default function PaymentCheckoutPage() {
                                 <Button
                                   size="small"
                                   icon={<Copy className="w-3 h-3" />}
-                                  onClick={() => handleCopy('0909REGIVE2026', 'Số tài khoản')}
+                                  onClick={() => handleCopy('0909REGIVE2026', translate("accountNumber_152"))}
                                   className="h-6 px-2 text-[10px]"
                                 >
-                                  Sao chép
+
+                                  {translate("copy_228")}
                                 </Button>
                               </div>
                             </div>
 
                             <div>
-                              <span className="text-gray-400 block text-[11px]">Tên chủ tài khoản:</span>
+                              <span className="text-gray-400 block text-[11px]">{translate("accountHolder_153")}</span>
                               <strong className="text-gray-900">QUY THIEN NGUYEN REGIVE VIETNAM</strong>
                             </div>
 
                             <div>
-                              <span className="text-gray-400 block text-[11px]">Nội dung chuyển khoản:</span>
+                              <span className="text-gray-400 block text-[11px]">{translate("transferDescription_1119")}</span>
                               <div className="flex items-center gap-2">
                                 <span className="font-mono font-bold text-gray-900 bg-white px-2 py-1 rounded-md border border-p-s200">
                                   REGIVE {payment?.paymentCode}
@@ -288,10 +300,11 @@ export default function PaymentCheckoutPage() {
                                 <Button
                                   size="small"
                                   icon={<Copy className="w-3 h-3" />}
-                                  onClick={() => handleCopy(`REGIVE ${payment?.paymentCode}`, 'Nội dung CK')}
+                                  onClick={() => handleCopy(`REGIVE ${payment?.paymentCode}`, translate("transferDescription_1120"))}
                                   className="h-6 px-2 text-[10px]"
                                 >
-                                  Sao chép
+
+                                  {translate("copy_228")}
                                 </Button>
                               </div>
                             </div>
@@ -306,7 +319,8 @@ export default function PaymentCheckoutPage() {
                             onClick={handleConfirmPayment}
                             className="w-full h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-sm shadow-lg shadow-p-s600/25"
                           >
-                            Xác nhận đã chuyển khoản ({formatVND(payment?.amount)})
+
+                            {translate("confirmBankTransfer_1121")}{formatVND(payment?.amount)})
                           </Button>
                         </div>
                       </div>
@@ -314,27 +328,29 @@ export default function PaymentCheckoutPage() {
                   },
                   {
                     key: 'sandbox_direct',
-                    label: 'Xác nhận Sandbox Token trực tiếp',
+                    label: translate("confirmSandboxTokenDirectly_1122"),
                     children: (
                       <div className="pt-2 space-y-4">
                         <div className="bg-sky-50/70 border border-sky-100 rounded-2xl p-4 text-xs text-sky-900 space-y-2">
                           <div className="flex items-center gap-1.5 font-bold">
                             <Info className="w-4 h-4 text-sky-600" />
-                            <span>Mô phỏng Sandbox Token:</span>
+                            <span>{translate("sandboxTokenSimulation_1123")}</span>
                           </div>
                           <p className="leading-relaxed">
-                            Mã xác thực Sandbox đã được tự động điền. Nhấn xác nhận để kích hoạt thanh toán thành công tức thì.
+
+                            {translate("theSandboxAuthenticationTokenIsFilledAutomaticallyConfirmTo_1124")}
                           </p>
                         </div>
 
                         <div className="space-y-1.5">
                           <label className="text-xs font-semibold text-gray-700">
-                            Sandbox Token xác thực:
+
+                            {translate("sandboxAuthenticationToken_1125")}
                           </label>
                           <Input
                             value={sandboxToken}
                             onChange={(e) => setSandboxToken(e.target.value)}
-                            placeholder="Nhập hoặc dán sandboxToken tại đây..."
+                            placeholder={translate("enterOrPasteSandboxtokenHere_1126")}
                             size="large"
                             className="font-mono text-xs !rounded-xl"
                           />
@@ -347,7 +363,8 @@ export default function PaymentCheckoutPage() {
                           onClick={handleConfirmPayment}
                           className="w-full h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-sm shadow-md shadow-p-s600/20"
                         >
-                          Xác nhận Sandbox Token ({formatVND(payment?.amount)})
+
+                          {translate("confirmSandboxToken_1127")}{formatVND(payment?.amount)})
                         </Button>
                       </div>
                     ),
@@ -358,7 +375,7 @@ export default function PaymentCheckoutPage() {
 
               <div className="flex items-center justify-center gap-2 text-xs text-gray-400 text-center pt-2">
                 <ShieldCheck className="w-4 h-4 text-p-s600" />
-                <span>Môi trường Sandbox không trừ tiền thật. Đảm bảo toàn vẹn dữ liệu cho đồ án ReGive.</span>
+                <span>{translate("sandboxPaymentsDoNotChargeRealMoneyDataIs_1128")}</span>
               </div>
             </div>
           )}

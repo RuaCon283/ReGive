@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useState } from 'react';
 import { Modal, Form, Input, Button, Alert, message, DatePicker } from 'antd';
 import { Camera, Sparkles } from 'lucide-react';
@@ -20,6 +21,8 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const translate = useTranslations("ui");
+
   const { user } = useAuthStore();
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
@@ -36,17 +39,17 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
         title: values.title,
         content: values.content,
         image: values.image || '',
-        author: values.author || user?.fullName || 'Ban điều phối ReGive',
+        author: values.author || user?.fullName || translate("regiveCoordinationTeam_189"),
         date: values.date ? values.date.toISOString() : new Date().toISOString(),
       };
 
       const updated = await campaignService.addActivity(campaign._id, activityData);
-      message.success('Đã đăng cập nhật nhật ký thực địa mới!');
+      message.success(translate("fieldUpdatePosted_1263"));
       form.resetFields();
       onSuccess(updated);
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Không thể thêm hoạt động');
+      setError(err.message || translate("unableToAddTheActivity_1264"));
     } finally {
       setSubmitting(false);
     }
@@ -60,9 +63,10 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
             <Camera className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-bold text-base text-gray-900">Thêm Nhật Ký Thực Địa Mới</h3>
+            <h3 className="font-bold text-base text-gray-900">{translate("addAFieldUpdate_1265")}</h3>
             <p className="text-xs text-gray-500 font-normal">
-              Cập nhật hình ảnh và tin tức tiến độ chuyến đi cho các nhà hảo tâm cùng theo dõi.
+
+              {translate("sharePhotosAndTripProgressWithCampaignSupporters_1266")}
             </p>
           </div>
         </div>
@@ -75,55 +79,55 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
       className="rounded-2xl"
     >
       <div className="py-3 space-y-4">
-        {error && <Alert message="Lỗi" description={error} type="error" showIcon />}
+        {error && <Alert message={translate("error_59")} description={error} type="error" showIcon />}
 
         <Form
           form={form}
           layout="vertical"
           onFinish={handleSubmit}
           initialValues={{
-            author: user?.fullName ? `TNV ${user.fullName}` : 'Ban điều phối ReGive',
+            author: user?.fullName ? `TNV ${user.fullName}` : translate("regiveCoordinationTeam_189"),
           }}
           requiredMark="optional"
         >
           <Form.Item
-            label="Tiêu đề hoạt động"
+            label={translate("activityTitle_1267")}
             name="title"
-            rules={[{ required: true, message: 'Vui lòng nhập tiêu đề hoạt động' }]}
+            rules={[{ required: true, message: translate("pleaseEnterAnActivityTitle_1268") }]}
           >
             <Input
-              placeholder="Ví dụ: Đêm phát cơm thứ 5 tại Chợ Lớn hoặc Hoàn tất trao 300 áo ấm..."
+              placeholder={translate("eGThursdayMealDistributionInChoLonOr_1269")}
               size="large"
               className="!rounded-xl"
             />
           </Form.Item>
 
-          <Form.Item label="Thời gian thực hiện" name="date">
+          <Form.Item label={translate("activityDate_1270")} name="date">
             <DatePicker size="large" className="w-full !rounded-xl" />
           </Form.Item>
 
           <Form.Item
-            label="Nội dung chi tiết hoạt động"
+            label={translate("activityDetails_1271")}
             name="content"
-            rules={[{ required: true, message: 'Vui lòng nhập nội dung thực địa' }]}
+            rules={[{ required: true, message: translate("pleaseEnterFieldUpdateContent_1272") }]}
           >
             <Input.TextArea
               rows={4}
-              placeholder="Mô tả số lượng quà đã trao, cảm xúc của bà con/các em, tình hình thời tiết và các tình nguyện viên tham gia..."
+              placeholder={translate("describeGiftsDeliveredBeneficiariesExperiencesWeatherAndParticipatingVolunteers_1273")}
               className="!rounded-xl"
             />
           </Form.Item>
 
-          <Form.Item label="Link ảnh thực tế chuyến đi (URL)" name="image">
+          <Form.Item label={translate("fieldPhotoLinkUrl_1274")} name="image">
             <Input
-              placeholder="https://images.unsplash.com/... hoặc link ảnh công khai"
+              placeholder={translate("httpsImagesUnsplashComOrAPublicPhotoLink_1275")}
               size="large"
               className="!rounded-xl"
             />
           </Form.Item>
 
-          <Form.Item label="Người / Đội ngũ cập nhật" name="author">
-            <Input placeholder="Ban điều phối ReGive" size="large" className="!rounded-xl" />
+          <Form.Item label={translate("updatedByTeam_1276")} name="author">
+            <Input placeholder={translate("regiveCoordinationTeam_189")} size="large" className="!rounded-xl" />
           </Form.Item>
 
           <Button
@@ -133,7 +137,8 @@ export const AddActivityModal: React.FC<AddActivityModalProps> = ({
             size="large"
             className="w-full h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-sm shadow-md shadow-p-s600/20"
           >
-            Đăng cập nhật thực địa
+
+            {translate("postFieldUpdate_1277")}
           </Button>
         </Form>
       </div>

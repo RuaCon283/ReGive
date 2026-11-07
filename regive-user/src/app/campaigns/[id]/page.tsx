@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button, Progress, Tabs, Alert, Modal, message, Tooltip, Tag, Collapse } from 'antd';
@@ -39,7 +40,8 @@ import {
 } from 'lucide-react';
 import { campaignService } from '@/services/campaignService';
 import { Campaign } from '@/types';
-import { formatVND, formatDate, calculateProgress } from '@/lib/format';
+import { calculateProgress } from "@/lib/format";
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { DetailSkeleton } from '@/components/shared/LoadingSkeleton';
 import { CommentSection } from '@/components/shared/CommentSection';
@@ -51,6 +53,9 @@ import { EditCampaignModal } from '@/components/campaigns/EditCampaignModal';
 import { useAuthStore } from '@/store/useAuthStore';
 
 export default function CampaignDetailPage() {
+  const { formatVND, formatDate } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const params = useParams();
   const router = useRouter();
   const id = params?.id as string;
@@ -72,7 +77,7 @@ export default function CampaignDetailPage() {
   const [activityModalOpen, setActivityModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
 
-  const fetchCampaignData = async () => {
+  const fetchCampaignData = useCallback(async () => {
     if (!id) return;
     try {
       setLoading(true);
@@ -93,27 +98,27 @@ export default function CampaignDetailPage() {
       setVolunteers(vData.volunteers || []);
       setVolunteerCount(vData.total || cData.volunteerCount || 0);
     } catch (err: any) {
-      setError(err.message || 'Không tìm thấy chiến dịch');
+      setError(err.message || translate("campaignNotFound_51"));
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, translate]);
 
   useEffect(() => {
     fetchCampaignData();
-  }, [id]);
+  }, [id, fetchCampaignData]);
 
   const handleCopyLink = () => {
     if (typeof window !== 'undefined') {
       navigator.clipboard.writeText(window.location.href);
-      message.success('Đã sao chép liên kết chiến dịch!');
+      message.success(translate("campaignLinkCopied_134"));
     }
   };
 
   const handleCopyBankAccount = (text: string, label: string) => {
     if (typeof window !== 'undefined') {
       navigator.clipboard.writeText(text);
-      message.success(`Đã sao chép ${label}: ${text}`);
+      message.success(translate("copied_135", { value1: label, value2: text }));
     }
   };
 
@@ -129,14 +134,15 @@ export default function CampaignDetailPage() {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center">
         <Alert
-          message="Không tìm thấy chiến dịch"
-          description={error || 'Chiến dịch không tồn tại hoặc đã bị gỡ bỏ.'}
+          message={translate("campaignNotFound_51")}
+          description={error || translate("thisCampaignDoesNotExistOrHasBeenRemoved_136")}
           type="error"
           showIcon
           className="mb-6 rounded-2xl"
         />
         <Button onClick={() => router.push('/campaigns')} icon={<ArrowLeft className="w-4 h-4" />}>
-          Về danh sách chiến dịch
+
+          {translate("backToCampaignList_137")}
         </Button>
       </div>
     );
@@ -147,7 +153,7 @@ export default function CampaignDetailPage() {
   const now = new Date().getTime();
   const end = new Date(campaign.endDate).getTime();
   const diffDays = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
-  const daysLeftText = diffDays > 0 ? `Còn ${diffDays} ngày` : 'Đã kết thúc';
+  const daysLeftText = diffDays > 0 ? translate("daysLeft_138", { value1: diffDays }) : translate("ended_139");
 
   const isCreator =
     user &&
@@ -170,7 +176,8 @@ export default function CampaignDetailPage() {
       label: (
         <span className="flex items-center gap-1.5 font-bold text-sm">
           <Sparkles className="w-4 h-4 text-p-s600" />
-          Câu chuyện & Kế hoạch
+
+          {translate("storyPlan_140")}
         </span>
       ),
       children: (
@@ -179,7 +186,7 @@ export default function CampaignDetailPage() {
           <div className="bg-gradient-to-br from-p-s50 via-sec-s50/50 to-white rounded-2xl p-6 border border-p-s200/80 space-y-3 shadow-xs">
             <div className="flex items-center gap-2 font-bold text-p-s950 text-base">
               <Target className="w-5 h-5 text-p-s600" />
-              <span>Mục tiêu cốt lõi của chiến dịch</span>
+              <span>{translate("theCampaignSCoreGoal_141")}</span>
             </div>
             <p className="text-p-s900 font-semibold text-sm leading-relaxed">
               {campaign.goal}
@@ -195,7 +202,8 @@ export default function CampaignDetailPage() {
           <div className="space-y-3">
             <h4 className="font-extrabold text-gray-900 text-base flex items-center gap-2">
               <Layers className="w-4 h-4 text-p-s600" />
-              Bối cảnh thực tế & Kế hoạch triển khai
+
+              {translate("backgroundImplementationPlan_142")}
             </h4>
             <div className="prose max-w-none text-gray-700 bg-slate-50/80 p-6 rounded-2xl border border-slate-100 whitespace-pre-line text-sm leading-relaxed">
               {campaign.description}
@@ -205,7 +213,7 @@ export default function CampaignDetailPage() {
           {/* Timeline Milestones Section */}
           {campaign.timeline && campaign.timeline.length > 0 && (
             <Timeline
-              title="Lộ trình triển khai theo các giai đoạn (Milestones)"
+              title={translate("implementationMilestones_143")}
               icon={<Calendar className="w-4 h-4 text-p-s600" />}
               items={campaign.timeline.map((tl) => ({
                 phase: tl.phase,
@@ -223,22 +231,24 @@ export default function CampaignDetailPage() {
               <div className="bg-p-s50/70 p-4 rounded-2xl border border-p-s200/80 space-y-1.5">
                 <span className="font-bold text-p-s900 uppercase tracking-wide flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-p-s600" />
-                  Quy định ủng hộ tiền mặt
+
+                  {translate("moneyDonationPolicy_144")}
                 </span>
                 <p className="text-p-s800 leading-relaxed">
                   {campaign.donationGuidelines.moneyNote ||
-                    '100% số tiền ủng hộ được nạp vào quỹ chiến dịch, sao kê tự động theo thời gian thực.'}
+                    translate("100OfDonationsGoToTheCampaignFundWith_145")}
                 </p>
               </div>
 
               <div className="bg-sec-s50/70 p-4 rounded-2xl border border-sec-s200/80 space-y-1.5">
                 <span className="font-bold text-sec-s900 uppercase tracking-wide flex items-center gap-1.5">
                   <Package className="w-4 h-4 text-sec-s600" />
-                  Tiêu chuẩn tiếp nhận hiện vật
+
+                  {translate("itemAcceptanceStandards_146")}
                 </span>
                 <p className="text-sec-s800 leading-relaxed">
                   {campaign.donationGuidelines.productNote ||
-                    'Hiện vật cần còn dùng tốt (>80%), sạch sẽ, lành lặn để đảm bảo giá trị trao tặng.'}
+                    translate("itemsMustBeUsableOver80LikeNewClean_147")}
                 </p>
               </div>
             </div>
@@ -251,7 +261,8 @@ export default function CampaignDetailPage() {
       label: (
         <span className="flex items-center gap-1.5 font-bold text-sm">
           <Receipt className="w-4 h-4 text-p-s600" />
-          Sao kê & Ngân sách
+
+          {translate("transactionsBudget_148")}
         </span>
       ),
       children: (
@@ -263,25 +274,27 @@ export default function CampaignDetailPage() {
                 <div className="space-y-1">
                   <span className="text-xs font-bold text-p-s600 uppercase tracking-wider flex items-center gap-1.5">
                     <Landmark className="w-4 h-4" />
-                    Tài khoản tiếp nhận minh bạch chính thức
+
+                    {translate("officialTransparentReceivingAccount_149")}
                   </span>
                   <h4 className="text-lg font-black text-p-s900">{campaign.bankAccount.bankName}</h4>
                 </div>
                 <Tag color="cyan" className="font-bold text-xs px-3 py-1 rounded-full border-0 m-0">
-                  Sao kê tự động 24/7
+
+                  {translate("automaticRecords247_150")}
                 </Tag>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-p-s200 text-sm">
                 <div className="bg-white/90 p-3.5 rounded-2xl border border-p-s200 space-y-1">
-                  <span className="text-xs text-n-s500 block">Số tài khoản thiện nguyện:</span>
+                  <span className="text-xs text-n-s500 block">{translate("charityAccountNumber_151")}</span>
                   <div className="flex items-center justify-between">
                     <span className="text-base font-mono font-black text-p-s700">
                       {campaign.bankAccount.accountNumber || '9999REGIVE'}
                     </span>
                     <button
                       type="button"
-                      onClick={() => handleCopyBankAccount(campaign.bankAccount?.accountNumber || '9999REGIVE', 'Số tài khoản')}
+                      onClick={() => handleCopyBankAccount(campaign.bankAccount?.accountNumber || '9999REGIVE', translate("accountNumber_152"))}
                       className="text-n-s400 hover:text-p-s600 p-1 rounded-md transition-colors"
                     >
                       <Copy className="w-4 h-4" />
@@ -290,14 +303,14 @@ export default function CampaignDetailPage() {
                 </div>
 
                 <div className="bg-white/90 p-3.5 rounded-2xl border border-p-s200 space-y-1">
-                  <span className="text-xs text-n-s500 block">Tên chủ tài khoản:</span>
+                  <span className="text-xs text-n-s500 block">{translate("accountHolder_153")}</span>
                   <span className="text-sm font-bold text-n-s900 block truncate">
                     {campaign.bankAccount.accountHolder || 'QUY THIEN NGUYEN REGIVE'}
                   </span>
                 </div>
 
                 <div className="bg-white/90 p-3.5 rounded-2xl border border-p-s200 space-y-1">
-                  <span className="text-xs text-n-s500 block">Cú pháp chuyển khoản:</span>
+                  <span className="text-xs text-n-s500 block">{translate("transferReference_154")}</span>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-bold text-amber-600 truncate">
                       REGIVE {campaign._id.slice(-6).toUpperCase()}
@@ -305,7 +318,7 @@ export default function CampaignDetailPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        handleCopyBankAccount(`REGIVE ${campaign._id.slice(-6).toUpperCase()}`, 'Cú pháp chuyển khoản')
+                        handleCopyBankAccount(`REGIVE ${campaign._id.slice(-6).toUpperCase()}`, translate("transferReference_155"))
                       }
                       className="text-n-s400 hover:text-p-s600 p-1 rounded-md transition-colors"
                     >
@@ -322,7 +335,8 @@ export default function CampaignDetailPage() {
             <div className="space-y-4">
               <h4 className="font-extrabold text-gray-900 text-base flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-p-s600" />
-                Kế hoạch phân bổ ngân sách dự kiến (Budget Allocation)
+
+                {translate("plannedBudgetAllocation_156")}
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {campaign.budgetBreakdown.map((b, i) => (
@@ -333,7 +347,7 @@ export default function CampaignDetailPage() {
                     </div>
                     <Progress percent={b.percentage} size="small" strokeColor="#024870" showInfo={false} />
                     <div className="flex justify-between text-xs text-gray-500 pt-1">
-                      <span>Dự toán: <strong>{formatVND(b.amount)}</strong></span>
+                      <span>{translate("budget_157")} <strong>{formatVND(b.amount)}</strong></span>
                     </div>
                     {b.description && (
                       <p className="text-[11px] text-gray-500 leading-relaxed pt-1 border-t border-gray-100">
@@ -351,7 +365,8 @@ export default function CampaignDetailPage() {
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h4 className="font-extrabold text-gray-900 text-base flex items-center gap-2">
                 <Heart className="w-4 h-4 text-rose-500" />
-                Danh sách ủng hộ trực tiếp ({donationCount} lượt)
+
+                {translate("directDonations_158")}{donationCount}  {translate("donations_159")}
               </h4>
               <Button
                 type="primary"
@@ -359,15 +374,16 @@ export default function CampaignDetailPage() {
                 onClick={() => setDonateModalOpen(true)}
                 className="bg-p-s600 rounded-xl text-xs font-bold"
               >
-                + Góp sức ngay
+
+                {translate("contributeNow_160")}
               </Button>
             </div>
 
             {donations.length === 0 ? (
               <div className="py-12 text-center text-gray-400 bg-slate-50 rounded-2xl border border-slate-100">
                 <Heart className="w-8 h-8 mx-auto mb-2 text-rose-300" />
-                <p className="text-sm font-medium">Chưa có lượt đóng góp nào được ghi nhận.</p>
-                <p className="text-xs text-gray-400 mt-1">Hãy là người đầu tiên tiếp sức cho chiến dịch ý nghĩa này!</p>
+                <p className="text-sm font-medium">{translate("noDonationsHaveBeenRecordedYet_161")}</p>
+                <p className="text-xs text-gray-400 mt-1">{translate("beTheFirstToSupportThisMeaningfulCampaign_162")}</p>
               </div>
             ) : (
               <div className="divide-y divide-gray-100 bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs">
@@ -380,17 +396,18 @@ export default function CampaignDetailPage() {
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <h5 className="font-bold text-gray-900 text-sm truncate">
-                            {d.donor?.fullName || (d.isAnonymous ? 'Nhà hảo tâm ẩn danh' : 'Người hảo tâm')}
+                            {d.donor?.fullName || (d.isAnonymous ? translate("anonymousDonor_163") : translate("donor_164"))}
                           </h5>
                           {d.isAnonymous && (
                             <span className="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">
-                              Ẩn danh
+
+                              {translate("anonymous_165")}
                             </span>
                           )}
                         </div>
                         {d.note && <p className="text-xs text-gray-500 truncate italic mt-0.5">"{d.note}"</p>}
                         <span className="text-[11px] text-gray-400 block mt-0.5">
-                          {d.createdAt ? formatDate(d.createdAt) : 'Gần đây'}
+                          {d.createdAt ? formatDate(d.createdAt) : translate("recently_166")}
                         </span>
                       </div>
                     </div>
@@ -398,10 +415,10 @@ export default function CampaignDetailPage() {
                       <span className="font-black text-p-s700 text-sm block">
                         {d.type === 'money'
                           ? formatVND(d.amount)
-                          : `${d.productInfo?.quantity || 1} × ${d.productInfo?.name || 'Hiện vật'}`}
+                          : translate("message_167", { value1: d.productInfo?.quantity || 1, value2: d.productInfo?.name || translate("items_168") })}
                       </span>
                       <span className="text-[11px] text-gray-400">
-                        {d.type === 'money' ? 'Ủng hộ tiền' : 'Quyên góp hiện vật'}
+                        {d.type === 'money' ? translate("donateMoney_169") : translate("donateItems_170")}
                       </span>
                     </div>
                   </div>
@@ -417,7 +434,8 @@ export default function CampaignDetailPage() {
       label: (
         <span className="flex items-center gap-1.5 font-bold text-sm">
           <HandHeart className="w-4 h-4 text-sky-600" />
-          Tình nguyện & Lịch trình ({volunteerCount})
+
+          {translate("volunteersSchedule_171")}{volunteerCount})
         </span>
       ),
       children: (
@@ -427,38 +445,41 @@ export default function CampaignDetailPage() {
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2 font-bold text-sky-950 text-base">
                 <Users className="w-5 h-5 text-sky-600" />
-                <span>Tiêu chuẩn & Yêu cầu tham gia Đội tình nguyện</span>
+                <span>{translate("volunteerTeamRequirements_172")}</span>
               </div>
               <Button
                 type="primary"
                 onClick={() => setVolunteerModalOpen(true)}
                 className="bg-sky-600 hover:bg-sky-700 rounded-xl text-xs font-bold"
               >
-                Đăng ký TNV ngay
+
+                {translate("volunteerNow_173")}
               </Button>
             </div>
             <p className="text-xs text-sky-900 leading-relaxed whitespace-pre-line">
               {campaign.volunteerConditions ||
-                'Ưu tiên các bạn trẻ nhiệt huyết, có sức khỏe tốt, sẵn sàng tham gia công tác phân loại, đóng gói và di chuyển cùng đoàn thực địa.'}
+                translate("weWelcomeEnthusiasticHealthyVolunteersWillingToSortPack_174")}
             </p>
           </div>
 
           {/* Volunteers List */}
           <div className="space-y-3">
             <h4 className="font-extrabold text-gray-900 text-sm">
-              Đội ngũ tình nguyện viên đã đăng ký ({volunteers.length})
+
+              {translate("registeredVolunteers_175")}{volunteers.length})
             </h4>
 
             {volunteers.length === 0 ? (
               <div className="py-12 text-center text-gray-400 bg-slate-50 rounded-2xl border border-slate-100">
                 <Users className="w-8 h-8 mx-auto mb-2 text-sky-300" />
-                <p className="text-sm">Chưa có tình nguyện viên nào đăng ký.</p>
+                <p className="text-sm">{translate("noVolunteersHaveRegisteredYet_176")}</p>
                 <Button
                   type="primary"
                   onClick={() => setVolunteerModalOpen(true)}
                   className="mt-3 bg-sky-600 rounded-xl text-xs font-bold"
                 >
-                  Trở thành tình nguyện viên đầu tiên
+
+                  {translate("beTheFirstVolunteer_177")}
                 </Button>
               </div>
             ) : (
@@ -467,15 +488,16 @@ export default function CampaignDetailPage() {
                   <div key={idx} className="p-4 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between text-xs">
                     <div className="space-y-0.5">
                       <h5 className="font-bold text-gray-900 text-sm">{v.userName}</h5>
-                      <p className="text-gray-500">Kỹ năng: {v.skills || 'Hỗ trợ tổng hợp'}</p>
+                      <p className="text-gray-500">{translate("skills_178")} {v.skills || translate("generalSupport_179")}</p>
                       {v.schedule?.date && (
                         <span className="text-[11px] text-sky-700 block">
-                          Lịch: {formatDate(v.schedule.date)} ({v.schedule.timeSlot || 'Cả ngày'})
+
+                          {translate("schedule_180")} {formatDate(v.schedule.date)} ({v.schedule.timeSlot || translate("allDay_181")})
                         </span>
                       )}
                     </div>
                     <Tag color="cyan" className="rounded-full text-[10px] border-0 capitalize m-0">
-                      {v.status === 'approved' ? 'Đã duyệt' : 'Chờ xác nhận'}
+                      {v.status === 'approved' ? translate("approved_182") : translate("awaitingConfirmation_183")}
                     </Tag>
                   </div>
                 ))}
@@ -490,7 +512,8 @@ export default function CampaignDetailPage() {
       label: (
         <span className="flex items-center gap-1.5 font-bold text-sm">
           <Camera className="w-4 h-4 text-p-s600" />
-          Nhật ký thực địa ({campaign.activities?.length || 0})
+
+          {translate("fieldUpdates_184")}{campaign.activities?.length || 0})
         </span>
       ),
       children: (
@@ -503,7 +526,8 @@ export default function CampaignDetailPage() {
                 onClick={() => setActivityModalOpen(true)}
                 className="bg-p-s600 rounded-xl font-bold text-xs"
               >
-                + Đăng cập nhật thực địa
+
+                {translate("postAFieldUpdate_185")}
               </Button>
             </div>
           )}
@@ -511,9 +535,10 @@ export default function CampaignDetailPage() {
           {!campaign.activities || campaign.activities.length === 0 ? (
             <div className="py-12 text-center text-gray-400 bg-slate-50 rounded-2xl border border-slate-100">
               <Camera className="w-8 h-8 mx-auto mb-2 text-gray-300" />
-              <p className="text-sm font-medium">Chưa có nhật ký hoạt động nào được cập nhật.</p>
+              <p className="text-sm font-medium">{translate("noActivityUpdatesYet_186")}</p>
               <p className="text-xs text-gray-400 mt-1">
-                Các tình nguyện viên và ban điều phối sẽ cập nhật hình ảnh trực tiếp sau mỗi chuyến công tác.
+
+                {translate("volunteersAndCoordinatorsWillSharePhotosAfterEachField_187")}
               </p>
             </div>
           ) : (
@@ -525,7 +550,7 @@ export default function CampaignDetailPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h4 className="font-bold text-gray-900 text-base">{act.title}</h4>
                       <span className="text-xs text-gray-500 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-200">
-                        {act.date ? formatDate(act.date) : 'Gần đây'}
+                        {act.date ? formatDate(act.date) : translate("recently_166")}
                       </span>
                     </div>
                     <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{act.content}</p>
@@ -539,7 +564,8 @@ export default function CampaignDetailPage() {
                       </div>
                     )}
                     <div className="text-xs text-p-s800 font-semibold pt-1">
-                      Người cập nhật: {act.author || 'Ban điều phối ReGive'}
+
+                      {translate("updatedBy_188")} {act.author || translate("regiveCoordinationTeam_189")}
                     </div>
                   </div>
                 </div>
@@ -554,7 +580,8 @@ export default function CampaignDetailPage() {
       label: (
         <span className="flex items-center gap-1.5 font-bold text-sm">
           <Building className="w-4 h-4 text-p-s600" />
-          Tổ chức & Hỏi đáp
+
+          {translate("organizationFaq_190")}
         </span>
       ),
       children: (
@@ -567,38 +594,38 @@ export default function CampaignDetailPage() {
                   <Building className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="text-xs font-bold text-p-s700 uppercase tracking-wider block">Đơn vị chủ trì</span>
-                  <h4 className="text-base font-black text-gray-900">{campaign.organization || 'Ban Điều Hành ReGive'}</h4>
+                  <span className="text-xs font-bold text-p-s700 uppercase tracking-wider block">{translate("leadOrganization_191")}</span>
+                  <h4 className="text-base font-black text-gray-900">{campaign.organization || translate("regiveManagementTeam_192")}</h4>
                 </div>
               </div>
               <div className="flex items-center gap-1.5 text-xs text-p-s700 bg-white px-3 py-1.5 rounded-full border border-p-s200 font-bold">
                 <ShieldCheck className="w-4 h-4" />
-                <span>Đã xác thực pháp lý</span>
+                <span>{translate("legallyVerified_193")}</span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-gray-600 pt-2 border-t border-gray-200/60">
               {campaign.contactInfo?.representative && (
                 <div>
-                  <span className="text-gray-400 block">Đại diện ban tổ chức:</span>
+                  <span className="text-gray-400 block">{translate("organizerRepresentative_194")}</span>
                   <span className="font-bold text-gray-800">{campaign.contactInfo.representative}</span>
                 </div>
               )}
               {campaign.contactInfo?.phone && (
                 <div>
-                  <span className="text-gray-400 block">Số điện thoại liên hệ:</span>
+                  <span className="text-gray-400 block">{translate("contactPhone_195")}</span>
                   <span className="font-bold text-gray-800">{campaign.contactInfo.phone}</span>
                 </div>
               )}
               {campaign.contactInfo?.email && (
                 <div>
-                  <span className="text-gray-400 block">Hòm thư tiếp nhận:</span>
+                  <span className="text-gray-400 block">{translate("contactEmail_196")}</span>
                   <span className="font-bold text-gray-800">{campaign.contactInfo.email}</span>
                 </div>
               )}
               {campaign.verificationStatus?.licenseNumber && (
                 <div>
-                  <span className="text-gray-400 block">Số giấy phép / Văn bản phê duyệt:</span>
+                  <span className="text-gray-400 block">{translate("licenseApprovalDocument_197")}</span>
                   <span className="font-bold text-p-s700">{campaign.verificationStatus.licenseNumber}</span>
                 </div>
               )}
@@ -610,7 +637,8 @@ export default function CampaignDetailPage() {
             <div className="space-y-3">
               <h4 className="font-extrabold text-gray-900 text-base flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-p-s600" />
-                Các câu hỏi thường gặp (FAQs)
+
+                {translate("frequentlyAskedQuestions_198")}
               </h4>
               <div className="space-y-2">
                 {campaign.faqs.map((faq, i) => (
@@ -636,14 +664,16 @@ export default function CampaignDetailPage() {
       <div className="flex items-center justify-between flex-wrap gap-3 text-xs text-gray-500">
         <div className="flex items-center gap-1.5 flex-wrap">
           <Link href="/" className="hover:text-p-s600 transition-colors">
-            Trang chủ
+
+            {translate("home_199")}
           </Link>
           <span>/</span>
           <Link href="/campaigns" className="hover:text-p-s600 transition-colors">
-            Chiến dịch thiện nguyện
+
+            {translate("charityCampaigns_200")}
           </Link>
           <span>/</span>
-          <span className="capitalize text-gray-400">{campaign.category || 'Cộng đồng'}</span>
+          <span className="capitalize text-gray-400">{campaign.category || translate("community_201")}</span>
           <span>/</span>
           <span className="font-semibold text-gray-700 truncate max-w-[200px] sm:max-w-xs">{campaign.title}</span>
         </div>
@@ -656,7 +686,8 @@ export default function CampaignDetailPage() {
               size="small"
               className="rounded-xl border-gray-200 text-gray-700 hover:text-p-s600 text-xs"
             >
-              Chỉnh sửa
+
+              {translate("edit_202")}
             </Button>
           )}
           <Button
@@ -665,7 +696,8 @@ export default function CampaignDetailPage() {
             size="small"
             className="rounded-xl border-gray-200 hover:text-p-s600 text-xs"
           >
-            Chia sẻ
+
+            {translate("share_203")}
           </Button>
         </div>
       </div>
@@ -701,7 +733,7 @@ export default function CampaignDetailPage() {
                 <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-p-s100">
                   <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-lg">
                     <Building className="w-3.5 h-3.5 text-p-s300" />
-                    <span>{campaign.organization || 'Ban Điều Hành ReGive'}</span>
+                    <span>{campaign.organization || translate("regiveManagementTeam_192")}</span>
                   </span>
                   <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-lg">
                     <MapPin className="w-3.5 h-3.5 text-p-s300" />
@@ -751,33 +783,33 @@ export default function CampaignDetailPage() {
           {/* Quick Impact Metrics Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-0.5">
-              <span className="text-xs text-gray-400 block font-medium">Đã gây quỹ</span>
+              <span className="text-xs text-gray-400 block font-medium">{translate("raised_204")}</span>
               <span className="text-lg sm:text-xl font-black text-p-s700 block">
                 {formatVND(campaign.raisedAmount)}
               </span>
-              <span className="text-[11px] font-bold text-p-s600 block">{progress}% mục tiêu</span>
+              <span className="text-[11px] font-bold text-p-s600 block">{progress}{translate("ofGoal_205")}</span>
             </div>
 
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-0.5">
-              <span className="text-xs text-gray-400 block font-medium">Người thụ hưởng</span>
+              <span className="text-xs text-gray-400 block font-medium">{translate("beneficiaries_206")}</span>
               <span className="text-lg sm:text-xl font-black text-sec-s700 block">
                 {campaign.beneficiaryCount || 1200}
               </span>
               <span className="text-[11px] text-gray-500 block truncate">
-                {campaign.beneficiaryUnit || 'người nhận'}
+                {campaign.beneficiaryUnit || translate("recipients_207")}
               </span>
             </div>
 
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-0.5">
-              <span className="text-xs text-gray-400 block font-medium">Lượt ủng hộ</span>
+              <span className="text-xs text-gray-400 block font-medium">{translate("contributions_208")}</span>
               <span className="text-lg sm:text-xl font-black text-rose-600 block">{donationCount}</span>
-              <span className="text-[11px] text-gray-500 block">Tấm lòng sẻ chia</span>
+              <span className="text-[11px] text-gray-500 block">{translate("actsOfKindness_209")}</span>
             </div>
 
             <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-0.5">
-              <span className="text-xs text-gray-400 block font-medium">Tình nguyện viên</span>
+              <span className="text-xs text-gray-400 block font-medium">{translate("volunteers_210")}</span>
               <span className="text-lg sm:text-xl font-black text-sky-600 block">{volunteerCount}</span>
-              <span className="text-[11px] text-gray-500 block">Đã tham gia</span>
+              <span className="text-[11px] text-gray-500 block">{translate("joined_211")}</span>
             </div>
           </div>
 
@@ -788,7 +820,8 @@ export default function CampaignDetailPage() {
                 <div className="flex items-center gap-2">
                   <Package className="w-5 h-5 text-sec-s700" />
                   <h3 className="font-black text-base text-sec-s950">
-                    Vật phẩm hiện vật đang kêu gọi ({campaign.targetItems.length})
+
+                    {translate("requestedDonationItems_212")}{campaign.targetItems.length})
                   </h3>
                 </div>
                 <Link href={`/campaigns/${campaign._id}/donate-product`}>
@@ -797,7 +830,8 @@ export default function CampaignDetailPage() {
                     size="small"
                     className="bg-sec-s700 hover:bg-sec-s800 rounded-xl text-xs font-bold"
                   >
-                    Ủng hộ đồ ngay
+
+                    {translate("donateItemsNow_213")}
                   </Button>
                 </Link>
               </div>
@@ -835,10 +869,11 @@ export default function CampaignDetailPage() {
             <div>
               <div className="flex items-center justify-between">
                 <span className="text-xs text-gray-400 uppercase font-bold tracking-wider">
-                  Tiến độ gây quỹ
+
+                  {translate("fundraisingProgress_214")}
                 </span>
                 <span className="text-xs font-semibold text-p-s700 bg-p-s50 px-2.5 py-0.5 rounded-full border border-p-s200">
-                  {donationCount} lượt ủng hộ
+                  {donationCount}  {translate("contributions_215")}
                 </span>
               </div>
 
@@ -857,8 +892,8 @@ export default function CampaignDetailPage() {
               />
 
               <div className="flex justify-between items-center text-xs text-gray-500 mt-2 font-medium">
-                <span>Mục tiêu: {formatVND(campaign.targetAmount)}</span>
-                <span className="text-p-s800 font-bold">100% minh bạch</span>
+                <span>{translate("goal_216")} {formatVND(campaign.targetAmount)}</span>
+                <span className="text-p-s800 font-bold">{translate("100Transparent_217")}</span>
               </div>
             </div>
 
@@ -873,7 +908,8 @@ export default function CampaignDetailPage() {
                     onClick={() => setDonateModalOpen(true)}
                     className="w-full h-14 rounded-2xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-base shadow-xl shadow-p-s600/25 transition-all"
                   >
-                    Ủng hộ tiền trực tuyến
+
+                    {translate("donateMoneyOnline_218")}
                   </Button>
 
                   <Link href={`/campaigns/${campaign._id}/donate-product`} className="block">
@@ -882,7 +918,8 @@ export default function CampaignDetailPage() {
                       icon={<Package className="w-4 h-4 text-sec-s600" />}
                       className="w-full h-12 rounded-xl border border-sec-s200 hover:border-sec-s500 text-sec-s800 font-bold text-sm bg-sec-s50/50 hover:bg-sec-s50 transition-all"
                     >
-                      Ủng hộ hiện vật (Đồ cũ/Mới)
+
+                      {translate("donateItemsUsedNew_219")}
                     </Button>
                   </Link>
 
@@ -892,7 +929,8 @@ export default function CampaignDetailPage() {
                     onClick={() => setVolunteerModalOpen(true)}
                     className="w-full h-12 rounded-xl border border-sky-200 hover:border-sky-500 text-sky-800 font-bold text-sm bg-sky-50/50 hover:bg-sky-50 transition-all"
                   >
-                    Đăng ký Tình nguyện viên
+
+                    {translate("registerAsAVolunteer_220")}
                   </Button>
                 </>
               ) : (
@@ -901,10 +939,10 @@ export default function CampaignDetailPage() {
                   showIcon
                   message={
                     campaign.status === 'closed'
-                      ? 'Chiến dịch đã kết thúc — cảm ơn bạn đã đồng hành cùng ReGive.'
+                      ? translate("thisCampaignHasEndedThankYouForSupportingRegive_221")
                       : campaign.status === 'cancelled'
-                        ? 'Chiến dịch đã bị huỷ và không nhận ủng hộ mới.'
-                        : 'Chiến dịch đang ở trạng thái nháp, chưa mở nhận ủng hộ.'
+                        ? translate("thisCampaignWasCancelledAndNoLongerAcceptsDonations_222")
+                        : translate("thisCampaignIsADraftAndIsNotAccepting_223")
                   }
                 />
               )}
@@ -914,11 +952,11 @@ export default function CampaignDetailPage() {
             <div className="pt-4 border-t border-gray-100 space-y-2 text-xs text-gray-500">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-p-s600 shrink-0" />
-                <span>Số tiền chuyển 100% đến đối tượng thụ hưởng.</span>
+                <span>{translate("100OfTheMoneyGoesToBeneficiaries_224")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <FileCheck2 className="w-4 h-4 text-p-s600 shrink-0" />
-                <span>Tự động xuất biên lai điện tử & lịch sử giao dịch.</span>
+                <span>{translate("automaticElectronicReceiptsTransactionHistory_225")}</span>
               </div>
             </div>
           </div>
@@ -930,7 +968,7 @@ export default function CampaignDetailPage() {
 
       {/* Share Modal */}
       <Modal
-        title="Chia sẻ chiến dịch thiện nguyện"
+        title={translate("shareThisCharityCampaign_226")}
         open={shareModalOpen}
         onCancel={() => setShareModalOpen(false)}
         footer={null}
@@ -939,7 +977,8 @@ export default function CampaignDetailPage() {
       >
         <div className="py-4 space-y-4">
           <p className="text-sm text-gray-600">
-            Hãy lan tỏa thông điệp của chiến dịch này đến bạn bè và người thân để cùng chung tay giúp đỡ những hoàn cảnh khó khăn:
+
+            {translate("shareThisCampaignWithFriendsAndFamilyToHelp_227")}
           </p>
 
           <div className="flex items-center gap-2 p-3 bg-gray-100 rounded-xl border border-gray-200">
@@ -953,7 +992,8 @@ export default function CampaignDetailPage() {
               onClick={handleCopyLink}
               className="bg-p-s600 hover:bg-p-s700 rounded-lg text-xs font-bold"
             >
-              Sao chép
+
+              {translate("copy_228")}
             </Button>
           </div>
         </div>

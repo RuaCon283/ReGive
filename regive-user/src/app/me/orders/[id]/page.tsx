@@ -1,6 +1,6 @@
 'use client';
-
-import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Alert, Button, Input, Modal, Steps, message } from 'antd';
@@ -28,7 +28,7 @@ import {
 import { orderService } from '@/services/orderService';
 import { paymentService } from '@/services/paymentService';
 import { Order, OrderStatus } from '@/types';
-import { formatDateTime, formatVND } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { getErrorMessage } from '@/lib/errors';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -43,53 +43,56 @@ import {
   StatTile,
 } from '@/components/shared/DetailPrimitives';
 
-const ORDER_STEPS: { key: OrderStatus; title: string; description: string }[] = [
-  {
-    key: 'pending',
-    title: 'Chờ thanh toán',
-    description: 'Đơn hàng đã được tạo và đang chờ bạn hoàn tất thanh toán.',
-  },
-  {
-    key: 'paid',
-    title: 'Đã thanh toán',
-    description: 'ReGive đã ghi nhận thanh toán cho đơn hàng.',
-  },
-  {
-    key: 'processing',
-    title: 'Đang chuẩn bị',
-    description: 'Vật phẩm đang được kiểm tra và đóng gói.',
-  },
-  {
-    key: 'shipped',
-    title: 'Đang giao hàng',
-    description: 'Đơn hàng đã được bàn giao cho đơn vị vận chuyển.',
-  },
-  {
-    key: 'completed',
-    title: 'Hoàn tất',
-    description: 'Đơn hàng đã được giao thành công tới người nhận.',
-  },
-];
-
-const ORDER_STATUS_LABEL: Record<string, string> = {
-  pending: 'Chờ thanh toán',
-  paid: 'Đã thanh toán',
-  processing: 'Đang chuẩn bị',
-  shipped: 'Đang giao hàng',
-  completed: 'Hoàn tất',
-  cancelled: 'Đã hủy',
-};
-
-const getStepIndex = (status: string): number => {
-  if (status === 'cancelled') return -1;
-  const index = ORDER_STEPS.findIndex((step) => step.key === status);
-  return index >= 0 ? index : 0;
-};
-
-const getProductRef = (item: Order['items'][number]) =>
-  item.product && typeof item.product === 'object' ? item.product : null;
 
 export default function OrderDetailPage() {
+  const { formatDateTime, formatVND } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+  const ORDER_STEPS: { key: OrderStatus; title: string; description: string }[] = [
+    {
+      key: 'pending',
+      title: translate("awaitingPayment_667"),
+      description: translate("yourOrderHasBeenCreatedAndIsAwaitingPayment_668"),
+    },
+    {
+      key: 'paid',
+      title: translate("paid_669"),
+      description: translate("regiveHasReceivedPaymentForTheOrder_670"),
+    },
+    {
+      key: 'processing',
+      title: translate("preparing_671"),
+      description: translate("itemsAreBeingInspectedAndPacked_672"),
+    },
+    {
+      key: 'shipped',
+      title: translate("shipped_673"),
+      description: translate("yourOrderHasBeenHandedToTheShippingProvider_674"),
+    },
+    {
+      key: 'completed',
+      title: translate("complete_546"),
+      description: translate("yourOrderHasBeenDeliveredSuccessfully_675"),
+    },
+  ];
+
+  const ORDER_STATUS_LABEL: Record<string, string> = {
+    pending: translate("awaitingPayment_667"),
+    paid: translate("paid_669"),
+    processing: translate("preparing_671"),
+    shipped: translate("shipped_673"),
+    completed: translate("complete_546"),
+    cancelled: translate("cancelled_676"),
+  };
+
+  const getStepIndex = (status: string): number => {
+    if (status === 'cancelled') return -1;
+    const index = ORDER_STEPS.findIndex((step) => step.key === status);
+    return index >= 0 ? index : 0;
+  };
+
+  const getProductRef = (item: Order['items'][number]) =>
+    item.product && typeof item.product === 'object' ? item.product : null;
+
   const params = useParams();
   const id = params?.id as string;
 
@@ -112,7 +115,7 @@ export default function OrderDetailPage() {
         const detail = await orderService.getById(id);
         if (!cancelled) setOrder(detail);
       } catch (err) {
-        if (!cancelled) setError(getErrorMessage(err, 'Không thể tải thông tin đơn hàng'));
+        if (!cancelled) setError(getErrorMessage(err, translate("unableToLoadOrderDetails_677")));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -121,7 +124,7 @@ export default function OrderDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, translate]);
 
   const handlePayNow = async () => {
     if (!order) return;
@@ -141,7 +144,7 @@ export default function OrderDetailPage() {
 
       window.location.href = checkoutUrl || `/payments/${paymentId}/checkout`;
     } catch (err) {
-      message.error(getErrorMessage(err, 'Không thể tạo phiên thanh toán cho đơn hàng'));
+      message.error(getErrorMessage(err, translate("unableToCreateAPaymentSessionForThisOrder_646")));
       setPaying(false);
     }
   };
@@ -156,9 +159,9 @@ export default function OrderDetailPage() {
       setOrder(refreshed);
       setCancelOpen(false);
       setCancelReason('');
-      message.success('Đã hủy đơn hàng thành công');
+      message.success(translate("orderCancelledSuccessfully_647"));
     } catch (err) {
-      message.error(getErrorMessage(err, 'Không thể hủy đơn hàng'));
+      message.error(getErrorMessage(err, translate("unableToCancelTheOrder_648")));
     } finally {
       setCancelling(false);
     }
@@ -174,7 +177,7 @@ export default function OrderDetailPage() {
   const canCancel = order?.status === 'pending';
   const currentStep = order ? getStepIndex(order.status) : 0;
 
-  const stepItems = useMemo(() => {
+  const stepItems = (() => {
     const historyMap: Record<string, { at?: string; note?: string }> = {};
     order?.statusHistory?.forEach((entry) => {
       if (!historyMap[entry.status]) {
@@ -198,24 +201,24 @@ export default function OrderDetailPage() {
         ),
       };
     });
-  }, [order]);
+  })();
 
-  const historyItems = useMemo<TimelineItem[]>(() => {
+  const historyItems: TimelineItem[] = (() => {
     if (!order?.statusHistory?.length) return [];
     return [...order.statusHistory]
       .sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime())
       .map((entry) => ({
         phase: ORDER_STATUS_LABEL[entry.status] || entry.status,
-        title: `Chuyển sang: ${ORDER_STATUS_LABEL[entry.status] || entry.status}`,
-        description: entry.note || 'Hệ thống ghi nhận thay đổi trạng thái đơn hàng.',
+        title: translate("changedTo_678", { value1: ORDER_STATUS_LABEL[entry.status] || entry.status }),
+        description: entry.note || translate("orderStatusChangeRecorded_679"),
         date: formatDateTime(entry.at),
         status: 'completed' as const,
       }));
-  }, [order]);
+  })();
 
   if (loading) {
     return (
-      <DashboardLayout title="Chi tiết đơn hàng" subtitle="Đang tải dữ liệu đơn hàng…">
+      <DashboardLayout title={translate("orderDetails_680")} subtitle={translate("loadingOrderDetails_681")}>
         <DetailSkeleton />
       </DashboardLayout>
     );
@@ -223,25 +226,26 @@ export default function OrderDetailPage() {
 
   if (error || !order) {
     return (
-      <DashboardLayout title="Chi tiết đơn hàng">
+      <DashboardLayout title={translate("orderDetails_680")}>
         <div className="max-w-2xl mx-auto py-8 space-y-4">
           <DetailBreadcrumb
             items={[
-              { label: 'Trang chủ', href: '/' },
-              { label: 'Đơn hàng của tôi', href: '/me/orders' },
-              { label: 'Không tìm thấy' },
+              { label: translate("home_199"), href: '/' },
+              { label: translate("myOrders_682"), href: '/me/orders' },
+              { label: translate("notFound_552") },
             ]}
           />
           <Alert
             type="error"
             showIcon
-            message="Không thể hiển thị đơn hàng"
-            description={error || 'Không tìm thấy dữ liệu đơn hàng.'}
+            message={translate("unableToDisplayThisOrder_683")}
+            description={error || translate("orderDetailsNotFound_684")}
             className="rounded-2xl"
           />
           <Link href="/me/orders">
             <Button icon={<ArrowLeft className="w-4 h-4" />} className="rounded-xl">
-              Quay lại danh sách đơn hàng
+
+              {translate("backToOrders_685")}
             </Button>
           </Link>
         </div>
@@ -250,11 +254,11 @@ export default function OrderDetailPage() {
   }
 
   return (
-    <DashboardLayout title="Chi tiết đơn hàng" subtitle={`Mã đơn ${referenceCode}`}>
+    <DashboardLayout title={translate("orderDetails_680")} subtitle={translate("order_686", { value1: referenceCode })}>
       <DetailBreadcrumb
         items={[
-          { label: 'Trang chủ', href: '/' },
-          { label: 'Đơn hàng của tôi', href: '/me/orders' },
+          { label: translate("home_199"), href: '/' },
+          { label: translate("myOrders_682"), href: '/me/orders' },
           { label: referenceCode },
         ]}
       />
@@ -268,7 +272,7 @@ export default function OrderDetailPage() {
           <div className="space-y-3 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 border border-white/25 rounded-full px-2.5 py-1">
-                <ShoppingBag className="w-3.5 h-3.5" /> Đơn hàng Marketplace
+                <ShoppingBag className="w-3.5 h-3.5" />  {translate("marketplaceOrders_464")}
               </span>
               <StatusBadge type="order" status={order.status} />
             </div>
@@ -279,16 +283,16 @@ export default function OrderDetailPage() {
 
             <p className="text-sm text-white/80 leading-relaxed max-w-2xl">
               {order.status === 'cancelled'
-                ? 'Đơn hàng đã được hủy. Bạn có thể đặt lại vật phẩm khác trên Marketplace.'
-                : `Đơn hàng gồm ${itemCount} vật phẩm, được giao tới ${order.shippingAddress || 'địa chỉ bạn đã cung cấp'}.`}
+                ? translate("thisOrderWasCancelledYouCanPlaceAnotherOrder_687")
+                : translate("yourOrderContainsItemsToBeDeliveredTo_688", { value1: itemCount, value2: order.shippingAddress || translate("theAddressYouProvided_689") })}
             </p>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/75">
               <span className="inline-flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5" /> Đặt lúc {formatDateTime(order.createdAt)}
+                <Calendar className="w-3.5 h-3.5" />  {translate("orderedOn_690")} {formatDateTime(order.createdAt)}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Package className="w-3.5 h-3.5" /> {itemCount} vật phẩm
+                <Package className="w-3.5 h-3.5" /> {itemCount}  {translate("items_329")}
               </span>
               <span className="inline-flex items-center gap-1.5 font-mono">
                 <Hash className="w-3.5 h-3.5" /> {referenceCode}
@@ -299,11 +303,12 @@ export default function OrderDetailPage() {
           <div className="rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm p-5 space-y-4">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-white/70">
-                Tổng thanh toán
+
+                {translate("totalPayment_691")}
               </p>
               <p className="text-3xl font-black mt-1 break-words">{formatVND(order.totalAmount)}</p>
               <p className="text-xs text-white/70 mt-1">
-                {itemCount} vật phẩm · {order.currency || 'VND'}
+                {itemCount}  {translate("items_692")} {order.currency || 'VND'}
               </p>
             </div>
 
@@ -316,7 +321,7 @@ export default function OrderDetailPage() {
                   onClick={handlePayNow}
                   className="w-full h-11 rounded-xl bg-white text-p-s800 hover:bg-white border-white font-bold"
                 >
-                  {payment ? 'Tiếp tục thanh toán' : 'Thanh toán ngay'}
+                  {payment ? translate("continueToPayment_565") : translate("payNow_514")}
                 </Button>
               )}
               <Link href="/marketplace" className="block">
@@ -325,14 +330,16 @@ export default function OrderDetailPage() {
                   icon={<ShoppingBag className="w-4 h-4" />}
                   className="w-full h-11 rounded-xl bg-transparent !text-p-s800 !border-white/40 hover:!border-white font-bold"
                 >
-                  Tiếp tục mua sắm
+
+                  {translate("continueShopping_693")}
                 </Button>
               </Link>
             </div>
 
             <p className="text-[11px] text-white/60 leading-relaxed flex items-start gap-1.5">
               <Truck className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              Đơn hàng được đóng gói và giao trong 2–3 ngày làm việc sau khi thanh toán.
+
+              {translate("ordersArePackedAndDeliveredWithin23Business_694")}
             </p>
           </div>
         </div>
@@ -340,8 +347,8 @@ export default function OrderDetailPage() {
 
       {/* ── TIẾN ĐỘ ĐƠN HÀNG ── */}
       <DetailSection
-        title="Tiến độ đơn hàng"
-        subtitle="Các mốc xử lý đơn hàng được cập nhật liên tục"
+        title={translate("orderProgress_695")}
+        subtitle={translate("orderProcessingMilestonesAreUpdatedContinuously_696")}
         icon={<Truck className="w-4 h-4" />}
         extra={<StatusBadge type="order" status={order.status} />}
       >
@@ -349,10 +356,10 @@ export default function OrderDetailPage() {
           <Alert
             type="error"
             showIcon
-            message="Đơn hàng đã bị hủy"
+            message={translate("orderCancelled_697")}
             description={
               order.statusHistory?.find((entry) => entry.status === 'cancelled')?.note ||
-              'Đơn hàng đã bị hủy theo yêu cầu của bạn hoặc do quá hạn thanh toán.'
+              translate("theOrderWasCancelledAtYourRequestOrBecause_698")
             }
             className="rounded-xl"
           />
@@ -366,12 +373,12 @@ export default function OrderDetailPage() {
       {/* ── SỐ LIỆU NHANH ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <StatTile
-          label="Trạng thái"
+          label={translate("status_568")}
           value={ORDER_STATUS_LABEL[order.status] || order.status}
           hint={
             order.status === 'cancelled'
-              ? 'Đơn hàng không còn hiệu lực'
-              : 'Cập nhật theo thời gian thực'
+              ? translate("thisOrderIsNoLongerValid_699")
+              : translate("updatedInRealTime_700")
           }
           icon={<BadgeCheck className="w-4 h-4" />}
           tone={
@@ -383,23 +390,23 @@ export default function OrderDetailPage() {
           }
         />
         <StatTile
-          label="Tổng thanh toán"
+          label={translate("totalPayment_691")}
           value={formatVND(order.totalAmount)}
-          hint={`Tạm tính: ${formatVND(subtotal)}`}
+          hint={translate("subtotal_701", { value1: formatVND(subtotal) })}
           icon={<Wallet className="w-4 h-4" />}
           tone="primary"
         />
         <StatTile
-          label="Số lượng"
-          value={`${itemCount} vật phẩm`}
-          hint={`${order.items.length} dòng sản phẩm`}
+          label={translate("quantity_114")}
+          value={translate("items_570", { value1: itemCount })}
+          hint={translate("productLines_702", { value1: order.items.length })}
           icon={<Package className="w-4 h-4" />}
           tone="sky"
         />
         <StatTile
-          label="Ngày đặt"
+          label={translate("orderDate_703")}
           value={formatDateTime(order.createdAt)}
-          hint={`Cập nhật: ${formatDateTime(order.updatedAt)}`}
+          hint={translate("updated_576", { value1: formatDateTime(order.updatedAt) })}
           icon={<Calendar className="w-4 h-4" />}
           tone="slate"
         />
@@ -409,8 +416,8 @@ export default function OrderDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div className="lg:col-span-2 space-y-6">
           <DetailSection
-            title="Vật phẩm trong đơn"
-            subtitle={`${order.items.length} dòng sản phẩm · ${itemCount} vật phẩm`}
+            title={translate("orderItems_704")}
+            subtitle={translate("productLinesItems_705", { value1: order.items.length, value2: itemCount })}
             icon={<Package className="w-4 h-4" />}
             extra={
               <span className="text-[11px] font-bold text-p-s700 bg-p-s50 border border-p-s200 rounded-full px-2.5 py-1">
@@ -459,7 +466,8 @@ export default function OrderDetailPage() {
                                 href={`/marketplace/${productId}`}
                                 className="text-[11px] font-bold text-p-s700 hover:underline inline-flex items-center gap-1"
                               >
-                                Xem sản phẩm
+
+                                {translate("viewProduct_706")}
                                 <ExternalLink className="w-3 h-3" />
                               </Link>
                             )}
@@ -470,15 +478,15 @@ export default function OrderDetailPage() {
                             {formatVND(item.price * item.quantity)}
                           </p>
                           <p className="text-[11px] text-gray-400">
-                            {formatVND(item.price)} / vật phẩm
+                            {formatVND(item.price)}  {translate("item_707")}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between text-xs text-gray-500 pt-1 border-t border-dashed border-gray-200">
-                        <span>Đơn giá × số lượng</span>
+                        <span>{translate("unitPriceQuantity_708")}</span>
                         <span className="font-semibold text-gray-700">
-                          {formatVND(item.price)} × {item.quantity}
+                          {formatVND(item.price)}  {translate("message_350")} {item.quantity}
                         </span>
                       </div>
                     </div>
@@ -489,30 +497,32 @@ export default function OrderDetailPage() {
           </DetailSection>
 
           <DetailSection
-            title="Tổng kết thanh toán"
-            subtitle="Chi tiết các khoản cấu thành nên tổng tiền đơn hàng"
+            title={translate("paymentSummary_709")}
+            subtitle={translate("aBreakdownOfYourOrderTotal_710")}
             icon={<Receipt className="w-4 h-4" />}
           >
-            <InfoRow label="Tạm tính" value={formatVND(subtotal)} />
+            <InfoRow label={translate("subtotal_711")} value={formatVND(subtotal)} />
             <InfoRow
-              label="Phí vận chuyển"
-              value={shippingFee > 0 ? formatVND(shippingFee) : 'Miễn phí'}
+              label={translate("shippingFee_712")}
+              value={shippingFee > 0 ? formatVND(shippingFee) : translate("free_713")}
               hint={
                 shippingFee > 0
-                  ? 'Phí vận chuyển được tính theo địa chỉ giao hàng.'
-                  : 'ReGive hỗ trợ miễn phí vận chuyển cho đơn hàng này.'
+                  ? translate("shippingFeesDependOnTheDeliveryAddress_714")
+                  : translate("regiveProvidesFreeShippingForThisOrder_715")
               }
             />
-            <InfoRow label="Giảm giá" value="—" />
-            <InfoRow label="Đơn vị tiền tệ" value={order.currency || 'VND'} />
+            <InfoRow label={translate("discount_716")} value="—" />
+            <InfoRow label={translate("currency_717")} value={order.currency || 'VND'} />
 
             <div className="mt-4 rounded-2xl bg-p-s50/60 border border-p-s100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-p-s700">
-                  Tổng thanh toán
+
+                  {translate("totalPayment_691")}
                 </p>
                 <p className="text-[11px] text-gray-500 mt-0.5">
-                  Đã bao gồm toàn bộ các khoản phí hiển thị ở trên
+
+                  {translate("includesAllFeesShownAbove_718")}
                 </p>
               </div>
               <p className="text-2xl font-black text-p-s800">{formatVND(order.totalAmount)}</p>
@@ -520,14 +530,14 @@ export default function OrderDetailPage() {
           </DetailSection>
 
           <DetailSection
-            title="Thông tin giao hàng"
-            subtitle="Người nhận và địa chỉ bạn đã cung cấp khi đặt hàng"
+            title={translate("deliveryInformation_719")}
+            subtitle={translate("recipientAndAddressProvidedWhenOrdering_720")}
             icon={<MapPin className="w-4 h-4" />}
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-2xl border border-gray-100 bg-gray-50/50 p-4">
                 <div className="flex items-center gap-2 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                  <UserRound className="w-3.5 h-3.5" /> Người nhận
+                  <UserRound className="w-3.5 h-3.5" />  {translate("recipient_721")}
                 </div>
                 <p className="text-sm font-bold text-gray-900 mt-2">{buyer?.fullName || '—'}</p>
                 {buyer?.email && (
@@ -537,35 +547,35 @@ export default function OrderDetailPage() {
 
               <div className="rounded-2xl border border-gray-100 bg-gray-50/50 p-4">
                 <div className="flex items-center gap-2 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                  <Phone className="w-3.5 h-3.5" /> Số điện thoại
+                  <Phone className="w-3.5 h-3.5" />  {translate("phoneNumber_722")}
                 </div>
                 <p className="text-sm font-bold text-gray-900 mt-2 font-mono">
                   {order.phone || buyer?.phone || '—'}
                 </p>
-                <p className="text-xs text-gray-500 mt-0.5">Dùng để liên hệ khi giao hàng</p>
+                <p className="text-xs text-gray-500 mt-0.5">{translate("usedToContactYouDuringDelivery_723")}</p>
               </div>
             </div>
 
             <div className="mt-4">
-              <InfoRow label="Địa chỉ giao hàng">
+              <InfoRow label={translate("shippingAddress_724")}>
                 <span className="block text-left bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-3 text-sm text-gray-700 leading-relaxed">
-                  {order.shippingAddress || 'Chưa cung cấp'}
+                  {order.shippingAddress || translate("notProvided_655")}
                 </span>
               </InfoRow>
-              <InfoRow label="Ghi chú giao hàng">{order.note || '—'}</InfoRow>
-              <InfoRow label="Ngày đặt hàng" value={formatDateTime(order.createdAt)} />
+              <InfoRow label={translate("deliveryNotes_725")}>{order.note || '—'}</InfoRow>
+              <InfoRow label={translate("orderPlacedOn_726")} value={formatDateTime(order.createdAt)} />
             </div>
 
             <div className="mt-4 rounded-2xl bg-amber-50 border border-amber-100 p-3.5 text-xs text-amber-900 flex items-start gap-2">
               <Info className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
-              Vui lòng kiểm tra kỹ thông tin nhận hàng. Nếu cần thay đổi, hãy liên hệ ban điều phối
-              trước khi đơn hàng được bàn giao cho đơn vị vận chuyển.
+
+              {translate("checkYourDeliveryDetailsCarefullyContactCoordinatorsBeforeYour_727")}
             </div>
           </DetailSection>
 
           <DetailSection
-            title="Thanh toán đơn hàng"
-            subtitle="Giao dịch thanh toán gắn với đơn hàng này"
+            title={translate("orderPayment_728")}
+            subtitle={translate("paymentTransactionForThisOrder_729")}
             icon={<CreditCard className="w-4 h-4" />}
             tone="info"
             extra={payment ? <StatusBadge type="payment" status={payment.status} /> : undefined}
@@ -573,15 +583,15 @@ export default function OrderDetailPage() {
             {payment ? (
               <div className="space-y-4">
                 <div>
-                  <InfoRow label="Mã thanh toán" mono>
+                  <InfoRow label={translate("paymentId_610")} mono>
                     {payment.paymentCode ? (
-                      <CodeChip value={payment.paymentCode} label="mã thanh toán" />
+                      <CodeChip value={payment.paymentCode} label={translate("paymentId_611")} />
                     ) : (
                       '—'
                     )}
                   </InfoRow>
                   <InfoRow
-                    label="Số tiền"
+                    label={translate("amount_582")}
                     value={
                       <span className="text-base font-black text-p-s700">
                         {formatVND(payment.amount || order.totalAmount)}
@@ -589,13 +599,13 @@ export default function OrderDetailPage() {
                     }
                   />
                   <InfoRow
-                    label="Trạng thái"
+                    label={translate("status_568")}
                     value={<StatusBadge type="payment" status={payment.status} />}
                   />
-                  <InfoRow label="Cổng thanh toán" value={payment.provider || 'Sandbox nội bộ'} />
+                  <InfoRow label={translate("paymentGateway_612")} value={payment.provider || translate("internalSandbox_613")} />
                   <InfoRow
-                    label="Thời điểm thanh toán"
-                    value={payment.paidAt ? formatDateTime(payment.paidAt) : 'Chưa thanh toán'}
+                    label={translate("paymentTime_614")}
+                    value={payment.paidAt ? formatDateTime(payment.paidAt) : translate("notPaid_615")}
                   />
                 </div>
 
@@ -609,7 +619,8 @@ export default function OrderDetailPage() {
                     icon={<CreditCard className="w-4 h-4" />}
                     className="rounded-xl"
                   >
-                    Tiếp tục thanh toán
+
+                    {translate("continueToPayment_565")}
                   </Button>
                 )}
 
@@ -617,8 +628,8 @@ export default function OrderDetailPage() {
                   <Alert
                     type="success"
                     showIcon
-                    message="Đơn hàng đã được thanh toán"
-                    description="ReGive đã ghi nhận thanh toán và sẽ chuẩn bị hàng cho bạn."
+                    message={translate("orderPaid_730")}
+                    description={translate("regiveHasReceivedYourPaymentAndWillPrepareYour_731")}
                     className="rounded-xl"
                   />
                 )}
@@ -627,8 +638,8 @@ export default function OrderDetailPage() {
                   <Alert
                     type="error"
                     showIcon
-                    message="Thanh toán thất bại"
-                    description="Vui lòng thử lại hoặc chọn phương thức thanh toán khác."
+                    message={translate("paymentUnsuccessful_732")}
+                    description={translate("tryAgainOrChooseAnotherPaymentMethod_733")}
                     className="rounded-xl"
                   />
                 )}
@@ -637,11 +648,11 @@ export default function OrderDetailPage() {
               <div className="space-y-4">
                 <InlineEmpty
                   icon={<CreditCard className="w-5 h-5" />}
-                  title="Chưa có phiên thanh toán"
+                  title={translate("noPaymentSession_623")}
                   description={
                     canPay
-                      ? 'Đơn hàng đang chờ thanh toán. Hãy tạo phiên thanh toán để ReGive chuẩn bị hàng.'
-                      : 'Đơn hàng này không có giao dịch thanh toán trực tuyến.'
+                      ? translate("yourOrderIsAwaitingPaymentCreateAPaymentSession_734")
+                      : translate("thisOrderHasNoOnlinePaymentTransaction_735")
                   }
                 />
                 {canPay && (
@@ -654,7 +665,8 @@ export default function OrderDetailPage() {
                     icon={<CreditCard className="w-4 h-4" />}
                     className="rounded-xl"
                   >
-                    Tạo phiên thanh toán
+
+                    {translate("createPaymentSession_625")}
                   </Button>
                 )}
               </div>
@@ -662,8 +674,8 @@ export default function OrderDetailPage() {
           </DetailSection>
 
           <DetailSection
-            title="Nhật ký trạng thái"
-            subtitle="Lịch sử cập nhật đơn hàng do hệ thống ghi nhận"
+            title={translate("statusHistory_736")}
+            subtitle={translate("orderUpdatesRecordedByTheSystem_737")}
             icon={<Clock className="w-4 h-4" />}
           >
             {historyItems.length > 0 ? (
@@ -671,8 +683,8 @@ export default function OrderDetailPage() {
             ) : (
               <InlineEmpty
                 icon={<Clock className="w-5 h-5" />}
-                title="Chưa có nhật ký trạng thái"
-                description="Đơn hàng mới được tạo và chưa có thay đổi trạng thái nào."
+                title={translate("noStatusHistoryYet_738")}
+                description={translate("theOrderWasJustCreatedAndHasNoStatus_739")}
               />
             )}
           </DetailSection>
@@ -681,37 +693,38 @@ export default function OrderDetailPage() {
         {/* ── CỘT PHẢI: TÓM TẮT / THAO TÁC / HỖ TRỢ ── */}
         <div className="space-y-6">
           <DetailSection
-            title="Tóm tắt đơn hàng"
-            subtitle="Thông tin nhanh về đơn hàng của bạn"
+            title={translate("orderSummary_740")}
+            subtitle={translate("quickInformationAboutYourOrder_741")}
             icon={<Receipt className="w-4 h-4" />}
           >
             <div className="rounded-2xl bg-gradient-to-br from-p-s700 to-p-s500 text-white p-4">
               <p className="text-[11px] uppercase tracking-wider font-bold text-white/70">
-                Tổng thanh toán
+
+                {translate("totalPayment_691")}
               </p>
               <p className="text-2xl font-black mt-1">{formatVND(order.totalAmount)}</p>
               <p className="text-[11px] text-white/70 mt-1">
-                {itemCount} vật phẩm · {order.currency || 'VND'}
+                {itemCount}  {translate("items_692")} {order.currency || 'VND'}
               </p>
             </div>
 
             <div className="mt-3">
-              <InfoRow label="Mã đơn hàng" mono>
-                <CodeChip value={order.orderCode} label="mã đơn hàng" />
+              <InfoRow label={translate("orderId_742")} mono>
+                <CodeChip value={order.orderCode} label={translate("orderId_743")} />
               </InfoRow>
               <InfoRow
-                label="Trạng thái"
+                label={translate("status_568")}
                 value={<StatusBadge type="order" status={order.status} />}
               />
-              <InfoRow label="Ngày đặt" value={formatDateTime(order.createdAt)} />
-              <InfoRow label="Cập nhật gần nhất" value={formatDateTime(order.updatedAt)} />
-              <InfoRow label="Số dòng sản phẩm" value={order.items.length} />
+              <InfoRow label={translate("orderDate_703")} value={formatDateTime(order.createdAt)} />
+              <InfoRow label={translate("lastUpdated_588")} value={formatDateTime(order.updatedAt)} />
+              <InfoRow label={translate("productLines_744")} value={order.items.length} />
             </div>
           </DetailSection>
 
           <DetailSection
-            title="Thao tác"
-            subtitle="Các hành động khả dụng cho đơn hàng"
+            title={translate("actions_745")}
+            subtitle={translate("availableActionsForThisOrder_746")}
             icon={<FileText className="w-4 h-4" />}
           >
             <div className="space-y-2">
@@ -725,7 +738,7 @@ export default function OrderDetailPage() {
                   icon={<CreditCard className="w-4 h-4" />}
                   className="rounded-xl"
                 >
-                  {payment ? 'Tiếp tục thanh toán' : 'Thanh toán đơn hàng'}
+                  {payment ? translate("continueToPayment_565") : translate("orderPayment_728")}
                 </Button>
               )}
 
@@ -738,60 +751,68 @@ export default function OrderDetailPage() {
                   icon={<XCircle className="w-4 h-4" />}
                   className="rounded-xl"
                 >
-                  Hủy đơn hàng
+
+                  {translate("cancelThisOrder_747")}
                 </Button>
               )}
 
               <Link href="/marketplace" className="block">
                 <Button block icon={<ShoppingBag className="w-4 h-4" />} className="rounded-xl">
-                  Tiếp tục mua sắm
+
+                  {translate("continueShopping_693")}
                 </Button>
               </Link>
 
               <Link href="/me/orders" className="block">
                 <Button block icon={<ArrowLeft className="w-4 h-4" />} className="rounded-xl">
-                  Danh sách đơn hàng
+
+                  {translate("orderList_748")}
                 </Button>
               </Link>
             </div>
 
             {!canPay && !canCancel && (
               <p className="text-[11px] text-gray-400 mt-3 leading-relaxed">
-                Đơn hàng ở trạng thái hiện tại không thể thanh toán hoặc hủy trực tuyến. Vui lòng
-                liên hệ ban điều phối nếu cần hỗ trợ thêm.
+
+                {translate("thisOrderCannotBePaidOrCancelledOnlineIn_749")}
               </p>
             )}
           </DetailSection>
 
           <DetailSection
-            title="Cần hỗ trợ?"
-            subtitle="ReGive đồng hành cùng bạn trong suốt đơn hàng"
+            title={translate("needHelp_636")}
+            subtitle={translate("regiveSupportsYouThroughoutYourOrder_750")}
             icon={<Info className="w-4 h-4" />}
           >
             <ul className="space-y-3 text-xs text-gray-600 leading-relaxed">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-p-s600 mt-0.5 shrink-0" />
-                Kiểm tra tình trạng vật phẩm ngay khi nhận hàng và phản hồi cho ban điều phối.
+
+                {translate("checkTheItemsOnDeliveryAndReportAnyIssues_751")}
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-p-s600 mt-0.5 shrink-0" />
-                Đơn hàng quá 7 ngày chưa cập nhật, hãy gửi yêu cầu hỗ trợ kèm mã đơn.
+
+                {translate("ifThereIsNoUpdateAfter7DaysSubmit_752")}
               </li>
               <li className="flex items-start gap-2">
                 <XCircle className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-                Không chuyển khoản ngoài cổng thanh toán chính thức của ReGive.
+
+                {translate("onlyTransferMoneyThroughRegiveSOfficialPaymentGateway_753")}
               </li>
             </ul>
 
             <div className="pt-4 space-y-2">
               <Link href="/support/new" className="block">
                 <Button block icon={<Info className="w-4 h-4" />} className="rounded-xl">
-                  Gửi yêu cầu hỗ trợ
+
+                  {translate("submitASupportRequest_641")}
                 </Button>
               </Link>
               <Link href="/faq" className="block">
                 <Button block icon={<FileText className="w-4 h-4" />} className="rounded-xl">
-                  Câu hỏi thường gặp
+
+                  {translate("frequentlyAskedQuestions_642")}
                 </Button>
               </Link>
             </div>
@@ -803,13 +824,15 @@ export default function OrderDetailPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-3xl border border-gray-100 bg-white p-4 shadow-sm">
         <p className="text-xs text-gray-500 flex items-center gap-2 flex-wrap">
           <Hash className="w-3.5 h-3.5 text-gray-400" />
-          Mã đơn:
+
+          {translate("orderId_754")}
           <span className="font-mono font-bold text-gray-800">{order.orderCode}</span>
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href="/me/orders">
             <Button icon={<ArrowLeft className="w-4 h-4" />} className="rounded-xl">
-              Về danh sách đơn
+
+              {translate("backToOrderList_755")}
             </Button>
           </Link>
           <Link href="/marketplace">
@@ -818,7 +841,8 @@ export default function OrderDetailPage() {
               icon={<ShoppingBag className="w-4 h-4" />}
               className="rounded-xl"
             >
-              Mua sắm tiếp
+
+              {translate("shopMore_756")}
             </Button>
           </Link>
         </div>
@@ -826,7 +850,7 @@ export default function OrderDetailPage() {
 
       {/* ── MODAL HỦY ĐƠN ── */}
       <Modal
-        title="Xác nhận hủy đơn hàng"
+        title={translate("confirmOrderCancellation_757")}
         open={cancelOpen}
         onCancel={() => {
           if (cancelling) return;
@@ -835,8 +859,8 @@ export default function OrderDetailPage() {
         }}
         onOk={handleCancelOrder}
         confirmLoading={cancelling}
-        okText="Xác nhận hủy"
-        cancelText="Giữ đơn hàng"
+        okText={translate("confirmCancellation_661")}
+        cancelText={translate("keepOrder_758")}
         okButtonProps={{ danger: true, className: 'rounded-xl' }}
         cancelButtonProps={{ className: 'rounded-xl' }}
         destroyOnHidden
@@ -845,25 +869,26 @@ export default function OrderDetailPage() {
           <Alert
             type="warning"
             showIcon
-            message="Đơn hàng sẽ bị hủy ngay lập tức"
-            description="Sau khi hủy, bạn không thể khôi phục đơn hàng này. Vật phẩm sẽ được trả lại Marketplace nếu còn hàng."
+            message={translate("yourOrderWillBeCancelledImmediately_759")}
+            description={translate("youCannotRestoreACancelledOrderItemsWillReturn_760")}
             className="rounded-xl"
           />
 
           <div className="rounded-xl bg-slate-50 border border-slate-100 p-3.5 space-y-1 text-xs">
             <p>
-              <span className="text-gray-500">Mã đơn: </span>
+              <span className="text-gray-500">{translate("orderId_754")} </span>
               <span className="font-mono font-bold text-gray-900">{order.orderCode}</span>
             </p>
             <p>
-              <span className="text-gray-500">Tổng tiền: </span>
+              <span className="text-gray-500">{translate("total_656")} </span>
               <span className="font-bold text-p-s700">{formatVND(order.totalAmount)}</span>
             </p>
           </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-gray-700" htmlFor="cancel-reason">
-              Lý do hủy (không bắt buộc)
+
+              {translate("cancellationReasonOptional_761")}
             </label>
             <Input.TextArea
               id="cancel-reason"
@@ -872,7 +897,7 @@ export default function OrderDetailPage() {
               onChange={(event) => setCancelReason(event.target.value)}
               maxLength={200}
               showCount
-              placeholder="Ví dụ: Tôi muốn thay đổi địa chỉ nhận hàng…"
+              placeholder={translate("eGIWantToChangeTheDeliveryAddress_762")}
               className="!rounded-xl"
             />
           </div>

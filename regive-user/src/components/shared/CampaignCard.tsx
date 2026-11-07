@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React from 'react';
 import Link from 'next/link';
 import {
@@ -12,7 +13,8 @@ import {
   Users,
 } from 'lucide-react';
 import { Campaign } from '@/types';
-import { formatVND, formatDate, calculateProgress } from '@/lib/format';
+import { calculateProgress } from "@/lib/format";
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { StatusBadge } from './StatusBadge';
 
 interface CampaignCardProps {
@@ -26,12 +28,15 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
   onQuickView,
   onQuickDonate,
 }) => {
+  const { formatVND, formatDate } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const progress = calculateProgress(campaign.raisedAmount, campaign.targetAmount);
 
   const now = new Date().getTime();
   const end = new Date(campaign.endDate).getTime();
   const diffDays = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
-  const daysLeftText = diffDays > 0 ? `Còn ${diffDays} ngày` : 'Đã kết thúc';
+  const daysLeftText = diffDays > 0 ? translate("daysLeft_138", { value1: diffDays }) : translate("ended_139");
   const isUrgent = diffDays > 0 && diffDays <= 7;
 
   return (
@@ -66,7 +71,7 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/95 backdrop-blur-md border-0 text-n-s900 text-xs font-bold cursor-pointer shadow-md hover:scale-105 transition-transform"
             >
               <Eye className="w-4 h-4" />
-              Xem nhanh
+              {translate('quickView')}
             </button>
           </div>
         )}
@@ -110,7 +115,7 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
         <div>
           <div className="flex justify-between items-baseline mb-2">
             <div>
-              <span className="block text-[11px] text-n-s400 font-semibold">Đã gây quỹ</span>
+              <span className="block text-[11px] text-n-s400 font-semibold">{translate("raised_204")}</span>
               <span className="text-base font-black text-p-s600">
                 {formatVND(campaign.raisedAmount)}
               </span>
@@ -133,12 +138,13 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
 
           <div className="flex justify-between items-center mt-1.5">
             <span className="text-[11px] text-n-s400 font-medium">
-              Mục tiêu: {formatVND(campaign.targetAmount)}
+
+              {translate("goal_216")} {formatVND(campaign.targetAmount)}
             </span>
             {campaign.donationCount ? (
               <span className="inline-flex items-center gap-1 text-[11px] text-p-s600 font-bold">
                 <Users className="w-3 h-3" />
-                {campaign.donationCount} lượt
+                {campaign.donationCount}  {translate("contributions_1413")}
               </span>
             ) : null}
           </div>
@@ -152,7 +158,8 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
               className="clay-btn-primary flex-1 text-xs sm:text-sm py-2 px-3 gap-1.5 justify-center"
             >
               <Heart className="w-3.5 h-3.5 fill-white" />
-              Ủng hộ nhanh
+
+              {translate("quickDonate_1414")}
             </button>
           ) : (
             <Link href={`/campaigns/${campaign._id}/donate-money`} className="flex-1 no-underline">
@@ -160,7 +167,8 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
                 className="clay-btn-primary w-full text-xs sm:text-sm py-2 px-3 gap-1.5 justify-center"
               >
                 <Heart className="w-3.5 h-3.5 fill-white" />
-                Ủng hộ tiền
+
+                {translate("donateMoney_169")}
               </button>
             </Link>
           )}
@@ -169,7 +177,8 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({
             <button
               className="clay-btn-outline py-2 px-3 text-xs sm:text-sm justify-center"
             >
-              Chi tiết
+
+              {translate("details_515")}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </Link>

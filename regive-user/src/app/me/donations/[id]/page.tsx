@@ -1,6 +1,6 @@
 'use client';
-
-import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Alert, Button, Image as AntImage, Tag, message } from 'antd';
@@ -29,7 +29,7 @@ import {
 import { donationService } from '@/services/donationService';
 import { paymentService } from '@/services/paymentService';
 import { Donation, Payment } from '@/types';
-import { formatDate, formatDateTime, formatVND } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { getErrorMessage } from '@/lib/errors';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -44,7 +44,6 @@ import {
   InlineEmpty,
   StatTile,
 } from '@/components/shared/DetailPrimitives';
-
 type DonationCampaignRef = {
   _id?: string;
   title?: string;
@@ -55,31 +54,35 @@ type DonationCampaignRef = {
   raisedAmount?: number;
 };
 
-const PRODUCT_CATEGORY_LABELS: Record<string, string> = {
-  clothing: 'Quần áo & Thời trang',
-  books_stationery: 'Sách & Văn phòng phẩm',
-  electronics: 'Điện tử & Gia dụng',
-  toys: 'Đồ chơi & Giáo dục',
-  essentials: 'Nhu yếu phẩm',
-  other: 'Khác',
-};
 
-const DONATION_STATUS_HINT: Record<string, string> = {
-  pending: 'Đang chờ ban điều phối xác nhận yêu cầu.',
-  confirmed: 'Đã xác nhận, đang chờ thanh toán hoặc xử lý tiếp.',
-  processing: 'Đang được kiểm định và tiếp nhận.',
-  completed: 'Đã hoàn tất và ghi nhận vào chiến dịch.',
-  rejected: 'Yêu cầu không được tiếp nhận.',
-};
-
-const getPaymentRefId = (payment: Payment): string | null => {
-  const ref = payment.donation;
-  if (!ref) return null;
-  if (typeof ref === 'string') return ref;
-  return ref._id || null;
-};
 
 export default function DonationDetailPage() {
+  const { formatDate, formatDateTime, formatVND } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+  const PRODUCT_CATEGORY_LABELS: Record<string, string> = {
+    clothing: translate("clothingFashion_516"),
+    books_stationery: translate("booksStationery_517"),
+    electronics: translate("electronicsAppliances_518"),
+    toys: translate("toysEducation_519"),
+    essentials: translate("essentials_520"),
+    other: translate("other_76"),
+  };
+
+  const DONATION_STATUS_HINT: Record<string, string> = {
+    pending: translate("awaitingCoordinatorConfirmation_521"),
+    confirmed: translate("confirmedAwaitingPaymentOrFurtherProcessing_522"),
+    processing: translate("beingInspectedAndReceived_523"),
+    completed: translate("completedAndRecordedForTheCampaign_524"),
+    rejected: translate("thisRequestWasNotAccepted_525"),
+  };
+
+  const getPaymentRefId = (payment: Payment): string | null => {
+    const ref = payment.donation;
+    if (!ref) return null;
+    if (typeof ref === 'string') return ref;
+    return ref._id || null;
+  };
+
   const params = useParams();
   const id = params?.id as string;
 
@@ -109,7 +112,7 @@ export default function DonationDetailPage() {
           if (!cancelled) setPayment(null);
         }
       } catch (err) {
-        if (!cancelled) setError(getErrorMessage(err, 'Không thể tải thông tin quyên góp'));
+        if (!cancelled) setError(getErrorMessage(err, translate("unableToLoadDonationDetails_526")));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -118,7 +121,7 @@ export default function DonationDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, translate]);
 
   const handlePayNow = async () => {
     if (!donation) return;
@@ -130,7 +133,7 @@ export default function DonationDetailPage() {
       const paymentId = session.id || session._id;
       window.location.href = session.checkoutUrl || `/payments/${paymentId}/checkout`;
     } catch (err) {
-      message.error(getErrorMessage(err, 'Không thể tạo phiên thanh toán'));
+      message.error(getErrorMessage(err, translate("unableToCreateAPaymentSession_502")));
       setPaying(false);
     }
   };
@@ -151,7 +154,7 @@ export default function DonationDetailPage() {
       ? donation.processedBy
       : null;
 
-  const timelineItems = useMemo<TimelineItem[]>(() => {
+  const timelineItems: TimelineItem[] = (() => {
     if (!donation) return [];
     const rank: Record<string, number> = {
       pending: 0,
@@ -165,17 +168,17 @@ export default function DonationDetailPage() {
     if (donation.status === 'rejected') {
       return [
         {
-          phase: 'Bước 1',
-          title: 'Đã gửi yêu cầu quyên góp',
-          description: 'Hệ thống đã ghi nhận thông tin bạn cung cấp.',
+          phase: translate("step1_527"),
+          title: translate("donationRequestSubmitted_528"),
+          description: translate("yourInformationHasBeenRecorded_529"),
           date: formatDateTime(donation.createdAt),
           status: 'completed',
         },
         {
-          phase: 'Kết thúc',
-          title: 'Yêu cầu không được tiếp nhận',
+          phase: translate("end_530"),
+          title: translate("requestNotAccepted_531"),
           description:
-            'Ban điều phối đã từ chối yêu cầu này. Vui lòng liên hệ ban điều phối của chiến dịch để biết thêm chi tiết.',
+            translate("theCoordinationTeamDeclinedThisRequestContactTheCampaign_532"),
           date: formatDateTime(donation.processedAt || donation.updatedAt),
           status: 'completed',
         },
@@ -184,45 +187,45 @@ export default function DonationDetailPage() {
 
     return [
       {
-        phase: 'Bước 1',
-        title: 'Gửi yêu cầu quyên góp',
+        phase: translate("step1_527"),
+        title: translate("submitDonationRequest_533"),
         description: product
-          ? 'Thông tin hiện vật bạn trao tặng đã được ghi nhận.'
-          : 'Khoản ủng hộ tiền mặt đã được ghi nhận trên hệ thống.',
+          ? translate("yourItemDonationDetailsHaveBeenRecorded_534")
+          : translate("yourMoneyDonationHasBeenRecorded_535"),
         date: formatDateTime(donation.createdAt),
         status: 'completed',
       },
       {
-        phase: 'Bước 2',
-        title: product ? 'Chờ tiếp nhận hiện vật' : 'Chờ xác nhận khoản ủng hộ',
+        phase: translate("step2_536"),
+        title: product ? translate("awaitingItemCollection_537") : translate("awaitingDonationConfirmation_538"),
         description: product
-          ? 'Ban tiếp nhận sẽ liên hệ hẹn thu gom và kiểm tra tình trạng hiện vật.'
-          : 'Ban điều phối đối soát thông tin trước khi ghi nhận khoản ủng hộ.',
+          ? translate("theReceivingTeamWillContactYouToArrangeCollection_539")
+          : translate("coordinatorsVerifyTheDetailsBeforeRecordingYourDonation_540"),
         date: current >= 1 ? formatDateTime(donation.updatedAt) : undefined,
         status: current >= 1 ? 'completed' : 'in_progress',
       },
       {
-        phase: 'Bước 3',
-        title: product ? 'Kiểm định & nhập kho' : 'Thanh toán & đối soát',
+        phase: translate("step3_541"),
+        title: product ? translate("inspectionStorage_542") : translate("paymentReconciliation_543"),
         description: product
-          ? 'Hiện vật được phân loại, đánh giá chất lượng và đưa vào kho ReGive.'
-          : 'Khoản ủng hộ được xác nhận qua cổng thanh toán của ReGive.',
+          ? translate("itemsAreSortedAssessedAndStoredInTheRegive_544")
+          : translate("yourDonationIsConfirmedThroughRegiveSPaymentGateway_545"),
         date: current >= 2 ? formatDateTime(donation.processedAt || donation.updatedAt) : undefined,
         status: current >= 2 ? 'completed' : current === 1 ? 'in_progress' : 'upcoming',
       },
       {
-        phase: 'Hoàn tất',
-        title: 'Hoàn tất quyên góp',
-        description: 'Khoản quyên góp được ghi nhận vào chiến dịch và sổ minh bạch của ReGive.',
+        phase: translate("complete_546"),
+        title: translate("donationComplete_547"),
+        description: translate("yourDonationIsRecordedForTheCampaignAndIn_548"),
         date: donation.processedAt ? formatDateTime(donation.processedAt) : undefined,
         status: current >= 3 ? 'completed' : 'upcoming',
       },
     ];
-  }, [donation]);
+  })();
 
   if (loading) {
     return (
-      <DashboardLayout title="Chi tiết quyên góp" subtitle="Đang tải dữ liệu quyên góp…">
+      <DashboardLayout title={translate("donationDetails_549")} subtitle={translate("loadingDonationDetails_550")}>
         <DetailSkeleton />
       </DashboardLayout>
     );
@@ -230,25 +233,26 @@ export default function DonationDetailPage() {
 
   if (error || !donation) {
     return (
-      <DashboardLayout title="Chi tiết quyên góp">
+      <DashboardLayout title={translate("donationDetails_549")}>
         <div className="max-w-2xl mx-auto py-8 space-y-4">
           <DetailBreadcrumb
             items={[
-              { label: 'Trang chủ', href: '/' },
-              { label: 'Lịch sử quyên góp', href: '/me/donations' },
-              { label: 'Không tìm thấy' },
+              { label: translate("home_199"), href: '/' },
+              { label: translate("donationHistory_551"), href: '/me/donations' },
+              { label: translate("notFound_552") },
             ]}
           />
           <Alert
             type="error"
             showIcon
-            message="Không thể hiển thị quyên góp"
-            description={error || 'Không tìm thấy dữ liệu quyên góp.'}
+            message={translate("unableToDisplayThisDonation_553")}
+            description={error || translate("donationDetailsNotFound_554")}
             className="rounded-2xl"
           />
           <Link href="/me/donations">
             <Button icon={<ArrowLeft className="w-4 h-4" />} className="rounded-xl">
-              Quay lại lịch sử quyên góp
+
+              {translate("backToDonationHistory_555")}
             </Button>
           </Link>
         </div>
@@ -257,11 +261,11 @@ export default function DonationDetailPage() {
   }
 
   return (
-    <DashboardLayout title="Chi tiết quyên góp" subtitle={`Mã tham chiếu #${referenceCode}`}>
+    <DashboardLayout title={translate("donationDetails_549")} subtitle={translate("reference_556", { value1: referenceCode })}>
       <DetailBreadcrumb
         items={[
-          { label: 'Trang chủ', href: '/' },
-          { label: 'Lịch sử quyên góp', href: '/me/donations' },
+          { label: translate("home_199"), href: '/' },
+          { label: translate("donationHistory_551"), href: '/me/donations' },
           { label: `#${referenceCode}` },
         ]}
       />
@@ -276,24 +280,24 @@ export default function DonationDetailPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 border border-white/25 rounded-full px-2.5 py-1">
                 {isProduct ? <Package className="w-3.5 h-3.5" /> : <Heart className="w-3.5 h-3.5" />}
-                {isProduct ? 'Quyên góp hiện vật' : 'Quyên góp tiền mặt'}
+                {isProduct ? translate("donateItems_170") : translate("moneyDonation_557")}
               </span>
               {donation.isAnonymous && (
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 border border-white/25 rounded-full px-2.5 py-1">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Ẩn danh
+                  <ShieldCheck className="w-3.5 h-3.5" />  {translate("anonymous_165")}
                 </span>
               )}
               <StatusBadge type="donation" status={donation.status} />
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-black leading-tight break-words">
-              {isProduct ? productInfo?.name || 'Hiện vật quyên góp' : 'Khoản ủng hộ chiến dịch'}
+              {isProduct ? productInfo?.name || translate("donatedItems_558") : translate("campaignContribution_559")}
             </h1>
 
             <p className="text-sm text-white/80 leading-relaxed max-w-2xl whitespace-pre-line">
               {isProduct
-                ? productInfo?.description || 'Cảm ơn bạn đã trao gửi hiện vật cho chiến dịch.'
-                : donation.note || 'Cảm ơn bạn đã chung tay cùng chiến dịch.'}
+                ? productInfo?.description || translate("thankYouForDonatingItemsToThisCampaign_560")
+                : donation.note || translate("thankYouForSupportingThisCampaign_561")}
             </p>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/75">
@@ -315,13 +319,14 @@ export default function DonationDetailPage() {
           <div className="rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm p-5 space-y-4">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-white/70">
-                {isProduct ? 'Giá trị ước tính' : 'Số tiền quyên góp'}
+                {isProduct ? translate("estimatedValue_562") : translate("donationAmount_563")}
               </p>
               <p className="text-3xl font-black mt-1 break-words">{formatVND(displayValue)}</p>
               {isProduct && (
                 <p className="text-xs text-white/70 mt-1">
-                  Số lượng: {productInfo?.quantity || 1} ·{' '}
-                  {PRODUCT_CATEGORY_LABELS[productInfo?.category || ''] || 'Chưa phân loại'}
+
+                  {translate("quantity_89")} {productInfo?.quantity || 1} ·{' '}
+                  {PRODUCT_CATEGORY_LABELS[productInfo?.category || ''] || translate("uncategorized_564")}
                 </p>
               )}
             </div>
@@ -335,7 +340,7 @@ export default function DonationDetailPage() {
                   onClick={handlePayNow}
                   className="w-full h-11 rounded-xl bg-white text-p-s800 hover:bg-white border-white font-bold"
                 >
-                  {paymentId ? 'Tiếp tục thanh toán' : 'Thanh toán ngay'}
+                  {paymentId ? translate("continueToPayment_565") : translate("payNow_514")}
                 </Button>
               )}
               {campaign?._id && (
@@ -345,7 +350,8 @@ export default function DonationDetailPage() {
                     icon={<ExternalLink className="w-4 h-4" />}
                     className="w-full h-11 rounded-xl bg-transparent !text-p-s800 !border-white/40 hover:!border-white font-bold"
                   >
-                    Xem chiến dịch
+
+                    {translate("viewCampaign_566")}
                   </Button>
                 </Link>
               )}
@@ -353,7 +359,8 @@ export default function DonationDetailPage() {
 
             <p className="text-[11px] text-white/60 leading-relaxed flex items-start gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              Mọi khoản quyên góp đều được ghi nhận vào sổ minh bạch của ReGive.
+
+              {translate("allDonationsAreRecordedInRegiveSTransparencyLedger_567")}
             </p>
           </div>
         </div>
@@ -362,7 +369,7 @@ export default function DonationDetailPage() {
       {/* ── SỐ LIỆU NHANH ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <StatTile
-          label="Trạng thái"
+          label={translate("status_568")}
           value={<StatusBadge type="donation" status={donation.status} />}
           hint={DONATION_STATUS_HINT[donation.status]}
           icon={<BadgeCheck className="w-4 h-4" />}
@@ -375,23 +382,23 @@ export default function DonationDetailPage() {
           }
         />
         <StatTile
-          label="Hình thức"
-          value={isProduct ? 'Hiện vật' : 'Tiền mặt'}
-          hint={isProduct ? `${productInfo?.quantity || 1} vật phẩm` : 'Chuyển khoản / cổng thanh toán'}
+          label={translate("type_569")}
+          value={isProduct ? translate("items_168") : translate("money_511")}
+          hint={isProduct ? translate("items_570", { value1: productInfo?.quantity || 1 }) : translate("bankTransferPaymentGateway_571")}
           icon={isProduct ? <Package className="w-4 h-4" /> : <Wallet className="w-4 h-4" />}
           tone="sky"
         />
         <StatTile
-          label={isProduct ? 'Giá trị ước tính' : 'Giá trị ghi nhận'}
+          label={isProduct ? translate("estimatedValue_562") : translate("recordedValue_572")}
           value={formatVND(displayValue)}
-          hint={isProduct ? 'Do bạn cung cấp khi gửi hiện vật' : 'Số tiền bạn đã nhập'}
+          hint={isProduct ? translate("providedByYouWhenDonatingTheItems_573") : translate("theAmountYouEntered_574")}
           icon={<Receipt className="w-4 h-4" />}
           tone="primary"
         />
         <StatTile
-          label="Ngày gửi"
+          label={translate("submittedOn_575")}
           value={formatDate(donation.createdAt)}
-          hint={`Cập nhật: ${formatDateTime(donation.updatedAt)}`}
+          hint={translate("updated_576", { value1: formatDateTime(donation.updatedAt) })}
           icon={<Calendar className="w-4 h-4" />}
           tone="slate"
         />
@@ -401,20 +408,20 @@ export default function DonationDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div className="lg:col-span-2 space-y-6">
           <DetailSection
-            title="Thông tin quyên góp"
-            subtitle="Toàn bộ dữ liệu hệ thống ghi nhận cho giao dịch này"
+            title={translate("donationInformation_577")}
+            subtitle={translate("allDetailsRecordedForThisTransaction_578")}
             icon={<FileText className="w-4 h-4" />}
             extra={<StatusBadge type="donation" status={donation.status} />}
           >
-            <InfoRow label="Mã quyên góp" mono>
-              <CodeChip value={donation._id} label="mã quyên góp" />
+            <InfoRow label={translate("donationId_579")} mono>
+              <CodeChip value={donation._id} label={translate("donationId_580")} />
             </InfoRow>
-            <InfoRow label="Hình thức">
+            <InfoRow label={translate("type_569")}>
               <Tag color={isProduct ? 'cyan' : 'blue'} className="font-semibold">
-                {isProduct ? 'Quyên góp hiện vật' : 'Quyên góp tiền mặt'}
+                {isProduct ? translate("donateItems_170") : translate("moneyDonation_557")}
               </Tag>
             </InfoRow>
-            <InfoRow label={isProduct ? 'Tên vật phẩm' : 'Số tiền'}>
+            <InfoRow label={isProduct ? translate("itemName_581") : translate("amount_582")}>
               {isProduct ? (
                 productInfo?.name || '—'
               ) : (
@@ -424,23 +431,23 @@ export default function DonationDetailPage() {
               )}
             </InfoRow>
             <InfoRow
-              label="Trạng thái"
+              label={translate("status_568")}
               hint={DONATION_STATUS_HINT[donation.status]}
               value={<StatusBadge type="donation" status={donation.status} />}
             />
             <InfoRow
-              label="Hiển thị tên"
-              value={donation.isAnonymous ? 'Ẩn danh' : 'Công khai'}
+              label={translate("nameVisibility_583")}
+              value={donation.isAnonymous ? translate("anonymous_165") : translate("public_584")}
               hint={
                 donation.isAnonymous
-                  ? 'Tên của bạn được hiển thị là Nhà hảo tâm ẩn danh trên bảng đóng góp.'
-                  : 'Tên của bạn được hiển thị công khai trên bảng đóng góp của chiến dịch.'
+                  ? translate("yourNameAppearsAsAnonymousDonorOnTheContribution_585")
+                  : translate("yourNameIsShownPubliclyOnTheCampaignS_586")
               }
             />
-            <InfoRow label="Chiến dịch" value={campaign?.title || 'Không xác định'} />
-            <InfoRow label="Ngày gửi" value={formatDateTime(donation.createdAt)} />
-            <InfoRow label="Cập nhật gần nhất" value={formatDateTime(donation.updatedAt)} />
-            <InfoRow label="Ghi chú của bạn">
+            <InfoRow label={translate("campaigns_250")} value={campaign?.title || translate("unknown_587")} />
+            <InfoRow label={translate("submittedOn_575")} value={formatDateTime(donation.createdAt)} />
+            <InfoRow label={translate("lastUpdated_588")} value={formatDateTime(donation.updatedAt)} />
+            <InfoRow label={translate("yourNotes_589")}>
               {donation.note ? (
                 <span className="block text-left bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-3 text-sm italic text-gray-700 leading-relaxed whitespace-pre-line">
                   “{donation.note}”
@@ -453,12 +460,12 @@ export default function DonationDetailPage() {
 
           {isProduct && (
             <DetailSection
-              title="Chi tiết hiện vật trao tặng"
-              subtitle="Thông tin bạn đã cung cấp khi gửi hiện vật"
+              title={translate("donatedItemDetails_590")}
+              subtitle={translate("informationYouProvidedWithYourItemDonation_591")}
               icon={<Package className="w-4 h-4" />}
               extra={
                 <span className="text-[11px] font-bold text-sec-s700 bg-sec-s50 border border-sec-s200 rounded-full px-2.5 py-1">
-                  {productInfo?.quantity || 1} vật phẩm
+                  {productInfo?.quantity || 1}  {translate("items_329")}
                 </span>
               }
             >
@@ -469,7 +476,7 @@ export default function DonationDetailPage() {
                       <AntImage
                         key={`${src}-${index}`}
                         src={src}
-                        alt={`Ảnh vật phẩm ${index + 1}`}
+                        alt={translate("itemPhoto_592", { value1: index + 1 })}
                         width="100%"
                         height={140}
                         style={{ objectFit: 'cover', borderRadius: 14 }}
@@ -481,29 +488,29 @@ export default function DonationDetailPage() {
                 <div className="mb-5">
                   <InlineEmpty
                     icon={<ImageIcon className="w-5 h-5" />}
-                    title="Chưa có ảnh đính kèm"
-                    description="Bạn chưa tải lên ảnh thực tế của vật phẩm. Nhân viên tiếp nhận sẽ kiểm tra trực tiếp khi thu gom."
+                    title={translate("noPhotosAttached_593")}
+                    description={translate("youHavenTUploadedItemPhotosReceivingStaffWill_594")}
                   />
                 </div>
               )}
 
-              <InfoRow label="Tên vật phẩm" value={productInfo?.name || '—'} />
-              <InfoRow label="Số lượng" value={productInfo?.quantity || 1} />
+              <InfoRow label={translate("itemName_581")} value={productInfo?.name || '—'} />
+              <InfoRow label={translate("quantity_114")} value={productInfo?.quantity || 1} />
               <InfoRow
-                label="Danh mục"
-                value={PRODUCT_CATEGORY_LABELS[productInfo?.category || ''] || 'Chưa phân loại'}
+                label={translate("category_318")}
+                value={PRODUCT_CATEGORY_LABELS[productInfo?.category || ''] || translate("uncategorized_564")}
               />
               <InfoRow
-                label="Giá trị ước tính"
+                label={translate("estimatedValue_562")}
                 value={
                   <span className="text-base font-black text-sec-s700">
                     {formatVND(productInfo?.estimatedValue || 0)}
                   </span>
                 }
-                hint="Giá trị do bạn tự ước tính, ban tiếp nhận sẽ kiểm định lại."
+                hint={translate("thisIsYourEstimatedValueTheReceivingTeamWill_595")}
               />
-              <InfoRow label="Tình trạng" value={productInfo?.conditionNote || 'Chưa ghi rõ'} />
-              <InfoRow label="Mô tả chi tiết">
+              <InfoRow label={translate("condition_596")} value={productInfo?.conditionNote || translate("notSpecified_597")} />
+              <InfoRow label={translate("detailedDescription_127")}>
                 {productInfo?.description ? (
                   <span className="block text-left bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-3 text-sm text-gray-700 leading-relaxed whitespace-pre-line">
                     {productInfo.description}
@@ -516,8 +523,8 @@ export default function DonationDetailPage() {
           )}
 
           <DetailSection
-            title="Chiến dịch nhận quyên góp"
-            subtitle="Khoản quyên góp của bạn được ghi nhận trực tiếp vào chiến dịch này"
+            title={translate("receivingCampaign_598")}
+            subtitle={translate("yourDonationIsRecordedDirectlyForThisCampaign_599")}
             icon={<Heart className="w-4 h-4" />}
             extra={
               campaign?._id ? (
@@ -527,7 +534,8 @@ export default function DonationDetailPage() {
                     icon={<ExternalLink className="w-3.5 h-3.5" />}
                     className="rounded-lg text-xs"
                   >
-                    Mở chiến dịch
+
+                    {translate("openCampaign_600")}
                   </Button>
                 </Link>
               ) : undefined
@@ -540,7 +548,7 @@ export default function DonationDetailPage() {
                     {campaign.bannerImage ? (
                       <img
                         src={campaign.bannerImage}
-                        alt={campaign.title || 'Ảnh chiến dịch'}
+                        alt={campaign.title || translate("campaignImage_601")}
                         className="w-full h-full object-cover"
                         loading="lazy"
                       />
@@ -575,11 +583,12 @@ export default function DonationDetailPage() {
                     <ProgressBar
                       current={campaign.raisedAmount || 0}
                       target={campaign.targetAmount}
-                      currentLabel="Đã gây quỹ"
-                      targetLabel={`Mục tiêu: ${formatVND(campaign.targetAmount)}`}
+                      currentLabel={translate("raised_204")}
+                      targetLabel={translate("goal_602", { value1: formatVND(campaign.targetAmount) })}
                       suffix={
                         <span className="text-[11px] text-gray-500 font-semibold">
-                          Đóng góp của bạn đã được cộng vào tiến độ
+
+                          {translate("yourContributionHasBeenAddedToTheProgress_603")}
                         </span>
                       }
                     />
@@ -587,22 +596,23 @@ export default function DonationDetailPage() {
                 ) : (
                   <div className="rounded-2xl border border-gray-100 bg-gray-50/60 p-4 text-xs text-gray-500 flex items-start gap-2">
                     <Info className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-                    Chiến dịch chưa công bố mục tiêu gây quỹ chi tiết.
+
+                    {translate("thisCampaignHasNotPublishedADetailedFundraisingGoal_604")}
                   </div>
                 )}
               </div>
             ) : (
               <InlineEmpty
                 icon={<Heart className="w-5 h-5" />}
-                title="Không tìm thấy thông tin chiến dịch"
-                description="Chiến dịch có thể đã bị ẩn hoặc dữ liệu chưa được đồng bộ."
+                title={translate("campaignInformationNotFound_605")}
+                description={translate("theCampaignMayBeHiddenOrItsDetailsHave_606")}
               />
             )}
           </DetailSection>
 
           <DetailSection
-            title="Thanh toán & đối soát"
-            subtitle="Trạng thái giao dịch thanh toán gắn với khoản quyên góp"
+            title={translate("paymentReconciliation_543")}
+            subtitle={translate("paymentStatusForThisDonation_607")}
             icon={<CreditCard className="w-4 h-4" />}
             tone="info"
             extra={payment ? <StatusBadge type="payment" status={payment.status} /> : undefined}
@@ -611,21 +621,21 @@ export default function DonationDetailPage() {
               <div className="rounded-2xl bg-sky-50 border border-sky-100 p-4 text-sm text-sky-900 flex items-start gap-2.5">
                 <Info className="w-4 h-4 text-sky-600 mt-0.5 shrink-0" />
                 <div className="space-y-1">
-                  <p className="font-bold">Quyên góp hiện vật không cần thanh toán trực tuyến</p>
+                  <p className="font-bold">{translate("itemDonationsDoNotRequireOnlinePayment_608")}</p>
                   <p className="text-xs leading-relaxed text-sky-800">
-                    Ban tiếp nhận ReGive sẽ liên hệ theo thông tin bạn cung cấp để hẹn thu gom,
-                    kiểm định và nhập kho hiện vật.
+
+                    {translate("regiveSReceivingTeamWillUseYourContactDetails_609")}
                   </p>
                 </div>
               </div>
             ) : payment ? (
               <div className="space-y-4">
                 <div>
-                  <InfoRow label="Mã thanh toán" mono>
-                    <CodeChip value={payment.paymentCode} label="mã thanh toán" />
+                  <InfoRow label={translate("paymentId_610")} mono>
+                    <CodeChip value={payment.paymentCode} label={translate("paymentId_611")} />
                   </InfoRow>
                   <InfoRow
-                    label="Số tiền"
+                    label={translate("amount_582")}
                     value={
                       <span className="text-base font-black text-p-s700">
                         {formatVND(payment.amount)}
@@ -633,15 +643,15 @@ export default function DonationDetailPage() {
                     }
                   />
                   <InfoRow
-                    label="Trạng thái"
+                    label={translate("status_568")}
                     value={<StatusBadge type="payment" status={payment.status} />}
                   />
-                  <InfoRow label="Cổng thanh toán" value={payment.provider || 'Sandbox nội bộ'} />
+                  <InfoRow label={translate("paymentGateway_612")} value={payment.provider || translate("internalSandbox_613")} />
                   <InfoRow
-                    label="Thời điểm thanh toán"
-                    value={payment.paidAt ? formatDateTime(payment.paidAt) : 'Chưa thanh toán'}
+                    label={translate("paymentTime_614")}
+                    value={payment.paidAt ? formatDateTime(payment.paidAt) : translate("notPaid_615")}
                   />
-                  <InfoRow label="Ngày tạo phiên" value={formatDateTime(payment.createdAt)} />
+                  <InfoRow label={translate("sessionCreated_616")} value={formatDateTime(payment.createdAt)} />
                 </div>
 
                 {payment.status === 'pending' && paymentId && (
@@ -653,7 +663,8 @@ export default function DonationDetailPage() {
                       icon={<CreditCard className="w-4 h-4" />}
                       className="rounded-xl"
                     >
-                      Tiếp tục thanh toán
+
+                      {translate("continueToPayment_565")}
                     </Button>
                   </Link>
                 )}
@@ -662,8 +673,8 @@ export default function DonationDetailPage() {
                   <Alert
                     type="success"
                     showIcon
-                    message="Đã thanh toán thành công"
-                    description="Khoản ủng hộ đã được ghi nhận vào chiến dịch."
+                    message={translate("paymentSuccessful_617")}
+                    description={translate("yourDonationHasBeenRecordedForTheCampaign_618")}
                     className="rounded-xl"
                   />
                 )}
@@ -672,8 +683,8 @@ export default function DonationDetailPage() {
                   <Alert
                     type="error"
                     showIcon
-                    message="Giao dịch thanh toán thất bại"
-                    description="Vui lòng thử tạo phiên thanh toán mới hoặc liên hệ ban điều phối để được hỗ trợ."
+                    message={translate("paymentFailed_619")}
+                    description={translate("createANewPaymentSessionOrContactTheCoordination_620")}
                     className="rounded-xl"
                   />
                 )}
@@ -682,8 +693,8 @@ export default function DonationDetailPage() {
                   <Alert
                     type="warning"
                     showIcon
-                    message="Phiên thanh toán đã bị hủy"
-                    description="Bạn có thể tạo phiên thanh toán mới cho khoản quyên góp này."
+                    message={translate("paymentSessionCancelled_621")}
+                    description={translate("youCanCreateANewPaymentSessionForThis_622")}
                     className="rounded-xl"
                   />
                 )}
@@ -692,8 +703,8 @@ export default function DonationDetailPage() {
               <div className="space-y-4">
                 <InlineEmpty
                   icon={<CreditCard className="w-5 h-5" />}
-                  title="Chưa có phiên thanh toán"
-                  description="Khoản ủng hộ tiền mặt cần được thanh toán để chuyển sang trạng thái hoàn tất."
+                  title={translate("noPaymentSession_623")}
+                  description={translate("yourMoneyDonationMustBePaidBeforeItCan_624")}
                 />
                 {isMoneyPending && (
                   <Button
@@ -705,7 +716,8 @@ export default function DonationDetailPage() {
                     icon={<CreditCard className="w-4 h-4" />}
                     className="rounded-xl"
                   >
-                    Tạo phiên thanh toán
+
+                    {translate("createPaymentSession_625")}
                   </Button>
                 )}
               </div>
@@ -716,16 +728,16 @@ export default function DonationDetailPage() {
         {/* ── CỘT PHẢI: TIẾN TRÌNH / NGƯỜI XỬ LÝ / HỖ TRỢ ── */}
         <div className="space-y-6">
           <DetailSection
-            title="Tiến trình xử lý"
-            subtitle="Các mốc trạng thái của khoản quyên góp"
+            title={translate("processingProgress_626")}
+            subtitle={translate("statusMilestonesForThisDonation_627")}
             icon={<Clock className="w-4 h-4" />}
           >
             <Timeline items={timelineItems} />
           </DetailSection>
 
           <DetailSection
-            title="Người xử lý"
-            subtitle="Nhân sự ReGive phụ trách khoản quyên góp này"
+            title={translate("handledBy_628")}
+            subtitle={translate("regiveStaffResponsibleForThisDonation_629")}
             icon={<UserRound className="w-4 h-4" />}
           >
             {processedBy ? (
@@ -736,7 +748,7 @@ export default function DonationDetailPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-gray-900 truncate">
-                      {processedBy.fullName || 'Nhân viên ReGive'}
+                      {processedBy.fullName || translate("regiveStaff_630")}
                     </p>
                     {processedBy.email && (
                       <p className="text-[11px] text-gray-500 truncate">{processedBy.email}</p>
@@ -744,52 +756,57 @@ export default function DonationDetailPage() {
                   </div>
                 </div>
                 <InfoRow
-                  label="Thời điểm xử lý"
-                  value={donation.processedAt ? formatDateTime(donation.processedAt) : 'Chưa xử lý'}
+                  label={translate("processingTime_631")}
+                  value={donation.processedAt ? formatDateTime(donation.processedAt) : translate("notProcessed_632")}
                 />
                 <InfoRow
-                  label="Trạng thái hiện tại"
+                  label={translate("currentStatus_633")}
                   value={<StatusBadge type="donation" status={donation.status} />}
                 />
               </div>
             ) : (
               <InlineEmpty
                 icon={<UserRound className="w-5 h-5" />}
-                title="Chưa có người xử lý"
-                description="Khoản quyên góp đang chờ ban điều phối tiếp nhận và cập nhật trạng thái."
+                title={translate("noStaffAssignedYet_634")}
+                description={translate("yourDonationIsAwaitingAcceptanceAndAStatusUpdate_635")}
               />
             )}
           </DetailSection>
 
           <DetailSection
-            title="Cần hỗ trợ?"
-            subtitle="ReGive luôn sẵn sàng đồng hành cùng bạn"
+            title={translate("needHelp_636")}
+            subtitle={translate("regiveIsHereToSupportYou_637")}
             icon={<Sparkles className="w-4 h-4" />}
           >
             <ul className="space-y-3 text-xs text-gray-600 leading-relaxed">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-p-s600 mt-0.5 shrink-0" />
-                Mọi khoản quyên góp đều được đối soát và ghi nhận trên sổ minh bạch.
+
+                {translate("allDonationsAreReconciledAndRecordedInTheTransparency_638")}
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-p-s600 mt-0.5 shrink-0" />
-                Nếu trạng thái chưa cập nhật sau 24 giờ, hãy gửi yêu cầu hỗ trợ kèm mã tham chiếu.
+
+                {translate("ifTheStatusHasNotUpdatedWithin24Hours_639")}
               </li>
               <li className="flex items-start gap-2">
                 <XCircle className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-                Không chia sẻ mã giao dịch hoặc thông tin thanh toán cho người lạ.
+
+                {translate("doNotShareTransactionIdsOrPaymentInformationWith_640")}
               </li>
             </ul>
 
             <div className="pt-4 space-y-2">
               <Link href="/support/new" className="block">
                 <Button block icon={<Heart className="w-4 h-4" />} className="rounded-xl">
-                  Gửi yêu cầu hỗ trợ
+
+                  {translate("submitASupportRequest_641")}
                 </Button>
               </Link>
               <Link href="/faq" className="block">
                 <Button block icon={<Info className="w-4 h-4" />} className="rounded-xl">
-                  Câu hỏi thường gặp
+
+                  {translate("frequentlyAskedQuestions_642")}
                 </Button>
               </Link>
             </div>
@@ -801,13 +818,15 @@ export default function DonationDetailPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-3xl border border-gray-100 bg-white p-4 shadow-sm">
         <p className="text-xs text-gray-500 flex items-center gap-2 flex-wrap">
           <Hash className="w-3.5 h-3.5 text-gray-400" />
-          Mã tham chiếu:
+
+          {translate("reference_643")}
           <span className="font-mono font-bold text-gray-800">#{referenceCode}</span>
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href="/me/donations">
             <Button icon={<ArrowLeft className="w-4 h-4" />} className="rounded-xl">
-              Về danh sách quyên góp
+
+              {translate("backToDonations_644")}
             </Button>
           </Link>
           {campaign?._id && (
@@ -817,7 +836,8 @@ export default function DonationDetailPage() {
                 icon={<ExternalLink className="w-4 h-4" />}
                 className="rounded-xl"
               >
-                Xem chiến dịch
+
+                {translate("viewCampaign_566")}
               </Button>
             </Link>
           )}

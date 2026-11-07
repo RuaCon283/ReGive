@@ -1,6 +1,7 @@
+import { useTranslations } from "next-intl";
 import React from 'react';
 import { InputNumber } from 'antd';
-import { formatVND } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 
 interface MoneyInputProps {
   value?: number;
@@ -12,7 +13,6 @@ interface MoneyInputProps {
 }
 
 const DEFAULT_PRESETS = [50000, 100000, 200000, 500000, 1000000, 2000000];
-
 export const MoneyInput: React.FC<MoneyInputProps> = ({
   value,
   onChange,
@@ -21,6 +21,9 @@ export const MoneyInput: React.FC<MoneyInputProps> = ({
   max = 500000000,
   className = '',
 }) => {
+  const { formatVND } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   return (
     <div className={`space-y-3 ${className}`}>
       {/* Quick Select Preset Chips */}
@@ -60,11 +63,12 @@ export const MoneyInput: React.FC<MoneyInputProps> = ({
           addonAfter="VND"
           size="large"
           className="w-full !rounded-xl"
-          placeholder="Hoặc nhập số tiền tùy chọn..."
+          placeholder={translate("orEnterACustomAmount_1431")}
         />
       </div>
       <p className="text-xs text-gray-500">
-        Số tiền tối thiểu: {formatVND(min)}
+
+        {translate("minimumAmount_1432")} {formatVND(min)}
       </p>
     </div>
   );

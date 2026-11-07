@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button, Input, message, Spin, Empty } from 'antd';
@@ -7,7 +8,7 @@ import { Heart, Send, Trash2, MessageCircle } from 'lucide-react';
 import { commentService } from '@/services/commentService';
 import { Comment, CommentTargetType } from '@/types';
 import { useAuthStore } from '@/store/useAuthStore';
-import { formatDateTime } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 
 interface CommentSectionProps {
   targetType: CommentTargetType;
@@ -15,6 +16,9 @@ interface CommentSectionProps {
 }
 
 export const CommentSection: React.FC<CommentSectionProps> = ({ targetType, targetId }) => {
+  const { formatDateTime } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const { user } = useAuthStore();
   const [comments, setComments] = useState<Comment[]>([]);
   const [total, setTotal] = useState(0);
@@ -49,9 +53,9 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ targetType, targ
       setComments((prev) => [created, ...prev]);
       setTotal((prev) => prev + 1);
       setContent('');
-      message.success('Bình luận đã được đăng');
+      message.success(translate("commentPosted_1415"));
     } catch (err: any) {
-      message.error(err.message || 'Không thể đăng bình luận');
+      message.error(err.message || translate("unableToPostTheComment_1416"));
     } finally {
       setSubmitting(false);
     }
@@ -70,7 +74,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ targetType, targ
         )
       );
     } catch (err: any) {
-      message.error(err.message || 'Không thể thả tim');
+      message.error(err.message || translate("unableToLike_1417"));
     } finally {
       setTogglingId(null);
     }
@@ -81,14 +85,14 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ targetType, targ
       await commentService.remove(comment._id);
       setComments((prev) => prev.filter((c) => c._id !== comment._id));
       setTotal((prev) => Math.max(0, prev - 1));
-      message.success('Bình luận đã được xóa');
+      message.success(translate("commentDeleted_1418"));
     } catch (err: any) {
-      message.error(err.message || 'Không thể xóa bình luận');
+      message.error(err.message || translate("unableToDeleteTheComment_1419"));
     }
   };
 
   const authorName = (author: Comment['author']) =>
-    typeof author === 'string' ? 'Người dùng' : author?.fullName || 'Người dùng';
+    typeof author === 'string' ? translate("user_1420") : author?.fullName || translate("user_1420");
 
   const canDelete = (comment: Comment) => {
     if (!user) return false;
@@ -105,7 +109,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ targetType, targ
       <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-5">
         <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
           <MessageCircle className="w-4 h-4 text-p-s600" />
-          <span>Bình luận</span>
+          <span>{translate("comments_1421")}</span>
           <span className="text-xs text-gray-400 font-medium">({total})</span>
         </h3>
       </div>
@@ -116,7 +120,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ targetType, targ
             rows={3}
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Chia sẻ cảm nghĩ của bạn..."
+            placeholder={translate("shareYourThoughts_1422")}
             maxLength={2000}
             className="!rounded-xl"
           />
@@ -129,16 +133,19 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ targetType, targ
               disabled={!content.trim()}
               className="rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold"
             >
-              Đăng bình luận
+
+              {translate("postComment_1423")}
             </Button>
           </div>
         </div>
       ) : (
         <div className="mb-6 p-4 rounded-xl bg-n-s50 border border-n-s100 text-center text-sm text-n-s600">
           <Link href="/login" className="font-bold text-p-s700 hover:underline">
-            Đăng nhập
+
+            {translate("signIn_293")}
           </Link>{' '}
-          để bình luận và thả tim.
+
+          {translate("toCommentAndLike_1424")}
         </div>
       )}
 
@@ -148,7 +155,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ targetType, targ
         </div>
       ) : comments.length === 0 ? (
         <Empty
-          description="Chưa có bình luận nào. Hãy là người đầu tiên chia sẻ!"
+          description={translate("noCommentsYetBeTheFirstToShare_1425")}
           image={Empty.PRESENTED_IMAGE_SIMPLE}
         />
       ) : (
@@ -183,7 +190,7 @@ export const CommentSection: React.FC<CommentSectionProps> = ({ targetType, targ
                       className="inline-flex items-center gap-1 text-xs font-semibold text-n-s400 hover:text-red-500 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
-                      <span>Xóa</span>
+                      <span>{translate("delete_1426")}</span>
                     </button>
                   )}
                 </div>

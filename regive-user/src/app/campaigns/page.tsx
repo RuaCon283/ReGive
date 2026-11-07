@@ -1,6 +1,6 @@
 'use client';
-
-import React, { useEffect, useState, useMemo } from 'react';
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { Select, Button, Alert } from 'antd';
 import {
@@ -17,19 +17,22 @@ import { SearchInput } from '@/components/shared/SearchInput';
 import { CampaignQuickViewDrawer } from '@/components/campaigns/CampaignQuickViewDrawer';
 import { QuickDonateModal } from '@/components/campaigns/QuickDonateModal';
 import { QuickVolunteerModal } from '@/components/campaigns/QuickVolunteerModal';
-import { formatVND } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 
-const CAUSE_CATEGORIES = [
-  { id: 'all', label: 'Tất cả chiến dịch' },
-  { id: 'children', label: 'Trẻ em & Áo ấm' },
-  { id: 'disaster_relief', label: 'Cứu trợ bão lũ' },
-  { id: 'poverty_alleviation', label: 'Bữa cơm yêu thương' },
-  { id: 'education', label: 'Tủ sách & Tri thức' },
-  { id: 'environment', label: 'Nước sạch nông thôn' },
-  { id: 'healthcare', label: 'Y tế & Nụ cười' },
-];
 
 export default function CampaignsPage() {
+  const { formatVND } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+  const CAUSE_CATEGORIES = [
+    { id: 'all', label: translate("allCampaigns_19") },
+    { id: 'children', label: translate("childrenWarmClothing_20") },
+    { id: 'disaster_relief', label: translate("floodDisasterRelief_21") },
+    { id: 'poverty_alleviation', label: translate("mealsWithLove_22") },
+    { id: 'education', label: translate("booksEducation_23") },
+    { id: 'environment', label: translate("cleanWaterForRuralCommunities_24") },
+    { id: 'healthcare', label: translate("healthcareSmiles_25") },
+  ];
+
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +49,7 @@ export default function CampaignsPage() {
   const [donateModalCampaign, setDonateModalCampaign] = useState<Campaign | null>(null);
   const [volunteerModalCampaign, setVolunteerModalCampaign] = useState<Campaign | null>(null);
 
-  const fetchCampaigns = async () => {
+  const fetchCampaigns = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -54,15 +57,15 @@ export default function CampaignsPage() {
       const data = await campaignService.listPublic({ status: 'active' });
       setCampaigns(data);
     } catch (err: any) {
-      setError(err.message || 'Không thể tải danh sách chiến dịch');
+      setError(err.message || translate("unableToLoadCampaigns_26"));
     } finally {
       setLoading(false);
     }
-  };
+  }, [translate]);
 
   useEffect(() => {
     fetchCampaigns();
-  }, []);
+  }, [fetchCampaigns]);
 
   // Unique locations from data
   const locations = useMemo(() => {
@@ -126,13 +129,15 @@ export default function CampaignsPage() {
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-p-s100 text-p-s700 text-xs font-bold border border-p-s200">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Nền tảng thiện nguyện tuần hoàn ReGive</span>
+              <span>{translate("regiveCircularGivingPlatform_27")}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-black text-n-s900 tracking-tight">
-              Chiến Dịch Thiện Nguyện
+
+              {translate("charityCampaigns_28")}
             </h1>
             <p className="text-n-s500 text-sm leading-relaxed">
-              Khám phá và đồng hành cùng các hoạt động gây quỹ, quyên góp hiện vật và kêu gọi tình nguyện viên đang diễn ra trên khắp cả nước.
+
+              {translate("discoverAndSupportFundraisingItemDonationAndVolunteerInitiatives_29")}
             </p>
           </div>
 
@@ -142,7 +147,7 @@ export default function CampaignsPage() {
               className="inline-flex h-12 items-center justify-center gap-2 px-6 rounded-2xl bg-p-s500 hover:bg-p-s400 text-white font-bold text-sm shadow-md border-0 transition-colors"
             >
               <Plus className="w-4 h-4" />
-              <span>Đề xuất chiến dịch mới</span>
+              <span>{translate("proposeACampaign_30")}</span>
             </Link>
           </div>
         </div>
@@ -150,16 +155,16 @@ export default function CampaignsPage() {
         {/* Live Aggregates Strip */}
         <div className="mt-8 pt-6 border-t border-p-s200/40 grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
           <div>
-            <span className="text-n-s400 block mb-0.5">Chiến dịch đang gây quỹ:</span>
-            <strong className="text-p-s700 text-lg font-black">{campaigns.length} dự án</strong>
+            <span className="text-n-s400 block mb-0.5">{translate("activeFundraisingCampaigns_31")}</span>
+            <strong className="text-p-s700 text-lg font-black">{campaigns.length}  {translate("projects_32")}</strong>
           </div>
           <div>
-            <span className="text-n-s400 block mb-0.5">Tổng nguồn lực đóng góp:</span>
+            <span className="text-n-s400 block mb-0.5">{translate("totalContributions_33")}</span>
             <strong className="text-p-s700 text-lg font-black">{formatVND(totalRaised)}</strong>
           </div>
           <div className="col-span-2 sm:col-span-1">
-            <span className="text-n-s400 block mb-0.5">Quy trình kiểm định:</span>
-            <strong className="text-p-s700 text-lg font-black">100% Minh bạch</strong>
+            <span className="text-n-s400 block mb-0.5">{translate("inspectionProcess_34")}</span>
+            <strong className="text-p-s700 text-lg font-black">{translate("100Transparent_35")}</strong>
           </div>
         </div>
       </div>
@@ -185,7 +190,7 @@ export default function CampaignsPage() {
       <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
         <div className="flex-1">
           <SearchInput
-            placeholder="Tìm theo tên chiến dịch, mục tiêu, tổ chức hoặc địa phương..."
+            placeholder={translate("searchByCampaignGoalOrganizationOrLocation_36")}
             value={searchQuery}
             onChange={setSearchQuery}
           />
@@ -198,7 +203,7 @@ export default function CampaignsPage() {
             size="large"
             className="min-w-[140px]"
             options={[
-              { label: 'Tất cả địa điểm', value: 'all' },
+              { label: translate("allLocations_37"), value: 'all' },
               ...locations.map((loc) => ({ label: loc, value: loc })),
             ]}
           />
@@ -209,9 +214,9 @@ export default function CampaignsPage() {
             size="large"
             className="min-w-[130px]"
             options={[
-              { label: 'Tất cả trạng thái', value: 'all' },
-              { label: 'Đang hoạt động', value: 'active' },
-              { label: 'Đã hoàn thành', value: 'closed' },
+              { label: translate("allStatuses_38"), value: 'all' },
+              { label: translate("active_39"), value: 'active' },
+              { label: translate("completed_40"), value: 'closed' },
             ]}
           />
 
@@ -221,10 +226,10 @@ export default function CampaignsPage() {
             size="large"
             className="min-w-[160px]"
             options={[
-              { label: 'Mới nhất', value: 'newest' },
-              { label: 'Tiến độ cao nhất', value: 'progress' },
-              { label: 'Cần hỗ trợ gấp', value: 'urgent' },
-              { label: 'Mục tiêu gây quỹ', value: 'targetAsc' },
+              { label: translate("newest_41"), value: 'newest' },
+              { label: translate("highestProgress_42"), value: 'progress' },
+              { label: translate("urgentSupportNeeded_43"), value: 'urgent' },
+              { label: translate("fundraisingGoal_44"), value: 'targetAsc' },
             ]}
           />
 
@@ -233,7 +238,7 @@ export default function CampaignsPage() {
             onClick={fetchCampaigns}
             size="large"
             className="rounded-xl"
-            title="Làm mới dữ liệu"
+            title={translate("refreshData_45")}
           />
         </div>
       </div>
@@ -241,13 +246,14 @@ export default function CampaignsPage() {
       {/* Error alert */}
       {error && (
         <Alert
-          message="Lỗi tải dữ liệu"
+          message={translate("unableToLoadData_46")}
           description={error}
           type="error"
           showIcon
           action={
             <Button size="small" type="primary" onClick={fetchCampaigns}>
-              Thử lại
+
+              {translate("tryAgain_47")}
             </Button>
           }
         />
@@ -258,9 +264,9 @@ export default function CampaignsPage() {
         <CardSkeleton count={6} />
       ) : filteredCampaigns.length === 0 ? (
         <EmptyState
-          title="Không tìm thấy chiến dịch phù hợp"
-          description="Hãy thử thay đổi từ khóa tìm kiếm hoặc bỏ chọn các bộ lọc danh mục."
-          actionText="Đặt lại bộ lọc"
+          title={translate("noMatchingCampaigns_48")}
+          description={translate("tryChangingYourSearchOrClearingTheCategoryFilters_49")}
+          actionText={translate("resetFilters_50")}
           onAction={() => {
             setSearchQuery('');
             setSelectedCategory('all');
