@@ -1,41 +1,45 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { Select, Button, Alert, Tag } from 'antd';
 import { RefreshCw, Eye, CreditCard } from 'lucide-react';
 import { donationService } from '@/services/donationService';
 import { paymentService } from '@/services/paymentService';
 import { Donation } from '@/types';
-import { formatVND, formatDate } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { TableSkeleton } from '@/components/shared/LoadingSkeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
 
 export default function MyDonationsPage() {
+  const { formatVND, formatDate } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const [donations, setDonations] = useState<Donation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [payingId, setPayingId] = useState<string | null>(null);
 
-  const fetchDonations = async () => {
+  const fetchDonations = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const data = await donationService.getMyDonations();
       setDonations(data);
     } catch (err: any) {
-      setError(err.message || 'Không thể tải danh sách quyên góp');
+      setError(err.message || translate("unableToLoadDonations_501"));
     } finally {
       setLoading(false);
     }
-  };
+  }, [translate]);
 
   useEffect(() => {
     fetchDonations();
-  }, []);
+  }, [fetchDonations]);
 
   const filteredDonations = useMemo(() => {
     if (typeFilter === 'all') return donations;
@@ -52,15 +56,15 @@ export default function MyDonationsPage() {
       const paymentId = payment.id || payment._id;
       window.location.href = payment.checkoutUrl || `/payments/${paymentId}/checkout`;
     } catch (err: any) {
-      setError(err.message || 'Không thể tạo phiên thanh toán');
+      setError(err.message || translate("unableToCreateAPaymentSession_502"));
       setPayingId(null);
     }
   };
 
   return (
     <DashboardLayout
-      title="Lịch Sử Quyên Góp"
-      subtitle="Theo dõi toàn bộ các khoản đóng góp tiền mặt và hiện vật của bạn"
+      title={translate("donationHistory_503")}
+      subtitle={translate("trackAllYourMoneyAndItemDonations_504")}
     >
       <div className="space-y-6">
         {/* Controls */}
@@ -70,26 +74,27 @@ export default function MyDonationsPage() {
             onChange={setTypeFilter}
             className="w-48"
             options={[
-              { label: 'Tất cả loại hình', value: 'all' },
-              { label: 'Tiền mặt (Money)', value: 'money' },
-              { label: 'Hiện vật (Product)', value: 'product' },
+              { label: translate("allTypes_505"), value: 'all' },
+              { label: translate("money_506"), value: 'money' },
+              { label: translate("items_507"), value: 'product' },
             ]}
           />
 
           <Button icon={<RefreshCw className="w-4 h-4" />} onClick={fetchDonations}>
-            Làm mới
+
+            {translate("refresh_327")}
           </Button>
         </div>
 
-        {error && <Alert message="Lỗi" description={error} type="error" showIcon />}
+        {error && <Alert message={translate("error_59")} description={error} type="error" showIcon />}
 
         {loading ? (
           <TableSkeleton rows={5} />
         ) : filteredDonations.length === 0 ? (
           <EmptyState
-            title="Chưa có quyên góp nào"
-            description="Bạn chưa thực hiện quyên góp nào thuộc danh mục này."
-            actionText="Khám phá chiến dịch"
+            title={translate("noDonationsYet_508")}
+            description={translate("youHaveNoDonationsInThisCategory_509")}
+            actionText={translate("exploreCampaigns_510")}
             actionHref="/campaigns"
           />
         ) : (
@@ -98,7 +103,7 @@ export default function MyDonationsPage() {
               const campaignTitle =
                 typeof d.campaign === 'object' && d.campaign?.title
                   ? d.campaign.title
-                  : 'Chiến dịch thiện nguyện';
+                  : translate("charityCampaigns_200");
 
               return (
                 <div
@@ -108,7 +113,7 @@ export default function MyDonationsPage() {
                   <div className="space-y-1.5 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <Tag color={d.type === 'money' ? 'blue' : 'cyan'} className="font-semibold">
-                        {d.type === 'money' ? 'Tiền mặt' : 'Hiện vật'}
+                        {d.type === 'money' ? translate("money_511") : translate("items_168")}
                       </Tag>
                       <StatusBadge type="donation" status={d.status} />
                       <span className="text-xs text-gray-400 font-mono">#{d._id.slice(-6)}</span>
@@ -119,16 +124,18 @@ export default function MyDonationsPage() {
                     <div className="text-xs text-gray-500 space-y-0.5">
                       {d.type === 'money' ? (
                         <p>
-                          Số tiền quyên góp:{' '}
+
+                          {translate("donationAmount_65")}{' '}
                           <strong className="text-p-s700 font-bold text-sm">
                             {formatVND(d.amount)}
                           </strong>
                         </p>
                       ) : (
                         <p>
-                          Vật phẩm:{' '}
+
+                          {translate("item_88")}{' '}
                           <strong className="text-sec-s700">
-                            {d.productInfo?.name} (Số lượng: {d.productInfo?.quantity})
+                            {d.productInfo?.name}  {translate("quantity_512")} {d.productInfo?.quantity})
                           </strong>
                         </p>
                       )}
@@ -136,7 +143,8 @@ export default function MyDonationsPage() {
                     </div>
 
                     <span className="text-[11px] text-gray-400 block">
-                      Ngày tạo: {formatDate(d.createdAt)}
+
+                      {translate("created_513")} {formatDate(d.createdAt)}
                     </span>
                   </div>
 
@@ -150,7 +158,8 @@ export default function MyDonationsPage() {
                         onClick={() => handlePayPendingDonation(d._id)}
                         className="bg-p-s600 rounded-lg text-xs"
                       >
-                        Thanh toán ngay
+
+                        {translate("payNow_514")}
                       </Button>
                     )}
 
@@ -160,7 +169,8 @@ export default function MyDonationsPage() {
                         icon={<Eye className="w-3.5 h-3.5" />}
                         className="rounded-lg text-xs"
                       >
-                        Chi tiết
+
+                        {translate("details_515")}
                       </Button>
                     </Link>
                   </div>

@@ -1,19 +1,23 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { Button, Alert, Modal, Input, message } from 'antd';
 import { Package, RefreshCw, Eye, CreditCard, MapPin, XCircle } from 'lucide-react';
 import { orderService } from '@/services/orderService';
 import { paymentService } from '@/services/paymentService';
 import { Order } from '@/types';
-import { formatVND, formatDate } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { TableSkeleton } from '@/components/shared/LoadingSkeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
 
 export default function MyOrdersPage() {
+  const { formatVND, formatDate } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,22 +27,22 @@ export default function MyOrdersPage() {
   const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
   const [cancelReason, setCancelReason] = useState<string>('');
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const data = await orderService.getMyOrders();
       setOrders(data);
     } catch (err: any) {
-      setError(err.message || 'Không thể tải danh sách đơn hàng');
+      setError(err.message || translate("unableToLoadOrders_645"));
     } finally {
       setLoading(false);
     }
-  };
+  }, [translate]);
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+  }, [fetchOrders]);
 
   const handlePayOrder = async (orderId: string) => {
     try {
@@ -50,7 +54,7 @@ export default function MyOrdersPage() {
       const paymentId = payment.id || payment._id;
       window.location.href = payment.checkoutUrl || `/payments/${paymentId}/checkout`;
     } catch (err: any) {
-      setError(err.message || 'Không thể tạo phiên thanh toán cho đơn hàng');
+      setError(err.message || translate("unableToCreateAPaymentSessionForThisOrder_646"));
       setPayingId(null);
     }
   };
@@ -60,13 +64,13 @@ export default function MyOrdersPage() {
     try {
       setCancellingId(orderToCancel._id);
       await orderService.cancelOrder(orderToCancel._id, cancelReason);
-      message.success('Đã hủy đơn hàng thành công');
+      message.success(translate("orderCancelledSuccessfully_647"));
       setCancelModalOpen(false);
       setOrderToCancel(null);
       setCancelReason('');
       fetchOrders();
     } catch (err: any) {
-      message.error(err.message || 'Không thể hủy đơn hàng');
+      message.error(err.message || translate("unableToCancelTheOrder_648"));
     } finally {
       setCancellingId(null);
     }
@@ -74,25 +78,26 @@ export default function MyOrdersPage() {
 
   return (
     <DashboardLayout
-      title="Đơn Hàng Marketplace"
-      subtitle="Theo dõi quá trình giao nhận, lịch sử vận chuyển và trạng thái thanh toán các vật phẩm bạn đã mua"
+      title={translate("marketplaceOrders_649")}
+      subtitle={translate("trackDeliveryProgressShipmentHistoryAndPaymentStatusFor_650")}
     >
       <div className="space-y-6">
         <div className="flex justify-end">
           <Button icon={<RefreshCw className="w-4 h-4" />} onClick={fetchOrders} className="rounded-xl">
-            Làm mới
+
+            {translate("refresh_327")}
           </Button>
         </div>
 
-        {error && <Alert message="Lỗi" description={error} type="error" showIcon />}
+        {error && <Alert message={translate("error_59")} description={error} type="error" showIcon />}
 
         {loading ? (
           <TableSkeleton rows={4} />
         ) : orders.length === 0 ? (
           <EmptyState
-            title="Chưa có đơn hàng nào"
-            description="Hãy ủng hộ quỹ bằng cách mua sắm các vật phẩm tuần hoàn trên Marketplace."
-            actionText="Đến Chợ vật phẩm"
+            title={translate("noOrdersYet_651")}
+            description={translate("supportCharityFundsByBuyingReusableItemsOnThe_652")}
+            actionText={translate("visitTheMarketplace_653")}
             actionHref="/marketplace"
           />
         ) : (
@@ -119,7 +124,7 @@ export default function MyOrdersPage() {
                       <div className="flex items-center gap-2">
                         <Package className="w-4 h-4 text-p-s600" />
                         <span className="font-bold">{item.name}</span>
-                        <span className="text-gray-400">× {item.quantity}</span>
+                        <span className="text-gray-400">{translate("message_350")} {item.quantity}</span>
                       </div>
                       <span className="font-bold text-p-s800">{formatVND(item.price * item.quantity)}</span>
                     </div>
@@ -130,12 +135,12 @@ export default function MyOrdersPage() {
                 <div className="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-1.5 text-gray-500">
                     <MapPin className="w-4 h-4 text-gray-400 shrink-0" />
-                    <span>Giao tới: {o.shippingAddress || 'Chưa cung cấp'}</span>
+                    <span>{translate("deliverTo_654")} {o.shippingAddress || translate("notProvided_655")}</span>
                   </div>
 
                   <div className="flex items-center gap-3">
                     <div>
-                      <span className="text-gray-400 mr-2">Tổng tiền:</span>
+                      <span className="text-gray-400 mr-2">{translate("total_656")}</span>
                       <span className="text-base font-black text-p-s700">
                         {formatVND(o.totalAmount)}
                       </span>
@@ -151,7 +156,8 @@ export default function MyOrdersPage() {
                           onClick={() => handlePayOrder(o._id)}
                           className="bg-p-s600 rounded-lg text-xs"
                         >
-                          Thanh toán
+
+                          {translate("payment_657")}
                         </Button>
                         <Button
                           danger
@@ -163,7 +169,8 @@ export default function MyOrdersPage() {
                           }}
                           className="rounded-lg text-xs"
                         >
-                          Hủy đơn
+
+                          {translate("cancelOrder_658")}
                         </Button>
                       </>
                     )}
@@ -174,7 +181,8 @@ export default function MyOrdersPage() {
                         icon={<Eye className="w-3.5 h-3.5" />}
                         className="rounded-lg text-xs"
                       >
-                        Chi tiết & Tiến độ
+
+                        {translate("detailsProgress_659")}
                       </Button>
                     </Link>
                   </div>
@@ -186,7 +194,7 @@ export default function MyOrdersPage() {
 
         {/* Cancel Order Modal */}
         <Modal
-          title="Xác Nhận Hủy Đơn Hàng"
+          title={translate("confirmOrderCancellation_660")}
           open={cancelModalOpen}
           onCancel={() => {
             setCancelModalOpen(false);
@@ -194,25 +202,27 @@ export default function MyOrdersPage() {
           }}
           onOk={handleConfirmCancel}
           confirmLoading={Boolean(cancellingId)}
-          okText="Xác nhận hủy"
-          cancelText="Đóng"
+          okText={translate("confirmCancellation_661")}
+          cancelText={translate("close_662")}
           okButtonProps={{ danger: true, className: 'rounded-xl' }}
           cancelButtonProps={{ className: 'rounded-xl' }}
         >
           <div className="py-2 space-y-3 text-sm text-gray-600">
             <p>
-              Bạn có chắc chắn muốn hủy đơn hàng{' '}
-              <strong className="font-mono text-gray-900">{orderToCancel?.orderCode}</strong> không?
+
+              {translate("areYouSureYouWantToCancelOrder_663")}{' '}
+              <strong className="font-mono text-gray-900">{orderToCancel?.orderCode}</strong>  {translate("message_664")}
             </p>
             <div>
               <label className="text-xs font-bold text-gray-700 block mb-1">
-                Lý do hủy đơn (không bắt buộc):
+
+                {translate("cancellationReasonOptional_665")}
               </label>
               <Input.TextArea
                 rows={3}
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
-                placeholder="Nhập lý do đổi ý hoặc muốn thay đổi số lượng..."
+                placeholder={translate("enterWhyYouChangedYourMindOrWantTo_666")}
                 className="!rounded-xl"
               />
             </div>

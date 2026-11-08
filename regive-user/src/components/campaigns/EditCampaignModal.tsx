@@ -1,11 +1,10 @@
 'use client';
-
+import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from 'react';
 import { Modal, Form, Input, InputNumber, Select, Button, Alert, message } from 'antd';
 import { Settings, Sparkles } from 'lucide-react';
 import { campaignService } from '@/services/campaignService';
 import { Campaign } from '@/types';
-
 interface EditCampaignModalProps {
   campaign: Campaign | null;
   open: boolean;
@@ -13,12 +12,7 @@ interface EditCampaignModalProps {
   onSuccess: (updatedCampaign: Campaign) => void;
 }
 
-const STATUS_OPTIONS = [
-  { value: 'active', label: 'Đang hoạt động (Active)' },
-  { value: 'closed', label: 'Đã hoàn thành (Closed)' },
-  { value: 'draft', label: 'Bản nháp / Chờ duyệt (Draft)' },
-  { value: 'cancelled', label: 'Đã hủy (Cancelled)' },
-];
+
 
 export const EditCampaignModal: React.FC<EditCampaignModalProps> = ({
   campaign,
@@ -26,6 +20,14 @@ export const EditCampaignModal: React.FC<EditCampaignModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const translate = useTranslations("ui");
+  const STATUS_OPTIONS = [
+    { value: 'active', label: translate("active_1344") },
+    { value: 'closed', label: translate("completedClosed_1345") },
+    { value: 'draft', label: translate("draftPendingApproval_1346") },
+    { value: 'cancelled', label: translate("cancelled_1347") },
+  ];
+
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,11 +56,11 @@ export const EditCampaignModal: React.FC<EditCampaignModalProps> = ({
       setError(null);
 
       const updated = await campaignService.update(campaign._id, values);
-      message.success('Cập nhật chiến dịch thành công!');
+      message.success(translate("campaignUpdatedSuccessfully_1348"));
       onSuccess(updated);
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Không thể cập nhật chiến dịch');
+      setError(err.message || translate("unableToUpdateTheCampaign_1349"));
     } finally {
       setSubmitting(false);
     }
@@ -72,7 +74,7 @@ export const EditCampaignModal: React.FC<EditCampaignModalProps> = ({
             <Settings className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-bold text-base text-gray-900">Quản Lý & Chỉnh Sửa Chiến Dịch</h3>
+            <h3 className="font-bold text-base text-gray-900">{translate("manageEditCampaign_1350")}</h3>
             <p className="text-xs text-gray-500 font-normal truncate max-w-sm">
               {campaign.title}
             </p>
@@ -87,15 +89,15 @@ export const EditCampaignModal: React.FC<EditCampaignModalProps> = ({
       className="rounded-2xl"
     >
       <div className="py-3 space-y-4">
-        {error && <Alert message="Lỗi cập nhật" description={error} type="error" showIcon />}
+        {error && <Alert message={translate("updateError_1143")} description={error} type="error" showIcon />}
 
         <Form form={form} layout="vertical" onFinish={handleSubmit} requiredMark="optional">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Form.Item label="Trạng thái chiến dịch" name="status" required>
+            <Form.Item label={translate("campaignStatus_1351")} name="status" required>
               <Select options={STATUS_OPTIONS} size="large" className="!rounded-xl" />
             </Form.Item>
 
-            <Form.Item label="Mục tiêu gây quỹ (VND)" name="targetAmount">
+            <Form.Item label={translate("fundraisingGoalVnd_1352")} name="targetAmount">
               <InputNumber
                 min={0}
                 step={1000000}
@@ -107,36 +109,36 @@ export const EditCampaignModal: React.FC<EditCampaignModalProps> = ({
           </div>
 
           <Form.Item
-            label="Tên chiến dịch"
+            label={translate("campaignName_1306")}
             name="title"
-            rules={[{ required: true, message: 'Vui lòng nhập tên' }]}
+            rules={[{ required: true, message: translate("pleaseEnterAName_1353") }]}
           >
             <Input size="large" className="!rounded-xl" />
           </Form.Item>
 
-          <Form.Item label="Mục tiêu ngắn hạn (Goal)" name="goal">
+          <Form.Item label={translate("shortTermGoal_1354")} name="goal">
             <Input size="large" className="!rounded-xl" />
           </Form.Item>
 
-          <Form.Item label="Mô tả tóm tắt" name="shortDescription">
+          <Form.Item label={translate("summary_1355")} name="shortDescription">
             <Input className="!rounded-xl" />
           </Form.Item>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Form.Item label="Địa điểm" name="location">
+            <Form.Item label={translate("location_986")} name="location">
               <Input className="!rounded-xl" />
             </Form.Item>
 
-            <Form.Item label="Đơn vị tổ chức" name="organization">
+            <Form.Item label={translate("organizer_1356")} name="organization">
               <Input className="!rounded-xl" />
             </Form.Item>
           </div>
 
-          <Form.Item label="Link ảnh bìa Banner" name="bannerImage">
+          <Form.Item label={translate("bannerImageLink_1357")} name="bannerImage">
             <Input className="!rounded-xl" />
           </Form.Item>
 
-          <Form.Item label="Điều kiện tình nguyện viên" name="volunteerConditions">
+          <Form.Item label={translate("volunteerEligibility_1358")} name="volunteerConditions">
             <Input.TextArea rows={2} className="!rounded-xl" />
           </Form.Item>
 
@@ -147,7 +149,8 @@ export const EditCampaignModal: React.FC<EditCampaignModalProps> = ({
             size="large"
             className="w-full h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-sm shadow-md shadow-p-s600/20"
           >
-            Lưu thay đổi
+
+            {translate("saveChanges_1154")}
           </Button>
         </Form>
       </div>

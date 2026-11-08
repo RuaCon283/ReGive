@@ -193,7 +193,12 @@ export default function ProductDetailPage() {
           {product.images?.length ? (
             <div className="flex gap-2 overflow-x-auto">
               {product.images.map((src) => (
-                <img key={src} src={src} alt={`Ảnh sản phẩm ${product.name}`} className="h-28 w-28 rounded-2xl object-cover" />
+                <img
+              key={src}
+              src={src}
+              alt={product.name ? `Ảnh sản phẩm: ${product.name}` : 'Ảnh sản phẩm'}
+              className="h-28 w-28 rounded-2xl object-cover"
+            />
               ))}
             </div>
           ) : null}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -9,6 +10,8 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { Role } from '@/types';
 
 export default function RegisterPage() {
+  const translate = useTranslations("ui");
+
   const router = useRouter();
   const { register } = useAuthStore();
   const [role, setRole] = useState<Role>('USER');
@@ -29,10 +32,10 @@ export default function RegisterPage() {
         role,
       });
 
-      message.success('Đăng ký tài khoản thành công!');
+      message.success(translate("accountCreatedSuccessfully_1155"));
       router.push('/me/dashboard');
     } catch (err: any) {
-      setError(err.message || 'Đăng ký không thành công');
+      setError(err.message || translate("accountRegistrationFailed_1156"));
     } finally {
       setSubmitting(false);
     }
@@ -51,18 +54,20 @@ export default function RegisterPage() {
               Re<span className="text-p-s600">Give</span>
             </span>
           </Link>
-          <h2 className="mt-4 text-2xl font-black text-gray-900">Tạo Tài Khoản Mới</h2>
+          <h2 className="mt-4 text-2xl font-black text-gray-900">{translate("createAnAccount_1157")}</h2>
           <p className="mt-1 text-xs text-gray-500">
-            Chọn vai trò phù hợp và cùng xây dựng cộng đồng sẻ chia
+
+            {translate("chooseYourRoleAndHelpBuildACaringCommunity_1158")}
           </p>
         </div>
 
-        {error && <Alert message="Lỗi đăng ký" description={error} type="error" showIcon />}
+        {error && <Alert message={translate("registrationError_1159")} description={error} type="error" showIcon />}
 
         {/* Role Selector Card */}
         <div className="bg-slate-50 p-3.5 rounded-2xl border border-gray-100">
           <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-            Tôi tham gia với vai trò:
+
+            {translate("iAmJoiningAs_1160")}
           </label>
           <Radio.Group
             value={role}
@@ -73,9 +78,10 @@ export default function RegisterPage() {
               value="USER"
               className="!h-auto !py-3 !px-4 !rounded-xl !border-gray-200 text-center"
             >
-              <span className="block font-bold text-gray-900 text-sm">Thành viên</span>
+              <span className="block font-bold text-gray-900 text-sm">{translate("member_1161")}</span>
               <span className="text-[11px] text-gray-400 block mt-0.5">
-                Ủng hộ, tình nguyện, mua sắm
+
+                {translate("donateVolunteerAndShop_1162")}
               </span>
             </Radio.Button>
 
@@ -83,9 +89,10 @@ export default function RegisterPage() {
               value="BENEFICIARY"
               className="!h-auto !py-3 !px-4 !rounded-xl !border-gray-200 text-center"
             >
-              <span className="block font-bold text-gray-900 text-sm">Người thụ hưởng</span>
+              <span className="block font-bold text-gray-900 text-sm">{translate("beneficiaries_206")}</span>
               <span className="text-[11px] text-gray-400 block mt-0.5">
-                Cần hỗ trợ, nhận trợ giúp
+
+                {translate("requestAndReceiveSupport_1163")}
               </span>
             </Radio.Button>
           </Radio.Group>
@@ -93,13 +100,13 @@ export default function RegisterPage() {
 
         <Form layout="vertical" onFinish={handleSubmit} requiredMark="optional" className="space-y-4">
           <Form.Item
-            label="Họ và tên"
+            label={translate("fullName_1148")}
             name="fullName"
-            rules={[{ required: true, message: 'Vui lòng nhập họ và tên' }]}
+            rules={[{ required: true, message: translate("pleaseEnterYourFullName_1149") }]}
           >
             <Input
               prefix={<User className="w-4 h-4 text-gray-400 mr-1" />}
-              placeholder="Nguyễn Văn A"
+              placeholder={translate("yourFullName_1164")}
               size="large"
               className="!rounded-xl"
             />
@@ -109,8 +116,8 @@ export default function RegisterPage() {
             label="Email"
             name="email"
             rules={[
-              { required: true, message: 'Vui lòng nhập email' },
-              { type: 'email', message: 'Email không hợp lệ' },
+              { required: true, message: translate("pleaseEnterYourEmail_279") },
+              { type: 'email', message: translate("invalidEmailAddress_280") },
             ]}
           >
             <Input
@@ -122,23 +129,23 @@ export default function RegisterPage() {
           </Form.Item>
 
           <Form.Item
-            label="Mật khẩu"
+            label={translate("password_290")}
             name="password"
             rules={[
-              { required: true, message: 'Vui lòng nhập mật khẩu' },
-              { min: 6, message: 'Mật khẩu tối thiểu 6 ký tự' },
+              { required: true, message: translate("pleaseEnterYourPassword_291") },
+              { min: 6, message: translate("passwordMustBeAtLeast6Characters_1165") },
             ]}
           >
             <Input.Password
               prefix={<Lock className="w-4 h-4 text-gray-400 mr-1" />}
-              placeholder="Tối thiểu 6 ký tự"
+              placeholder={translate("atLeast6Characters_1166")}
               size="large"
               className="!rounded-xl"
             />
           </Form.Item>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Form.Item label="Số điện thoại" name="phone">
+            <Form.Item label={translate("phoneNumber_722")} name="phone">
               <Input
                 prefix={<Phone className="w-4 h-4 text-gray-400 mr-1" />}
                 placeholder="09xxxxxxxx"
@@ -147,10 +154,10 @@ export default function RegisterPage() {
               />
             </Form.Item>
 
-            <Form.Item label="Địa chỉ" name="address">
+            <Form.Item label={translate("address_1167")} name="address">
               <Input
                 prefix={<MapPin className="w-4 h-4 text-gray-400 mr-1" />}
-                placeholder="Tỉnh/Thành phố..."
+                placeholder={translate("provinceCity_1168")}
                 size="large"
                 className="!rounded-xl"
               />
@@ -165,15 +172,18 @@ export default function RegisterPage() {
               size="large"
               className="w-full h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-sm shadow-md shadow-p-s600/20"
             >
-              Đăng ký tài khoản
+
+              {translate("createAccount_1169")}
             </Button>
           </div>
         </Form>
 
         <div className="text-center text-xs text-gray-500 pt-2 border-t border-gray-100">
-          Đã có tài khoản?{' '}
+
+          {translate("alreadyHaveAnAccount_1170")}{' '}
           <Link href="/login" className="font-bold text-p-s600 hover:text-p-s700">
-            Đăng nhập ngay
+
+            {translate("signInNow_1171")}
           </Link>
         </div>
       </div>

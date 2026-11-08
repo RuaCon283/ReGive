@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -12,6 +13,8 @@ import { AuthGuard } from '@/components/shared/AuthGuard';
 import { RoleGuard } from '@/components/shared/RoleGuard';
 
 export default function NewSupportRequestPage() {
+  const translate = useTranslations("ui");
+
   const router = useRouter();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -36,10 +39,10 @@ export default function NewSupportRequestPage() {
         campaignId: values.campaignId || undefined,
       });
 
-      message.success('Gửi yêu cầu hỗ trợ thành công!');
+      message.success(translate("supportRequestSubmitted_1188"));
       router.push('/me/support-requests');
     } catch (err: any) {
-      setError(err.message || 'Có lỗi xảy ra khi tạo yêu cầu');
+      setError(err.message || translate("unableToCreateTheRequest_1189"));
     } finally {
       setSubmitting(false);
     }
@@ -49,8 +52,8 @@ export default function NewSupportRequestPage() {
     <AuthGuard>
       <RoleGuard
         allowedRoles={['BENEFICIARY']}
-        fallbackTitle="Tính Năng Dành Cho Người Thụ Hưởng"
-        fallbackMessage="Chỉ tài khoản đăng ký với vai trò Người thụ hưởng (BENEFICIARY) mới có thể gửi yêu cầu hỗ trợ."
+        fallbackTitle={translate("beneficiaryFeature_1190")}
+        fallbackMessage={translate("onlyAccountsRegisteredAsBeneficiariesBeneficiaryCanSubmitSupport_1191")}
       >
         <div className="max-w-2xl mx-auto px-4 py-10 space-y-6">
           <div>
@@ -59,7 +62,7 @@ export default function NewSupportRequestPage() {
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-p-s600 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Quay lại Dashboard</span>
+              <span>{translate("backToDashboard_1192")}</span>
             </Link>
           </div>
 
@@ -67,15 +70,16 @@ export default function NewSupportRequestPage() {
             <div className="border-b border-gray-100 pb-5">
               <div className="flex items-center gap-2 text-p-s600 font-bold text-xs uppercase tracking-wider mb-1">
                 <LifeBuoy className="w-4 h-4 text-p-s600" />
-                <span>Trợ giúp & Đồng hành</span>
+                <span>{translate("helpSupport_1193")}</span>
               </div>
-              <h1 className="text-2xl font-black text-gray-900">Gửi Yêu Cầu Hỗ Trợ</h1>
+              <h1 className="text-2xl font-black text-gray-900">{translate("requestSupport_1194")}</h1>
               <p className="text-sm text-gray-500 mt-1">
-                Mô tả rõ hoàn cảnh và nhu cầu hỗ trợ để đội ngũ ReGive điều phối nguồn lực nhanh nhất.
+
+                {translate("describeYourCircumstancesAndNeedsClearlySoRegiveCan_1195")}
               </p>
             </div>
 
-            {error && <Alert message="Lỗi" description={error} type="error" showIcon />}
+            {error && <Alert message={translate("error_59")} description={error} type="error" showIcon />}
 
             <Form
               layout="vertical"
@@ -85,39 +89,39 @@ export default function NewSupportRequestPage() {
               className="space-y-4"
             >
               <Form.Item
-                label="Tiêu đề yêu cầu hỗ trợ"
+                label={translate("supportRequestTitle_1196")}
                 name="title"
-                rules={[{ required: true, message: 'Vui lòng nhập tiêu đề yêu cầu' }]}
+                rules={[{ required: true, message: translate("pleaseEnterARequestTitle_1197") }]}
               >
                 <Input
-                  placeholder="Ví dụ: Xin hỗ trợ sách vở và áo ấm cho 2 con nhỏ mùa tựu trường..."
+                  placeholder={translate("eGBooksAndWarmClothingForMyTwo_1198")}
                   size="large"
                   className="!rounded-xl"
                 />
               </Form.Item>
 
               <Form.Item
-                label="Mức độ cấp thiết"
+                label={translate("urgency_1199")}
                 name="urgency"
-                rules={[{ required: true, message: 'Vui lòng chọn mức độ cấp thiết' }]}
+                rules={[{ required: true, message: translate("pleaseSelectAnUrgencyLevel_1200") }]}
               >
                 <Select
                   size="large"
                   className="!rounded-xl"
                   options={[
-                    { label: 'Thầp (Không quá gấp)', value: 'low' },
-                    { label: 'Trung bình (Cần hỗ trợ sớm)', value: 'medium' },
-                    { label: 'Cao (Rất cấp thiết)', value: 'high' },
+                    { label: translate("lowNotUrgent_1201"), value: 'low' },
+                    { label: translate("mediumSupportNeededSoon_1202"), value: 'medium' },
+                    { label: translate("highVeryUrgent_1203"), value: 'high' },
                   ]}
                 />
               </Form.Item>
 
               <Form.Item
-                label="Thuộc chiến dịch cụ thể (không bắt buộc)"
+                label={translate("relatedCampaignOptional_1204")}
                 name="campaignId"
               >
                 <Select
-                  placeholder="Chọn chiến dịch phù hợp nếu có..."
+                  placeholder={translate("chooseARelevantCampaignIfAny_1205")}
                   size="large"
                   allowClear
                   options={campaigns.map((c) => ({
@@ -128,13 +132,13 @@ export default function NewSupportRequestPage() {
               </Form.Item>
 
               <Form.Item
-                label="Mô tả hoàn cảnh khó khăn & nhu cầu cụ thể"
+                label={translate("yourCircumstancesSpecificNeeds_1206")}
                 name="description"
-                rules={[{ required: true, message: 'Vui lòng mô tả chi tiết hoàn cảnh của bạn' }]}
+                rules={[{ required: true, message: translate("pleaseDescribeYourCircumstancesInDetail_1207") }]}
               >
                 <Input.TextArea
                   rows={4}
-                  placeholder="Nêu rõ tình trạng gia đình, các vật phẩm hoặc nguồn lực cần hỗ trợ, số lượng và lý do..."
+                  placeholder={translate("explainYourFamilySSituationTheItemsOrResources_1208")}
                   className="!rounded-xl"
                 />
               </Form.Item>
@@ -147,14 +151,15 @@ export default function NewSupportRequestPage() {
                   size="large"
                   className="w-full h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-base shadow-md shadow-p-s600/20"
                 >
-                  Gửi hồ sơ yêu cầu hỗ trợ
+
+                  {translate("submitSupportApplication_1209")}
                 </Button>
               </div>
             </Form>
 
             <div className="pt-2 flex items-center justify-center gap-2 text-xs text-gray-400 text-center">
               <ShieldCheck className="w-4 h-4 text-p-s600" />
-              <span>Hồ sơ của bạn sẽ được bảo mật và nhân viên ReGive sẽ liên hệ xác minh.</span>
+              <span>{translate("yourApplicationIsConfidentialRegiveStaffWillContactYou_1210")}</span>
             </div>
           </div>
         </div>

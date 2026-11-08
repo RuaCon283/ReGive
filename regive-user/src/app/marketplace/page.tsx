@@ -1,6 +1,6 @@
 'use client';
-
-import React, { useEffect, useState, useMemo } from 'react';
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { Select, Button, Alert } from 'antd';
 import {
@@ -14,20 +14,22 @@ import { ProductCard } from '@/components/shared/ProductCard';
 import { CardSkeleton } from '@/components/shared/LoadingSkeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { SearchInput } from '@/components/shared/SearchInput';
-import { formatVND } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 
-const CATEGORY_MAP: Record<string, { label: string; icon: React.ReactNode }> = {
-  all: { label: 'Tất cả', icon: <Layers className="w-4 h-4" /> },
-  bags: { label: 'Túi xách', icon: <Backpack className="w-4 h-4" /> },
-  clothing: { label: 'Quần áo', icon: <Shirt className="w-4 h-4" /> },
-  books: { label: 'Sách vở', icon: <BookOpen className="w-4 h-4" /> },
-  electronics: { label: 'Điện tử', icon: <Laptop className="w-4 h-4" /> },
-  toys: { label: 'Đồ chơi', icon: <Blocks className="w-4 h-4" /> },
-  home: { label: 'Gia dụng', icon: <Home className="w-4 h-4" /> },
-  other: { label: 'Khác', icon: <Package className="w-4 h-4" /> },
-};
 
 export default function MarketplacePage() {
+  const translate = useTranslations("ui");
+  const CATEGORY_MAP: Record<string, { label: string; icon: React.ReactNode }> = {
+    all: { label: translate("all_297"), icon: <Layers className="w-4 h-4" /> },
+    bags: { label: translate("bags_298"), icon: <Backpack className="w-4 h-4" /> },
+    clothing: { label: translate("clothing_299"), icon: <Shirt className="w-4 h-4" /> },
+    books: { label: translate("books_300"), icon: <BookOpen className="w-4 h-4" /> },
+    electronics: { label: translate("electronics_301"), icon: <Laptop className="w-4 h-4" /> },
+    toys: { label: translate("toys_302"), icon: <Blocks className="w-4 h-4" /> },
+    home: { label: translate("householdGoods_303"), icon: <Home className="w-4 h-4" /> },
+    other: { label: translate("other_76"), icon: <Package className="w-4 h-4" /> },
+  };
+
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export default function MarketplacePage() {
   const [conditionFilter, setConditionFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('newest');
 
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -46,15 +48,15 @@ export default function MarketplacePage() {
       const data = await marketplaceService.listMarketplace(params);
       setProducts(data);
     } catch (err: any) {
-      setError(err.message || 'Không thể tải danh sách sản phẩm');
+      setError(err.message || translate("unableToLoadProducts_304"));
     } finally {
       setLoading(false);
     }
-  };
+  }, [categoryFilter, conditionFilter, translate]);
 
   useEffect(() => {
     fetchProducts();
-  }, [categoryFilter, conditionFilter]);
+  }, [categoryFilter, conditionFilter, fetchProducts]);
 
   // Extract categories dynamically
   const categories = useMemo(() => {
@@ -88,18 +90,19 @@ export default function MarketplacePage() {
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-p-s100 text-p-s700 text-xs font-bold border border-p-s200">
-              <Repeat className="w-3.5 h-3.5" /><span>Chợ thiện nguyện tuần hoàn</span>
+              <Repeat className="w-3.5 h-3.5" /><span>{translate("circularCharityMarketplace_305")}</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-n-s900 tracking-tight">Vật Phẩm Gây Quỹ ReGive</h1>
+            <h1 className="text-3xl sm:text-4xl font-black text-n-s900 tracking-tight">{translate("regiveFundraisingItems_306")}</h1>
             <p className="text-n-s500 text-sm leading-relaxed">
-              Mỗi vật phẩm đều đã được <strong className="text-n-s700">kiểm định chất lượng</strong>. <strong className="text-p-s600">100% doanh thu</strong> chuyển trực tiếp vào quỹ chiến dịch thiện nguyện.
+
+              {translate("everyItemHasBeen_307")} <strong className="text-n-s700">{translate("qualityInspected_308")}</strong>. <strong className="text-p-s600">{translate('revenueShare')}</strong>  {translate("goesDirectlyToCharityCampaignFunds_309")}
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             {[
-              { icon: <ShieldCheck className="w-5 h-5 text-p-s600" />, t: 'Kiểm định', s: 'AI + Nhân viên', b: 'border-p-s200/50' },
-              { icon: <Heart className="w-5 h-5 text-sec-s600" />, t: '100% Doanh thu', s: '→ Quỹ thiện nguyện', b: 'border-sec-s200/50' },
-              { icon: <Leaf className="w-5 h-5 text-s-s600" />, t: 'Tuần hoàn', s: 'Giảm rác thải', b: 'border-s-s200/50' },
+              { icon: <ShieldCheck className="w-5 h-5 text-p-s600" />, t: translate("inspection_310"), s: translate("aiStaff_311"), b: 'border-p-s200/50' },
+              { icon: <Heart className="w-5 h-5 text-sec-s600" />, t: '100% Doanh thu', s: translate("charityFunds_312"), b: 'border-sec-s200/50' },
+              { icon: <Leaf className="w-5 h-5 text-s-s600" />, t: translate("reuse_313"), s: translate("reduceWaste_314"), b: 'border-s-s200/50' },
             ].map((x, i) => (
               <div key={i} className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border ${x.b} shadow-sm`}>
                 {x.icon}
@@ -113,10 +116,10 @@ export default function MarketplacePage() {
       {/* ── Impact Stats Strip ── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { icon: <ShoppingBag className="w-4 h-4 text-p-s600" />, value: `${products.length}`, label: 'Vật phẩm đang bán', bg: 'bg-p-s50' },
-          { icon: <TrendingUp className="w-4 h-4 text-sec-s600" />, value: `${products.filter(p => p.stockQuantity <= 2 && p.stockQuantity > 0).length}`, label: 'Sắp hết hàng', bg: 'bg-sec-s50' },
-          { icon: <Sparkles className="w-4 h-4 text-w-s600" />, value: `${products.filter(p => p.latestAiAssessment?.suggestion).length}`, label: 'Đã AI kiểm định', bg: 'bg-w-s50' },
-          { icon: <Repeat className="w-4 h-4 text-s-s600" />, value: `${categories.length}`, label: 'Danh mục', bg: 'bg-s-s50' },
+          { icon: <ShoppingBag className="w-4 h-4 text-p-s600" />, value: `${products.length}`, label: translate("itemsForSale_315"), bg: 'bg-p-s50' },
+          { icon: <TrendingUp className="w-4 h-4 text-sec-s600" />, value: `${products.filter(p => p.stockQuantity <= 2 && p.stockQuantity > 0).length}`, label: translate("lowStock_316"), bg: 'bg-sec-s50' },
+          { icon: <Sparkles className="w-4 h-4 text-w-s600" />, value: `${products.filter(p => p.latestAiAssessment?.suggestion).length}`, label: translate("aiAssessed_317"), bg: 'bg-w-s50' },
+          { icon: <Repeat className="w-4 h-4 text-s-s600" />, value: `${categories.length}`, label: translate("category_318"), bg: 'bg-s-s50' },
         ].map((s, i) => (
           <div key={i} className={`${s.bg} rounded-2xl p-4 border border-white shadow-sm flex items-center gap-3`}>
             <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-sm border border-gray-100 shrink-0">{s.icon}</div>
@@ -148,26 +151,26 @@ export default function MarketplacePage() {
       {/* ── Search + Sort Bar ── */}
       <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
         <div className="flex-1">
-          <SearchInput placeholder="Tìm vật phẩm theo tên hoặc mô tả..." value={searchQuery} onChange={setSearchQuery} />
+          <SearchInput placeholder={translate("searchItemsByNameOrDescription_319")} value={searchQuery} onChange={setSearchQuery} />
         </div>
         <div className="flex flex-wrap sm:flex-nowrap gap-3 items-center">
           <Select value={conditionFilter} onChange={setConditionFilter} size="large" className="min-w-[160px]"
             options={[
-              { label: 'Mọi tình trạng', value: 'all' },
-              { label: 'Mới 100%', value: 'new' },
-              { label: 'Như mới', value: 'like_new' },
-              { label: 'Còn tốt', value: 'good' },
-              { label: 'Chấp nhận được', value: 'fair' },
+              { label: translate("anyCondition_320"), value: 'all' },
+              { label: translate("brandNew_321"), value: 'new' },
+              { label: translate("likeNew_322"), value: 'like_new' },
+              { label: translate("goodCondition_323"), value: 'good' },
+              { label: translate("fairCondition_324"), value: 'fair' },
             ]}
           />
           <Select value={sortBy} onChange={setSortBy} size="large" className="min-w-[160px]"
             options={[
-              { label: 'Mới nhất', value: 'newest' },
-              { label: 'Giá thấp → cao', value: 'priceAsc' },
-              { label: 'Giá cao → thấp', value: 'priceDesc' },
+              { label: translate("newest_41"), value: 'newest' },
+              { label: translate("priceLowHigh_325"), value: 'priceAsc' },
+              { label: translate("priceHighLow_326"), value: 'priceDesc' },
             ]}
           />
-          <Button icon={<RefreshCw className="w-4 h-4" />} onClick={fetchProducts} size="large" className="rounded-xl" title="Làm mới" />
+          <Button icon={<RefreshCw className="w-4 h-4" />} onClick={fetchProducts} size="large" className="rounded-xl" title={translate("refresh_327")} />
         </div>
       </div>
 
@@ -175,23 +178,24 @@ export default function MarketplacePage() {
       {!loading && filteredProducts.length > 0 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-n-s500">
-            Hiển thị <strong className="text-n-s800">{filteredProducts.length}</strong> vật phẩm
-            {categoryFilter !== 'all' && <span> trong <strong className="text-p-s600">{CATEGORY_MAP[categoryFilter]?.label || categoryFilter}</strong></span>}
+
+            {translate("showing_328")} <strong className="text-n-s800">{filteredProducts.length}</strong>  {translate("items_329")}
+            {categoryFilter !== 'all' && <span> {translate('outOf')} <strong className="text-p-s600">{CATEGORY_MAP[categoryFilter]?.label || categoryFilter}</strong></span>}
           </p>
         </div>
       )}
 
       {/* Error alert */}
-      {error && <Alert message="Lỗi" description={error} type="error" showIcon />}
+      {error && <Alert message={translate("error_59")} description={error} type="error" showIcon />}
 
       {/* Product Grid */}
       {loading ? (
         <CardSkeleton count={8} />
       ) : filteredProducts.length === 0 ? (
         <EmptyState
-          title="Không tìm thấy sản phẩm phù hợp"
-          description="Hiện tại không có sản phẩm nào khớp với bộ lọc của bạn."
-          actionText="Đặt lại bộ lọc"
+          title={translate("noMatchingProducts_330")}
+          description={translate("noProductsCurrentlyMatchYourFilters_331")}
+          actionText={translate("resetFilters_50")}
           onAction={() => {
             setSearchQuery('');
             setCategoryFilter('all');

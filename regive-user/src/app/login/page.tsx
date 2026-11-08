@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -8,6 +9,8 @@ import { Heart, Lock, Mail, ArrowRight } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 
 function LoginForm() {
+  const translate = useTranslations("ui");
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams?.get('redirect') || '/';
@@ -24,10 +27,10 @@ function LoginForm() {
         email: values.email,
         password: values.password,
       });
-      message.success('Đăng nhập thành công!');
+      message.success(translate("signedInSuccessfully_285"));
       router.push(redirect);
     } catch (err: any) {
-      setError(err.message || 'Email hoặc mật khẩu không chính xác');
+      setError(err.message || translate("incorrectEmailOrPassword_286"));
     } finally {
       setSubmitting(false);
     }
@@ -45,21 +48,22 @@ function LoginForm() {
             Re<span className="text-p-s600">Give</span>
           </span>
         </Link>
-        <h2 className="mt-4 text-2xl font-black text-gray-900">Đăng Nhập Tài Khoản</h2>
+        <h2 className="mt-4 text-2xl font-black text-gray-900">{translate("signIn_287")}</h2>
         <p className="mt-1 text-xs text-gray-500">
-          Chào mừng bạn quay lại với cộng đồng ReGive
+
+          {translate("welcomeBackToTheRegiveCommunity_288")}
         </p>
       </div>
 
-      {error && <Alert message="Lỗi đăng nhập" description={error} type="error" showIcon />}
+      {error && <Alert message={translate("signInError_289")} description={error} type="error" showIcon />}
 
       <Form layout="vertical" onFinish={handleSubmit} requiredMark={false} className="space-y-4">
         <Form.Item
           label="Email"
           name="email"
           rules={[
-            { required: true, message: 'Vui lòng nhập email' },
-            { type: 'email', message: 'Email không hợp lệ' },
+            { required: true, message: translate("pleaseEnterYourEmail_279") },
+            { type: 'email', message: translate("invalidEmailAddress_280") },
           ]}
         >
           <Input
@@ -71,9 +75,9 @@ function LoginForm() {
         </Form.Item>
 
         <Form.Item
-          label="Mật khẩu"
+          label={translate("password_290")}
           name="password"
-          rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}
+          rules={[{ required: true, message: translate("pleaseEnterYourPassword_291") }]}
         >
           <Input.Password
             prefix={<Lock className="w-4 h-4 text-gray-400 mr-1" />}
@@ -88,7 +92,8 @@ function LoginForm() {
             href="/forgot-password"
             className="text-xs font-semibold text-p-s600 hover:text-p-s700"
           >
-            Quên mật khẩu?
+
+            {translate("forgotPassword_292")}
           </Link>
         </div>
 
@@ -100,23 +105,26 @@ function LoginForm() {
             size="large"
             className="w-full h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-sm shadow-md shadow-p-s600/20"
           >
-            Đăng nhập
+
+            {translate("signIn_293")}
           </Button>
         </div>
       </Form>
 
       {/* Demo credentials hint */}
       <div className="bg-slate-50 p-3.5 rounded-xl border border-gray-100 text-xs text-gray-500 space-y-1">
-        <p className="font-semibold text-gray-700">Tài khoản thử nghiệm hệ thống:</p>
-        <p>User: <code className="text-p-s700 font-mono">user@regive.local</code> / <code className="text-gray-700 font-mono">User@123</code></p>
-        <p>Beneficiary: <code className="text-p-s700 font-mono">beneficiary1@example.com</code> / <code className="text-gray-700 font-mono">password123</code></p>
+        <p className="font-semibold text-gray-700">{translate("systemDemoAccounts_294")}</p>
+        <p>{translate('memberLabel')} <code className="text-p-s700 font-mono">user@regive.local</code> / <code className="text-gray-700 font-mono">User@123</code></p>
+        <p>{translate('beneficiaryLabel')} <code className="text-p-s700 font-mono">beneficiary1@example.com</code> / <code className="text-gray-700 font-mono">password123</code></p>
       </div>
 
       {/* Register link */}
       <div className="text-center text-xs text-gray-500 pt-2 border-t border-gray-100">
-        Chưa có tài khoản?{' '}
+
+        {translate("donTHaveAnAccount_295")}{' '}
         <Link href="/register" className="font-bold text-p-s600 hover:text-p-s700">
-          Đăng ký ngay
+
+          {translate("registerNow_296")}
         </Link>
       </div>
     </div>
@@ -124,6 +132,7 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
+
   return (
     <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <Suspense fallback={<Spin size="large" />}>

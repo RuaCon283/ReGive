@@ -1,5 +1,6 @@
+import { useTranslations } from "next-intl";
 import React from 'react';
-import { formatVND } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 
 interface ProgressBarProps {
   current: number;
@@ -30,6 +31,9 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   className = '',
   suffix,
 }) => {
+  const { formatVND } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const percent = target > 0 ? Math.min(Math.round((current / target) * 100), 100) : 0;
 
   const heightMap = { small: 'h-1.5', default: 'h-2.5', large: 'h-3.5' };
@@ -46,7 +50,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
           {showLabels && (
             <div>
               <span className="text-[11px] text-gray-400 font-semibold">
-                {currentLabel || 'Đã gây quỹ'}
+                {currentLabel || translate("raised_204")}
               </span>
               <span className="block text-base font-black text-p-s600">
                 {formatVND(current)}
@@ -89,7 +93,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       {showLabels && (
         <div className="flex justify-between items-center">
           <span className="text-[11px] text-gray-400 font-medium">
-            {targetLabel || `Mục tiêu: ${formatVND(target)}`}
+            {targetLabel || translate("goal_602", { value1: formatVND(target) })}
           </span>
           {suffix}
         </div>
@@ -113,6 +117,7 @@ export const SimpleProgressBar: React.FC<SimpleProgressBarProps> = ({
   color = '#18c9ff',
   className = '',
 }) => {
+
   const heightMap = { small: 'h-1', default: 'h-2', large: 'h-2.5' };
   const height = heightMap[size];
   const clamped = Math.min(Math.max(percent, 0), 100);

@@ -1,62 +1,71 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React from 'react';
 import { Collapse } from 'antd';
 import { HelpCircle, ChevronRight } from 'lucide-react';
 
 export default function FAQPage() {
+  const translate = useTranslations("ui");
+
   const faqItems = [
     {
       key: '1',
-      label: 'Làm thế nào để tôi có thể quyên góp tiền cho một chiến dịch?',
+      label: translate("howCanIDonateMoneyToACampaign_248"),
       children: (
         <p className="text-sm text-gray-600 leading-relaxed">
-          Bạn chỉ cần vào trang <strong>Chiến dịch</strong>, chọn chiến dịch muốn ủng hộ, bấm nút <strong>"Ủng hộ tiền"</strong>, chọn số tiền mong muốn và tiến hành thanh toán qua cổng thanh toán Sandbox của ReGive. Khoản đóng góp sẽ được ghi nhận và cập nhật ngay vào tiến độ chiến dịch.
+
+          {translate("visitThe_249")} <strong>{translate("campaigns_250")}</strong>{translate("pageChooseACampaignAndClick_251")} <strong>{translate("donateMoney_252")}</strong>{translate("chooseAnAmountAndPayThroughRegiveSSandbox_253")}
         </p>
       ),
     },
     {
       key: '2',
-      label: 'Quy trình quyên góp hiện vật (quần áo, sách, đồ dùng) diễn ra như thế nào?',
+      label: translate("howDoesDonatingItemsSuchAsClothingBooksAnd_254"),
       children: (
         <p className="text-sm text-gray-600 leading-relaxed">
-          Khi chọn <strong>"Ủng hộ hiện vật"</strong> tại một chiến dịch, bạn sẽ điền tên vật phẩm, số lượng và tình trạng sử dụng. Ban tổ chức sẽ liên hệ qua số điện thoại để hướng dẫn gửi vật phẩm đến kho tiếp nhận hoặc điểm tập kết gần bạn nhất.
+
+          {translate("whenYouSelect_255")} <strong>{translate("donateItems_256")}</strong>  {translate("onACampaignEnterTheItemNameQuantityAnd_257")}
         </p>
       ),
     },
     {
       key: '3',
-      label: 'Toàn bộ doanh thu từ Marketplace được sử dụng như thế nào?',
+      label: translate("howAreMarketplaceProceedsUsed_258"),
       children: (
         <p className="text-sm text-gray-600 leading-relaxed">
-          Các vật phẩm trên Marketplace là vật phẩm quyên góp được kiểm tra và bán gây quỹ. 100% số tiền thu được từ người mua sẽ chuyển trực tiếp vào quỹ các chiến dịch thiện nguyện và được sao kê minh bạch trên hệ thống.
+
+          {translate("marketplaceItemsAreDonatedGoodsThatHaveBeenInspected_259")}
         </p>
       ),
     },
     {
       key: '4',
-      label: 'Tôi có thể đăng ký làm tình nguyện viên cho các hoạt động cụ thể không?',
+      label: translate("canIVolunteerForSpecificActivities_260"),
       children: (
         <p className="text-sm text-gray-600 leading-relaxed">
-          Có! Mỗi chiến dịch đều có mục <strong>"Đăng ký tình nguyện"</strong>. Bạn điền kỹ năng và thời gian có thể tham gia. Khi được duyệt, bạn sẽ nhận được lịch phân công chi tiết gồm ngày, giờ và địa điểm hoạt động.
+
+          {translate("yesEveryCampaignHasA_261")} <strong>{translate("volunteerRegistration_262")}</strong>{translate("sectionEnterYourSkillsAndAvailabilityOnceApprovedYou_263")}
         </p>
       ),
     },
     {
       key: '5',
-      label: 'Ai có thể gửi yêu cầu hỗ trợ (Beneficiary) trên ReGive?',
+      label: translate("whoCanSubmitABeneficiarySupportRequestOnRegive_264"),
       children: (
         <p className="text-sm text-gray-600 leading-relaxed">
-          Bất kỳ cá nhân hoặc đại diện hộ gia đình có hoàn cảnh khó khăn khi đăng ký tài khoản với vai trò <strong>Người thụ hưởng (BENEFICIARY)</strong> đều có thể tạo yêu cầu hỗ trợ. Đội ngũ điều phối viên sẽ tiến hành xác minh và điều phối nguồn lực hỗ trợ tận tay.
+
+          {translate("anyIndividualOrHouseholdRepresentativeInDifficultCircumstancesWho_265")} <strong>{translate("beneficiaryBeneficiary_266")}</strong>  {translate("canSubmitASupportRequestCoordinatorsWillVerifyThe_267")}
         </p>
       ),
     },
     {
       key: '6',
-      label: 'Thanh toán Sandbox trên hệ thống có mất tiền thật không?',
+      label: translate("doSandboxPaymentsCostRealMoney_268"),
       children: (
         <p className="text-sm text-gray-600 leading-relaxed">
-          Không. Cổng thanh toán Sandbox được xây dựng nhằm mục đích thử nghiệm và mô phỏng hoàn chỉnh quy trình chuyển tiền, xác nhận giao dịch tự động mà không phát sinh bất kỳ khoản phí thực tế nào từ tài khoản ngân hàng của bạn.
+
+          {translate("noTheSandboxGatewayTestsAndSimulatesTransfersAnd_269")}
         </p>
       ),
     },
@@ -68,9 +77,10 @@ export default function FAQPage() {
         <div className="w-12 h-12 mx-auto rounded-2xl bg-p-s100 text-p-s700 flex items-center justify-center mb-2">
           <HelpCircle className="w-6 h-6" />
         </div>
-        <h1 className="text-3xl font-black text-gray-900">Câu Hỏi Thường Gặp (FAQ)</h1>
+        <h1 className="text-3xl font-black text-gray-900">{translate("frequentlyAskedQuestionsFaq_270")}</h1>
         <p className="text-sm text-gray-500 max-w-lg mx-auto">
-          Giải đáp các thắc mắc về quy trình quyên góp, tình nguyện và tiếp nhận hỗ trợ tại ReGive.
+
+          {translate("answersToCommonQuestionsAboutDonationsVolunteeringAndReceiving_271")}
         </p>
       </div>
 

@@ -1,13 +1,17 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useState } from 'react';
 import { Form, Input, InputNumber, Button, Alert, message, Card } from 'antd';
 import { User, Phone, MapPin, Mail, Users, Save, ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { formatDate } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 
 export default function ProfilePage() {
+  const { formatDate } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const { user, updateProfile } = useAuthStore();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,9 +35,9 @@ export default function ProfilePage() {
       }
 
       await updateProfile(payload);
-      message.success('Cập nhật hồ sơ thành công!');
+      message.success(translate("profileUpdatedSuccessfully_1139"));
     } catch (err: any) {
-      setError(err.message || 'Cập nhật thất bại');
+      setError(err.message || translate("updateFailed_1140"));
     } finally {
       setSubmitting(false);
     }
@@ -41,26 +45,26 @@ export default function ProfilePage() {
 
   return (
     <DashboardLayout
-      title="Cài Đặt Tài Khoản"
-      subtitle="Quản lý và cập nhật thông tin cá nhân của bạn"
+      title={translate("accountSettings_1141")}
+      subtitle={translate("manageAndUpdateYourPersonalInformation_1142")}
     >
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
-        {error && <Alert message="Lỗi cập nhật" description={error} type="error" showIcon />}
+        {error && <Alert message={translate("updateError_1143")} description={error} type="error" showIcon />}
 
         {/* Basic account status info */}
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-wrap items-center justify-between gap-4 text-xs">
           <div>
-            <span className="text-gray-400 block">Email đăng ký:</span>
+            <span className="text-gray-400 block">{translate("registeredEmail_1144")}</span>
             <span className="font-semibold text-gray-800 text-sm">{user?.email}</span>
           </div>
           <div>
-            <span className="text-gray-400 block">Vai trò:</span>
+            <span className="text-gray-400 block">{translate("role_1145")}</span>
             <span className="inline-block font-bold px-2 py-0.5 rounded bg-p-s100 text-p-s800">
-              {user?.role === 'BENEFICIARY' ? 'Người thụ hưởng' : 'Thành viên ReGive'}
+              {user?.role === 'BENEFICIARY' ? translate("beneficiaries_206") : translate("regiveMember_1146")}
             </span>
           </div>
           <div>
-            <span className="text-gray-400 block">Ngày tham gia:</span>
+            <span className="text-gray-400 block">{translate("joinedOn_1147")}</span>
             <span className="font-semibold text-gray-700">{formatDate(user?.createdAt)}</span>
           </div>
         </div>
@@ -79,19 +83,19 @@ export default function ProfilePage() {
           className="space-y-4"
         >
           <Form.Item
-            label="Họ và tên"
+            label={translate("fullName_1148")}
             name="fullName"
-            rules={[{ required: true, message: 'Vui lòng nhập họ và tên' }]}
+            rules={[{ required: true, message: translate("pleaseEnterYourFullName_1149") }]}
           >
             <Input prefix={<User className="w-4 h-4 text-gray-400 mr-1" />} size="large" className="!rounded-xl" />
           </Form.Item>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Form.Item label="Số điện thoại" name="phone">
+            <Form.Item label={translate("phoneNumber_722")} name="phone">
               <Input prefix={<Phone className="w-4 h-4 text-gray-400 mr-1" />} size="large" className="!rounded-xl" />
             </Form.Item>
 
-            <Form.Item label="Địa chỉ liên hệ" name="address">
+            <Form.Item label={translate("contactAddress_859")} name="address">
               <Input prefix={<MapPin className="w-4 h-4 text-gray-400 mr-1" />} size="large" className="!rounded-xl" />
             </Form.Item>
           </div>
@@ -101,17 +105,17 @@ export default function ProfilePage() {
             <div className="pt-4 border-t border-gray-100 space-y-4">
               <h4 className="font-bold text-gray-900 text-sm flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-p-s600" />
-                <span>Thông tin hoàn cảnh người thụ hưởng</span>
+                <span>{translate("beneficiaryCircumstances_1150")}</span>
               </h4>
 
-              <Form.Item label="Số nhân khẩu trong hộ gia đình" name="householdSize">
+              <Form.Item label={translate("numberOfHouseholdMembers_1151")} name="householdSize">
                 <InputNumber min={1} max={50} size="large" className="w-full !rounded-xl" />
               </Form.Item>
 
-              <Form.Item label="Ghi chú hoàn cảnh / Nhu cầu hỗ trợ chính" name="note">
+              <Form.Item label={translate("circumstancesMainSupportNeeds_1152")} name="note">
                 <Input.TextArea
                   rows={3}
-                  placeholder="Mô tả hoàn cảnh khó khăn của gia đình hoặc đối tượng thụ hưởng..."
+                  placeholder={translate("describeTheFamilySOrBeneficiarySCircumstances_1153")}
                   className="!rounded-xl"
                 />
               </Form.Item>
@@ -127,7 +131,8 @@ export default function ProfilePage() {
               size="large"
               className="px-8 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-sm shadow-md shadow-p-s600/20"
             >
-              Lưu thay đổi
+
+              {translate("saveChanges_1154")}
             </Button>
           </div>
         </Form>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { AuthGuard } from '@/components/shared/AuthGuard';
+import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
 import { notificationService } from '@/services/notificationService';
 
 interface DashboardShellProps {
@@ -34,6 +36,8 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   title,
   subtitle,
 }) => {
+  const translate = useTranslations("ui");
+
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuthStore();
@@ -55,22 +59,22 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   };
 
   const navItems = [
-    { label: 'Tổng quan cá nhân', href: '/me/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { label: 'Lịch sử quyên góp', href: '/me/donations', icon: <Gift className="w-4 h-4" /> },
-    { label: 'Đăng ký tình nguyện', href: '/me/volunteers', icon: <HandHeart className="w-4 h-4" /> },
-    { label: 'Đơn hàng Marketplace', href: '/me/orders', icon: <Package className="w-4 h-4" /> },
-    { label: 'Lịch sử thanh toán', href: '/me/payments', icon: <CreditCard className="w-4 h-4" /> },
+    { label: translate("personalDashboard_1408"), href: '/me/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { label: translate("donationHistory_551"), href: '/me/donations', icon: <Gift className="w-4 h-4" /> },
+    { label: translate("volunteerRegistration_942"), href: '/me/volunteers', icon: <HandHeart className="w-4 h-4" /> },
+    { label: translate("marketplaceOrders_464"), href: '/me/orders', icon: <Package className="w-4 h-4" /> },
+    { label: translate("paymentHistory_1404"), href: '/me/payments', icon: <CreditCard className="w-4 h-4" /> },
     ...(user?.role === 'BENEFICIARY'
       ? [
         {
-          label: 'Yêu cầu hỗ trợ của tôi',
+          label: translate("mySupportRequests_1409"),
           href: '/me/support-requests',
           icon: <LifeBuoy className="w-4 h-4" />,
         },
       ]
       : []),
-    { label: 'Thông báo', href: '/notifications', icon: <Bell className="w-4 h-4" /> },
-    { label: 'Cài đặt tài khoản', href: '/profile', icon: <UserIcon className="w-4 h-4" /> },
+    { label: translate("notifications_1410"), href: '/notifications', icon: <Bell className="w-4 h-4" /> },
+    { label: translate("accountSettings_1405"), href: '/profile', icon: <UserIcon className="w-4 h-4" /> },
   ];
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -78,7 +82,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   const brand = (
     <Link
       href="/"
-      aria-label="Về trang chủ ReGive"
+      aria-label={translate("goToRegiveHome_1411")}
       onClick={() => setMobileOpen(false)}
       className="flex items-center gap-2.5 group no-underline shrink-0"
     >
@@ -114,10 +118,10 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   );
 
   const userMenuItems = [
-    { key: 'dashboard', label: <Link href="/me/dashboard">Tổng quan của tôi</Link> },
-    { key: 'profile', label: <Link href="/profile">Cài đặt tài khoản</Link> },
+    { key: 'dashboard', label: <Link href="/me/dashboard">{translate("myDashboard_1402")}</Link> },
+    { key: 'profile', label: <Link href="/profile">{translate("accountSettings_1405")}</Link> },
     { type: 'divider' as const },
-    { key: 'logout', label: 'Đăng xuất', danger: true, onClick: handleLogout },
+    { key: 'logout', label: translate("signOut_1406"), danger: true, onClick: handleLogout },
   ];
 
   return (
@@ -141,7 +145,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
               onClick={handleLogout}
               className="mt-2 w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-n-s50 hover:bg-n-s100 text-n-s600 text-sm font-semibold border border-n-s200 transition-colors cursor-pointer"
             >
-              <LogOut className="w-4 h-4" /> Đăng xuất
+              <LogOut className="w-4 h-4" />  {translate("signOut_1406")}
             </button>
           </div>
         </aside>
@@ -163,7 +167,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
                 onClick={handleLogout}
                 className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-n-s50 hover:bg-n-s100 text-n-s600 text-sm font-semibold border border-n-s200 transition-colors cursor-pointer"
               >
-                <LogOut className="w-4 h-4" /> Đăng xuất
+                <LogOut className="w-4 h-4" />  {translate("signOut_1406")}
               </button>
             </div>
           </div>
@@ -177,7 +181,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
               <button
                 onClick={() => setMobileOpen(true)}
                 className="lg:hidden p-2 rounded-xl border border-n-s200 text-n-s700 cursor-pointer"
-                aria-label="Mở menu điều hướng"
+                aria-label={translate("openNavigationMenu_1407")}
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -194,10 +198,11 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
+              <LanguageSwitcher compact />
               <Link
                 href="/notifications"
                 className="relative p-2.5 rounded-xl border border-n-s200 text-n-s600 no-underline hover:border-p-s400 hover:text-p-s600 transition-colors"
-                aria-label="Thông báo"
+                aria-label={translate("notifications_1410")}
               >
                 <Badge count={unread} size="small" offset={[3, -3]}>
                   <Bell className="w-5 h-5" />

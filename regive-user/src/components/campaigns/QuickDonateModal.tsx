@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Modal, Form, Input, Button, Checkbox, message, Alert } from 'antd';
@@ -8,7 +9,7 @@ import { donationService } from '@/services/donationService';
 import { paymentService } from '@/services/paymentService';
 import { Campaign } from '@/types';
 import { MoneyInput } from '@/components/shared/MoneyInput';
-import { formatVND } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { useAuthStore } from '@/store/useAuthStore';
 import { VerifyEmailNotice } from '@/components/shared/VerifyEmailNotice';
 
@@ -25,6 +26,9 @@ export const QuickDonateModal: React.FC<QuickDonateModalProps> = ({
   onClose,
   defaultAmount = 100000,
 }) => {
+  const { formatVND } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const router = useRouter();
   const { user } = useAuthStore();
   const [amount, setAmount] = useState<number>(defaultAmount);
@@ -36,13 +40,13 @@ export const QuickDonateModal: React.FC<QuickDonateModalProps> = ({
 
   const handleSubmit = async (values: { note?: string }) => {
     if (!user) {
-      message.info('Vui lòng đăng nhập để tiến hành quyên góp');
+      message.info(translate("pleaseSignInToDonate_1359"));
       router.push(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
       return;
     }
 
     if (!amount || amount < 10000) {
-      message.error('Số tiền tối thiểu là 10.000 VND');
+      message.error(translate("theMinimumAmountIsVnd10000_52"));
       return;
     }
 
@@ -65,13 +69,13 @@ export const QuickDonateModal: React.FC<QuickDonateModalProps> = ({
         donationId: donation._id,
       });
 
-      message.success('Tạo giao dịch thành công. Đang chuyển đến cổng thanh toán Sandbox...');
+      message.success(translate("transactionCreatedRedirectingToTheSandboxPaymentGateway_1360"));
       onClose();
 
       const paymentId = payment.id || payment._id;
       window.location.href = payment.checkoutUrl || `/payments/${paymentId}/checkout`;
     } catch (err: any) {
-      setError(err.message || 'Có lỗi xảy ra khi tạo giao dịch quyên góp');
+      setError(err.message || translate("unableToCreateTheDonation_54"));
     } finally {
       setSubmitting(false);
     }
@@ -85,9 +89,10 @@ export const QuickDonateModal: React.FC<QuickDonateModalProps> = ({
             <Heart className="w-4 h-4 fill-p-s600" />
           </div>
           <div>
-            <h3 className="font-bold text-base text-gray-900">Ủng Hộ Tiền Nhanh</h3>
+            <h3 className="font-bold text-base text-gray-900">{translate("quickMoneyDonation_1361")}</h3>
             <p className="text-xs text-gray-500 font-normal truncate max-w-sm">
-              Chiến dịch: <span className="font-semibold text-gray-800">{campaign.title}</span>
+
+              {translate("campaign_239")} <span className="font-semibold text-gray-800">{campaign.title}</span>
             </p>
           </div>
         </div>
@@ -100,12 +105,12 @@ export const QuickDonateModal: React.FC<QuickDonateModalProps> = ({
       className="rounded-2xl"
     >
       <div className="py-3 space-y-4">
-        {error && <Alert message="Lỗi" description={error} type="error" showIcon />}
+        {error && <Alert message={translate("error_59")} description={error} type="error" showIcon />}
 
         <VerifyEmailNotice />
 
         <Form layout="vertical" onFinish={handleSubmit} requiredMark="optional">
-          <Form.Item label="Chọn hoặc nhập số tiền (VND)" required>
+          <Form.Item label={translate("chooseOrEnterAnAmountVnd_1362")} required>
             <MoneyInput value={amount} onChange={(val) => setAmount(val || 0)} min={10000} />
           </Form.Item>
 
@@ -115,21 +120,22 @@ export const QuickDonateModal: React.FC<QuickDonateModalProps> = ({
               onChange={(e) => setIsAnonymous(e.target.checked)}
               className="text-xs font-bold text-gray-800"
             >
-              Ủng hộ ẩn danh trên Bảng vàng đóng góp
+
+              {translate("appearAnonymouslyOnTheDonorBoard_131")}
             </Checkbox>
           </div>
 
-          <Form.Item label="Lời nhắn gửi (không bắt buộc)" name="note">
+          <Form.Item label={translate("messageOptional_63")} name="note">
             <Input.TextArea
               rows={2}
-              placeholder="Gửi lời chúc, nhắn nhủ đến các em nhỏ và ban tổ chức..."
+              placeholder={translate("sendWishesToTheChildrenAndOrganizers_1363")}
               maxLength={250}
               className="!rounded-xl"
             />
           </Form.Item>
 
           <div className="bg-p-s50/70 p-3.5 rounded-xl border border-p-s100 flex items-center justify-between text-xs text-gray-700 mb-4">
-            <span>Tổng tiền ủng hộ:</span>
+            <span>{translate("totalDonation_1364")}</span>
             <span className="text-xl font-black text-p-s700">{formatVND(amount)}</span>
           </div>
 
@@ -140,13 +146,14 @@ export const QuickDonateModal: React.FC<QuickDonateModalProps> = ({
             size="large"
             className="w-full h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-sm shadow-md shadow-p-s600/20"
           >
-            Tiến hành thanh toán {formatVND(amount)}
+
+            {translate("proceedToPayment_68")} {formatVND(amount)}
           </Button>
         </Form>
 
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-gray-400 text-center">
           <ShieldCheck className="w-3.5 h-3.5 text-p-s600" />
-          <span>Giao dịch an toàn & minh bạch 100% qua ReGive Sandbox.</span>
+          <span>{translate("safeFullyTransparentTransactionsThroughRegiveSandbox_1365")}</span>
         </div>
       </div>
     </Modal>

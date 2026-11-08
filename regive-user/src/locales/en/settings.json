@@ -1,0 +1,10 @@
+{
+  "language": "Language",
+  "theme": "Theme",
+  "dark_mode": "Dark mode",
+  "light_mode": "Light mode",
+  "change_password": "Change password",
+  "account": "Account",
+  "save": "Save",
+  "cancel": "Cancel"
+}

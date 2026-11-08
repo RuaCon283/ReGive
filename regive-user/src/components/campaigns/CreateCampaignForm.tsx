@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from "next-intl";
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Alert, Button, DatePicker, Form, Input, InputNumber, message, Select, Space } from 'antd';
@@ -8,7 +8,6 @@ import { Plus, Sparkles, Trash2 } from 'lucide-react';
 import { campaignService } from '@/services/campaignService';
 import { useAuthStore } from '@/store/useAuthStore';
 import { Campaign } from '@/types';
-
 interface CreateCampaignFormProps {
   onSuccess?: (newCampaign: Campaign) => void;
 }
@@ -38,17 +37,20 @@ interface CreateCampaignFormValues {
   tagsString?: string;
 }
 
-const CATEGORY_OPTIONS = [
-  { value: 'children', label: 'Trẻ em & Áo ấm vùng cao' },
-  { value: 'disaster_relief', label: 'Cứu trợ bão lũ & Thiên tai' },
-  { value: 'poverty_alleviation', label: 'Bữa cơm yêu thương & Người nghèo' },
-  { value: 'education', label: 'Tủ sách tri thức & Giáo dục' },
-  { value: 'environment', label: 'Nước sạch & Môi trường sống' },
-  { value: 'healthcare', label: 'Y tế cộng đồng & Nụ cười trẻ thơ' },
-  { value: 'other', label: 'Khác' },
-];
+
 
 export const CreateCampaignForm: React.FC<CreateCampaignFormProps> = ({ onSuccess }) => {
+  const translate = useTranslations("ui");
+  const CATEGORY_OPTIONS = [
+    { value: 'children', label: translate("childrenWarmClothingForRemoteAreas_1291") },
+    { value: 'disaster_relief', label: translate("floodNaturalDisasterRelief_1292") },
+    { value: 'poverty_alleviation', label: translate("mealsPovertyRelief_1293") },
+    { value: 'education', label: translate("booksEducation_1294") },
+    { value: 'environment', label: translate("cleanWaterEnvironment_1295") },
+    { value: 'healthcare', label: translate("communityHealthcareChildrenSSmiles_1296") },
+    { value: 'other', label: translate("other_76") },
+  ];
+
   const router = useRouter();
   const { user } = useAuthStore();
   const [form] = Form.useForm<CreateCampaignFormValues>();
@@ -56,12 +58,12 @@ export const CreateCampaignForm: React.FC<CreateCampaignFormProps> = ({ onSucces
   const [error, setError] = useState<string | null>(null);
 
   const getErrorMessage = (err: unknown) => {
-    return err instanceof Error ? err.message : 'Không thể tạo chiến dịch';
+    return err instanceof Error ? err.message : translate("unableToCreateTheCampaign_1297");
   };
 
   const handleSubmit = async (values: CreateCampaignFormValues) => {
     if (!user) {
-      message.info('Vui lòng đăng nhập để đề xuất chiến dịch');
+      message.info(translate("pleaseSignInToProposeACampaign_1298"));
       router.push(`/login?redirect=${encodeURIComponent('/campaigns/create')}`);
       return;
     }
@@ -76,7 +78,7 @@ export const CreateCampaignForm: React.FC<CreateCampaignFormProps> = ({ onSucces
           name: it.name.trim(),
           targetQty: Number(it.targetQty),
           receivedQty: 0,
-          unit: it.unit || 'món',
+          unit: it.unit || translate("items_426"),
         }));
 
       const tags = values.tagsString
@@ -111,7 +113,7 @@ export const CreateCampaignForm: React.FC<CreateCampaignFormProps> = ({ onSucces
       };
 
       const created = await campaignService.create(payload);
-      message.success('Đề xuất chiến dịch thiện nguyện thành công!');
+      message.success(translate("charityCampaignProposedSuccessfully_1299"));
       form.resetFields();
       onSuccess?.(created);
       router.push('/campaigns');
@@ -127,20 +129,22 @@ export const CreateCampaignForm: React.FC<CreateCampaignFormProps> = ({ onSucces
       <div className="px-5 sm:px-7 py-5 border-b border-gray-100 bg-slate-50/70">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-p-s50 text-p-s700 text-xs font-bold border border-p-s100 mb-3">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Đề xuất chiến dịch</span>
+          <span>{translate("proposeCampaign_1300")}</span>
         </div>
         <h2 className="text-xl sm:text-2xl font-black text-gray-950">
-          Đề xuất chiến dịch thiện nguyện mới
+
+          {translate("proposeACharityCampaign_1301")}
         </h2>
         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-          Đăng ký thông tin chiến dịch gây quỹ, kêu gọi hiện vật và kết nối mạng lưới tình nguyện viên.
+
+          {translate("registerAFundraisingCampaignRequestItemDonationsAndConnect_1302")}
         </p>
       </div>
 
       <div className="p-5 sm:p-7">
         {error && (
           <Alert
-            message="Lỗi tạo chiến dịch"
+            message={translate("campaignCreationError_1303")}
             description={error}
             type="error"
             showIcon
@@ -154,121 +158,122 @@ export const CreateCampaignForm: React.FC<CreateCampaignFormProps> = ({ onSucces
           onFinish={handleSubmit}
           initialValues={{
             category: 'children',
-            organization: user?.fullName ? `Ban Thiện Nguyện ${user.fullName}` : '',
+            organization: user?.fullName ? translate("charityTeam_1304", { value1: user.fullName }) : '',
             representative: user?.fullName || '',
             phone: user?.phone || '',
             email: user?.email || '',
-            targetItems: [{ name: '', targetQty: 100, unit: 'chiếc' }],
+            targetItems: [{ name: '', targetQty: 100, unit: translate("pieces_1305") }],
           }}
           requiredMark="optional"
         >
           <Form.Item
-            label="Tên chiến dịch"
+            label={translate("campaignName_1306")}
             name="title"
-            rules={[{ required: true, message: 'Vui lòng nhập tên chiến dịch' }]}
+            rules={[{ required: true, message: translate("pleaseEnterACampaignName_1307") }]}
           >
-            <Input placeholder="Ví dụ: Áo Ấm Cho Em - Mùa Đông Vùng Cao 2026" size="large" className="!rounded-xl" />
+            <Input placeholder={translate("eGWarmCoatsForChildrenMountainWinter2026_1308")} size="large" className="!rounded-xl" />
           </Form.Item>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item
-              label="Danh mục hoạt động"
+              label={translate("activityCategory_1309")}
               name="category"
-              rules={[{ required: true, message: 'Vui lòng chọn danh mục' }]}
+              rules={[{ required: true, message: translate("pleaseSelectACategory_113") }]}
             >
               <Select options={CATEGORY_OPTIONS} size="large" className="!rounded-xl" />
             </Form.Item>
 
             <Form.Item
-              label="Địa điểm thực hiện"
+              label={translate("activityLocation_1310")}
               name="location"
-              rules={[{ required: true, message: 'Vui lòng nhập địa điểm (huyện, tỉnh)' }]}
+              rules={[{ required: true, message: translate("pleaseEnterTheLocationDistrictProvince_1311") }]}
             >
-              <Input placeholder="Ví dụ: Đồng Văn, Hà Giang" size="large" className="!rounded-xl" />
+              <Input placeholder={translate("eGDongVanHaGiang_1312")} size="large" className="!rounded-xl" />
             </Form.Item>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item
-              label="Mục tiêu gây quỹ tiền mặt (VND)"
+              label={translate("moneyFundraisingGoalVnd_1313")}
               name="targetAmount"
-              rules={[{ required: true, message: 'Vui lòng nhập số tiền mục tiêu' }]}
+              rules={[{ required: true, message: translate("pleaseEnterTheTargetAmount_1314") }]}
             >
               <InputNumber
                 min={0}
                 step={1000000}
                 formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                placeholder="Ví dụ: 100,000,000"
+                placeholder={translate("eG100000000_1315")}
                 size="large"
                 className="!w-full !rounded-xl"
               />
             </Form.Item>
 
             <Form.Item
-              label="Thời gian diễn ra"
+              label={translate("campaignDates_1316")}
               name="dateRange"
-              rules={[{ required: true, message: 'Vui lòng chọn thời gian bắt đầu và kết thúc' }]}
+              rules={[{ required: true, message: translate("pleaseSelectTheStartAndEndDates_1317") }]}
             >
               <DatePicker.RangePicker size="large" className="w-full !rounded-xl" />
             </Form.Item>
           </div>
 
           <Form.Item
-            label="Mục tiêu cụ thể"
+            label={translate("specificGoal_1318")}
             name="goal"
-            rules={[{ required: true, message: 'Vui lòng nhập mục tiêu ngắn hạn' }]}
+            rules={[{ required: true, message: translate("pleaseEnterAShortTermGoal_1319") }]}
           >
             <Input
-              placeholder="Ví dụ: Trao tặng 1.200 bộ áo ấm và 500 chăn bông cho học sinh nghèo."
+              placeholder={translate("eGProvide1200WarmClothingSetsAnd_1320")}
               size="large"
               className="!rounded-xl"
             />
           </Form.Item>
 
-          <Form.Item label="Mô tả tóm tắt (1-2 câu)" name="shortDescription">
-            <Input placeholder="Tóm tắt ngắn gọn để hiển thị trên thẻ chiến dịch..." className="!rounded-xl" />
+          <Form.Item label={translate("summary12Sentences_1321")} name="shortDescription">
+            <Input placeholder={translate("aShortSummaryForTheCampaignCard_1322")} className="!rounded-xl" />
           </Form.Item>
 
           <Form.Item
-            label="Nội dung câu chuyện & kế hoạch chi tiết"
+            label={translate("detailedStoryPlan_1323")}
             name="description"
-            rules={[{ required: true, message: 'Vui lòng viết mô tả chi tiết' }]}
+            rules={[{ required: true, message: translate("pleaseWriteADetailedDescription_1324") }]}
           >
             <Input.TextArea
               rows={5}
-              placeholder="Hoàn cảnh thực tế, lịch trình chuyến đi, các đợt phát quà..."
+              placeholder={translate("backgroundTripScheduleGiftDistributionRounds_1325")}
               className="!rounded-xl"
             />
           </Form.Item>
 
-          <Form.Item label="Link ảnh bìa banner chất lượng cao (URL)" name="bannerImage">
+          <Form.Item label={translate("highQualityBannerImageLinkUrl_1326")} name="bannerImage">
             <Input placeholder="https://images.unsplash.com/..." size="large" className="!rounded-xl" />
           </Form.Item>
 
           <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3 mb-6">
             <h3 className="font-bold text-xs uppercase tracking-wider text-gray-700">
-              Thông tin đơn vị tổ chức & đầu mối liên hệ
+
+              {translate("organizerContactInformation_1327")}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Form.Item label="Tên tổ chức / đội nhóm" name="organization" className="!mb-2">
-                <Input placeholder="Ví dụ: CLB Trái Tim Hồng" className="!rounded-xl" />
+              <Form.Item label={translate("organizationTeamName_1328")} name="organization" className="!mb-2">
+                <Input placeholder={translate("eGKindHeartsClub_1329")} className="!rounded-xl" />
               </Form.Item>
-              <Form.Item label="Đại diện liên hệ" name="representative" className="!mb-2">
-                <Input placeholder="Họ và tên người đại diện" className="!rounded-xl" />
+              <Form.Item label={translate("contactRepresentative_1330")} name="representative" className="!mb-2">
+                <Input placeholder={translate("representativeSFullName_1331")} className="!rounded-xl" />
               </Form.Item>
-              <Form.Item label="Số điện thoại liên hệ" name="phone" className="!mb-2">
+              <Form.Item label={translate("contactPhoneNumber_443")} name="phone" className="!mb-2">
                 <Input placeholder="09xxxxxxxx" className="!rounded-xl" />
               </Form.Item>
-              <Form.Item label="Email liên hệ" name="email" className="!mb-2">
+              <Form.Item label={translate("contactEmail_1332")} name="email" className="!mb-2">
                 <Input placeholder="contact@clb.org.vn" className="!rounded-xl" />
               </Form.Item>
             </div>
           </div>
 
-          <Form.Item label="Tiêu chuẩn / điều kiện tham gia của tình nguyện viên" name="volunteerConditions">
+          <Form.Item label={translate("volunteerEligibilityRequirements_1333")} name="volunteerConditions">
             <Input.TextArea
               rows={2}
-              placeholder="Ví dụ: Trên 18 tuổi, có sức khỏe dẻo dai, ưu tiên có kinh nghiệm đi đường đèo dốc..."
+              placeholder={translate("eGOver18PhysicallyFitWithExperienceTravelling_1334")}
               className="!rounded-xl"
             />
           </Form.Item>
@@ -276,9 +281,10 @@ export const CreateCampaignForm: React.FC<CreateCampaignFormProps> = ({ onSucces
           <div className="p-4 bg-sec-s50/60 rounded-2xl border border-sec-s100 space-y-2 mb-6">
             <div className="flex items-center justify-between gap-3">
               <h3 className="font-bold text-xs uppercase tracking-wider text-sec-s900">
-                Vật phẩm hiện vật cần kêu gọi
+
+                {translate("requestedDonationItems_1335")}
               </h3>
-              <span className="text-[11px] text-sec-s700 whitespace-nowrap">Không bắt buộc</span>
+              <span className="text-[11px] text-sec-s700 whitespace-nowrap">{translate("optional_1336")}</span>
             </div>
             <Form.List name="targetItems">
               {(fields, { add, remove }) => (
@@ -286,18 +292,18 @@ export const CreateCampaignForm: React.FC<CreateCampaignFormProps> = ({ onSucces
                   {fields.map(({ key, name, ...restField }) => (
                     <Space key={key} className="flex w-full flex-wrap" align="baseline">
                       <Form.Item {...restField} name={[name, 'name']} className="!mb-1">
-                        <Input placeholder="Tên vật phẩm" className="!rounded-xl w-44" />
+                        <Input placeholder={translate("itemName_581")} className="!rounded-xl w-44" />
                       </Form.Item>
                       <Form.Item {...restField} name={[name, 'targetQty']} className="!mb-1">
-                        <InputNumber min={1} placeholder="Số lượng" className="!rounded-xl w-28" />
+                        <InputNumber min={1} placeholder={translate("quantity_114")} className="!rounded-xl w-28" />
                       </Form.Item>
                       <Form.Item {...restField} name={[name, 'unit']} className="!mb-1">
-                        <Input placeholder="Đơn vị" className="!rounded-xl w-24" />
+                        <Input placeholder={translate("unit_1337")} className="!rounded-xl w-24" />
                       </Form.Item>
                       <Button
                         type="text"
                         danger
-                        aria-label="Xóa vật phẩm"
+                        aria-label={translate("removeItem_1338")}
                         icon={<Trash2 className="w-4 h-4" />}
                         onClick={() => remove(name)}
                       />
@@ -310,20 +316,22 @@ export const CreateCampaignForm: React.FC<CreateCampaignFormProps> = ({ onSucces
                     icon={<Plus className="w-4 h-4" />}
                     className="rounded-xl border-sec-s300 text-sec-s800"
                   >
-                    Thêm vật phẩm kêu gọi
+
+                    {translate("addARequestedItem_1339")}
                   </Button>
                 </div>
               )}
             </Form.List>
           </div>
 
-          <Form.Item label="Tags từ khóa (cách nhau bởi dấu phẩy)" name="tagsString">
-            <Input placeholder="Vùng cao, Áo ấm, Bão lũ, Khẩn cấp..." size="large" className="!rounded-xl" />
+          <Form.Item label={translate("keywordTagsCommaSeparated_1340")} name="tagsString">
+            <Input placeholder={translate("mountainsWarmClothingFloodsEmergency_1341")} size="large" className="!rounded-xl" />
           </Form.Item>
 
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2">
             <Button size="large" className="rounded-xl" onClick={() => router.push('/campaigns')}>
-              Hủy
+
+              {translate("cancel_1342")}
             </Button>
             <Button
               type="primary"
@@ -332,7 +340,8 @@ export const CreateCampaignForm: React.FC<CreateCampaignFormProps> = ({ onSucces
               size="large"
               className="h-12 rounded-xl bg-p-s600 hover:bg-p-s700 text-white font-bold text-sm shadow-md shadow-p-s600/20"
             >
-              Gửi đề xuất phê duyệt
+
+              {translate("submitForApproval_1343")}
             </Button>
           </div>
         </Form>

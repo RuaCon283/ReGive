@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { supportService } from '@/services/supportService';
 import { SupportRequest } from '@/types';
-import { formatDateTime } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { getErrorMessage } from '@/lib/errors';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -43,38 +43,41 @@ import {
   StatTile,
 } from '@/components/shared/DetailPrimitives';
 
-const URGENCY_CONFIG: Record<
-  string,
-  { label: string; className: string; description: string; tone: 'rose' | 'amber' | 'slate' }
-> = {
-  high: {
-    label: 'Cấp thiết cao',
-    className: 'bg-rose-50 text-rose-700 border-rose-200',
-    description: 'Cần được ưu tiên xử lý trong thời gian ngắn nhất.',
-    tone: 'rose',
-  },
-  medium: {
-    label: 'Trung bình',
-    className: 'bg-amber-50 text-amber-700 border-amber-200',
-    description: 'Cần hỗ trợ trong thời gian sớm nhưng chưa khẩn cấp.',
-    tone: 'amber',
-  },
-  low: {
-    label: 'Thấp',
-    className: 'bg-slate-100 text-slate-600 border-slate-200',
-    description: 'Có thể xử lý theo kế hoạch của ban điều phối.',
-    tone: 'slate',
-  },
-};
-
-const SUPPORT_STEPS = [
-  { title: 'Gửi yêu cầu', description: 'Yêu cầu được ghi nhận trên hệ thống ReGive.' },
-  { title: 'Thẩm định hồ sơ', description: 'Ban điều phối kiểm tra hoàn cảnh và nhu cầu.' },
-  { title: 'Đang hỗ trợ', description: 'Nguồn lực được điều phối tới người thụ hưởng.' },
-  { title: 'Hoàn tất', description: 'Người thụ hưởng xác nhận đã nhận hỗ trợ.' },
-];
 
 export default function SupportRequestDetailPage() {
+  const { formatDateTime } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+  const URGENCY_CONFIG: Record<
+    string,
+    { label: string; className: string; description: string; tone: 'rose' | 'amber' | 'slate' }
+  > = {
+    high: {
+      label: translate("highUrgency_776"),
+      className: 'bg-rose-50 text-rose-700 border-rose-200',
+      description: translate("needsPriorityHandlingAsSoonAsPossible_791"),
+      tone: 'rose',
+    },
+    medium: {
+      label: translate("medium_777"),
+      className: 'bg-amber-50 text-amber-700 border-amber-200',
+      description: translate("supportIsNeededSoonButIsNotYetUrgent_792"),
+      tone: 'amber',
+    },
+    low: {
+      label: translate("low_778"),
+      className: 'bg-slate-100 text-slate-600 border-slate-200',
+      description: translate("canBeHandledAccordingToTheCoordinationPlan_793"),
+      tone: 'slate',
+    },
+  };
+
+  const SUPPORT_STEPS = [
+    { title: translate("submitRequest_794"), description: translate("yourRequestIsRecordedOnRegive_795") },
+    { title: translate("applicationAssessment_796"), description: translate("coordinatorsReviewYourCircumstancesAndNeeds_797") },
+    { title: translate("supportInProgress_798"), description: translate("resourcesAreBeingAllocatedToTheBeneficiary_799") },
+    { title: translate("complete_546"), description: translate("theBeneficiaryConfirmsReceivingSupport_800") },
+  ];
+
   const params = useParams();
   const id = params?.id as string;
 
@@ -95,7 +98,7 @@ export default function SupportRequestDetailPage() {
         const detail = await supportService.getById(id);
         if (!cancelled) setRequest(detail);
       } catch (err) {
-        if (!cancelled) setError(getErrorMessage(err, 'Không thể tải yêu cầu hỗ trợ'));
+        if (!cancelled) setError(getErrorMessage(err, translate("unableToLoadTheSupportRequest_801")));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -104,7 +107,7 @@ export default function SupportRequestDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, translate]);
 
   const handleConfirmReceived = async () => {
     if (!request) return;
@@ -115,9 +118,9 @@ export default function SupportRequestDetailPage() {
       const refreshed = await supportService.getById(request._id);
       setRequest(refreshed);
       setConfirmOpen(false);
-      message.success('Đã xác nhận nhận hỗ trợ thành công. Cảm ơn bạn!');
+      message.success(translate("supportReceiptConfirmedThankYou_774"));
     } catch (err) {
-      message.error(getErrorMessage(err, 'Xác nhận thất bại'));
+      message.error(getErrorMessage(err, translate("confirmationFailed_775")));
     } finally {
       setConfirming(false);
     }
@@ -152,8 +155,7 @@ export default function SupportRequestDetailPage() {
     return 3;
   }, [request]);
 
-  const steps = useMemo(
-    () =>
+  const steps = (() =>
       SUPPORT_STEPS.map((step, index) => {
         if (index === 0) {
           return {
@@ -202,17 +204,15 @@ export default function SupportRequestDetailPage() {
           title: step.title,
           description: <span className="text-xs">{step.description}</span>,
         };
-      }),
-    [request]
-  );
+      }))();
 
-  const timelineItems = useMemo<TimelineItem[]>(() => {
+  const timelineItems: TimelineItem[] = (() => {
     if (!request) return [];
     const items: TimelineItem[] = [
       {
-        phase: 'Bước 1',
-        title: 'Gửi yêu cầu hỗ trợ',
-        description: 'Yêu cầu của bạn đã được ghi nhận trên hệ thống ReGive.',
+        phase: translate("step1_527"),
+        title: translate("submitASupportRequest_641"),
+        description: translate("yourRequestHasBeenRecordedOnRegive_802"),
         date: formatDateTime(request.createdAt),
         status: 'completed',
       },
@@ -220,11 +220,11 @@ export default function SupportRequestDetailPage() {
 
     if (isRejected) {
       items.push({
-        phase: 'Kết thúc',
-        title: 'Yêu cầu không được phê duyệt',
+        phase: translate("end_530"),
+        title: translate("requestNotApproved_803"),
         description:
           request.reviewNote ||
-          'Ban điều phối chưa thể đáp ứng yêu cầu này. Vui lòng liên hệ để được giải thích thêm.',
+          translate("theCoordinationTeamCannotMeetThisRequestYetContact_804"),
         date: formatDateTime(request.handledAt || request.updatedAt),
         status: 'completed',
       });
@@ -232,26 +232,26 @@ export default function SupportRequestDetailPage() {
     }
 
     items.push({
-      phase: 'Bước 2',
-      title: 'Thẩm định hồ sơ',
+      phase: translate("step2_536"),
+      title: translate("applicationAssessment_796"),
       description:
         request.reviewNote ||
         (request.status === 'pending'
-          ? 'Ban điều phối đang kiểm tra hoàn cảnh và nhu cầu hỗ trợ.'
-          : 'Hồ sơ đã được thẩm định bởi ban điều phối.'),
+          ? translate("coordinatorsAreReviewingYourCircumstancesAndSupportNeeds_805")
+          : translate("yourApplicationHasBeenAssessedByCoordinators_806")),
       date: request.handledAt ? formatDateTime(request.handledAt) : undefined,
       status: request.status === 'pending' ? 'in_progress' : 'completed',
     });
 
     items.push({
-      phase: 'Bước 3',
-      title: 'Điều phối hỗ trợ',
+      phase: translate("step3_541"),
+      title: translate("coordinateSupport_807"),
       description:
         request.status === 'in_progress'
-          ? 'Nguồn lực đang được điều phối tới bạn.'
+          ? translate("resourcesAreBeingAllocatedToYou_808")
           : request.status === 'completed'
-            ? 'Hoạt động hỗ trợ đã được triển khai.'
-            : 'Hoạt động hỗ trợ sẽ bắt đầu sau khi hồ sơ được duyệt.',
+            ? translate("supportActivitiesHaveStarted_809")
+            : translate("supportActivitiesWillBeginAfterApproval_810"),
       status:
         request.status === 'in_progress'
           ? 'in_progress'
@@ -261,21 +261,21 @@ export default function SupportRequestDetailPage() {
     });
 
     items.push({
-      phase: 'Hoàn tất',
-      title: request.receivedConfirmed ? 'Đã xác nhận nhận hỗ trợ' : 'Chờ bạn xác nhận',
+      phase: translate("complete_546"),
+      title: request.receivedConfirmed ? translate("supportReceiptConfirmed_811") : translate("awaitingYourConfirmation_812"),
       description: request.receivedConfirmed
-        ? 'Bạn đã xác nhận đã nhận được hỗ trợ từ ReGive.'
-        : 'Sau khi nhận hỗ trợ, hãy bấm xác nhận để hoàn tất hồ sơ.',
+        ? translate("youConfirmedReceivingSupportFromRegive_813")
+        : translate("afterReceivingSupportConfirmToCompleteYourApplication_814"),
       date: request.receivedAt ? formatDateTime(request.receivedAt) : undefined,
       status: request.receivedConfirmed ? 'completed' : 'upcoming',
     });
 
     return items;
-  }, [request, isRejected]);
+  })();
 
   if (loading) {
     return (
-      <DashboardLayout title="Chi tiết yêu cầu hỗ trợ" subtitle="Đang tải hồ sơ hỗ trợ…">
+      <DashboardLayout title={translate("supportRequestDetails_815")} subtitle={translate("loadingSupportApplication_816")}>
         <DetailSkeleton />
       </DashboardLayout>
     );
@@ -283,25 +283,26 @@ export default function SupportRequestDetailPage() {
 
   if (error || !request) {
     return (
-      <DashboardLayout title="Chi tiết yêu cầu hỗ trợ">
+      <DashboardLayout title={translate("supportRequestDetails_815")}>
         <div className="max-w-2xl mx-auto py-8 space-y-4">
           <DetailBreadcrumb
             items={[
-              { label: 'Trang chủ', href: '/' },
-              { label: 'Yêu cầu hỗ trợ', href: '/me/support-requests' },
-              { label: 'Không tìm thấy' },
+              { label: translate("home_199"), href: '/' },
+              { label: translate("supportRequests_466"), href: '/me/support-requests' },
+              { label: translate("notFound_552") },
             ]}
           />
           <Alert
             type="error"
             showIcon
-            message="Không thể hiển thị yêu cầu hỗ trợ"
-            description={error || 'Không tìm thấy dữ liệu yêu cầu hỗ trợ.'}
+            message={translate("unableToDisplayTheSupportRequest_817")}
+            description={error || translate("supportRequestDetailsNotFound_818")}
             className="rounded-2xl"
           />
           <Link href="/me/support-requests">
             <Button icon={<ArrowLeft className="w-4 h-4" />} className="rounded-xl">
-              Quay lại danh sách yêu cầu
+
+              {translate("backToRequests_819")}
             </Button>
           </Link>
         </div>
@@ -311,13 +312,13 @@ export default function SupportRequestDetailPage() {
 
   return (
     <DashboardLayout
-      title="Chi tiết yêu cầu hỗ trợ"
-      subtitle={`Mã hồ sơ #${referenceCode}`}
+      title={translate("supportRequestDetails_815")}
+      subtitle={translate("application_820", { value1: referenceCode })}
     >
       <DetailBreadcrumb
         items={[
-          { label: 'Trang chủ', href: '/' },
-          { label: 'Yêu cầu hỗ trợ', href: '/me/support-requests' },
+          { label: translate("home_199"), href: '/' },
+          { label: translate("supportRequests_466"), href: '/me/support-requests' },
           { label: `#${referenceCode}` },
         ]}
       />
@@ -331,7 +332,7 @@ export default function SupportRequestDetailPage() {
           <div className="space-y-3 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 border border-white/25 rounded-full px-2.5 py-1">
-                <LifeBuoy className="w-3.5 h-3.5" /> Yêu cầu hỗ trợ
+                <LifeBuoy className="w-3.5 h-3.5" />  {translate("supportRequests_466")}
               </span>
               <span
                 className={`inline-flex items-center gap-1.5 text-[11px] font-bold border rounded-full px-2.5 py-1 ${urgency.className}`}
@@ -351,7 +352,7 @@ export default function SupportRequestDetailPage() {
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/75">
               <span className="inline-flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5" /> Gửi {formatDateTime(request.createdAt)}
+                <Calendar className="w-3.5 h-3.5" />  {translate("submitted_821")} {formatDateTime(request.createdAt)}
               </span>
               {campaign?.title && (
                 <span className="inline-flex items-center gap-1.5 min-w-0">
@@ -368,22 +369,24 @@ export default function SupportRequestDetailPage() {
           <div className="rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm p-5 space-y-4">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-white/70">
-                Trạng thái hồ sơ
+
+                {translate("applicationStatus_822")}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <StatusBadge type="support" status={request.status} />
                 <span className="text-[11px] text-white/70">
-                  Cập nhật {formatDateTime(request.updatedAt)}
+
+                  {translate("updated_823")} {formatDateTime(request.updatedAt)}
                 </span>
               </div>
               <p className="text-xs text-white/75 mt-2 leading-relaxed">
                 {request.receivedConfirmed
-                  ? 'Bạn đã xác nhận nhận hỗ trợ. Hồ sơ đã hoàn tất.'
+                  ? translate("youConfirmedReceivingSupportYourApplicationIsComplete_824")
                   : isRejected
-                    ? 'Yêu cầu chưa được phê duyệt. Xem phản hồi của điều phối viên bên dưới.'
+                    ? translate("yourRequestHasNotBeenApprovedSeeTheCoordinator_825")
                     : request.status === 'pending'
-                      ? 'Hồ sơ đang chờ ban điều phối thẩm định.'
-                      : 'Hồ sơ đã được duyệt và đang trong quá trình hỗ trợ.'}
+                      ? translate("yourApplicationIsAwaitingAssessment_826")
+                      : translate("yourApplicationIsApprovedAndSupportIsInProgress_827")}
               </p>
             </div>
 
@@ -395,7 +398,8 @@ export default function SupportRequestDetailPage() {
                   onClick={() => setConfirmOpen(true)}
                   className="w-full h-11 rounded-xl bg-white text-p-s800 hover:bg-white border-white font-bold"
                 >
-                  Xác nhận đã nhận hỗ trợ
+
+                  {translate("confirmSupportReceived_789")}
                 </Button>
               )}
 
@@ -405,7 +409,8 @@ export default function SupportRequestDetailPage() {
                   icon={<LifeBuoy className="w-4 h-4" />}
                   className="w-full h-11 rounded-xl bg-transparent !text-white !border-white/40 hover:!border-white font-bold"
                 >
-                  Tạo yêu cầu mới
+
+                  {translate("createANewRequest_828")}
                 </Button>
               </Link>
 
@@ -416,7 +421,8 @@ export default function SupportRequestDetailPage() {
                     icon={<ExternalLink className="w-4 h-4" />}
                     className="w-full h-11 rounded-xl bg-transparent !text-white !border-white/40 hover:!border-white font-bold"
                   >
-                    Xem chiến dịch
+
+                    {translate("viewCampaign_566")}
                   </Button>
                 </Link>
               )}
@@ -424,7 +430,8 @@ export default function SupportRequestDetailPage() {
 
             <p className="text-[11px] text-white/60 leading-relaxed flex items-start gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              Thông tin hồ sơ chỉ hiển thị cho bạn và ban điều phối của ReGive.
+
+              {translate("yourApplicationIsVisibleOnlyToYouAndRegive_829")}
             </p>
           </div>
         </div>
@@ -432,8 +439,8 @@ export default function SupportRequestDetailPage() {
 
       {/* ── TIẾN TRÌNH HỒ SƠ ── */}
       <DetailSection
-        title="Tiến trình xử lý yêu cầu"
-        subtitle="Theo dõi từng bước thẩm định và điều phối nguồn lực"
+        title={translate("requestProgress_830")}
+        subtitle={translate("followEachAssessmentAndResourceAllocationStep_831")}
         icon={<LifeBuoy className="w-4 h-4" />}
         extra={<StatusBadge type="support" status={request.status} />}
       >
@@ -441,10 +448,10 @@ export default function SupportRequestDetailPage() {
           <Alert
             type="error"
             showIcon
-            message="Yêu cầu không được phê duyệt"
+            message={translate("requestNotApproved_803")}
             description={
               request.reviewNote ||
-              'Ban điều phối chưa thể đáp ứng yêu cầu này. Vui lòng liên hệ để được giải thích thêm.'
+              translate("theCoordinationTeamCannotMeetThisRequestYetContact_804")
             }
             className="rounded-xl"
           />
@@ -458,16 +465,16 @@ export default function SupportRequestDetailPage() {
       {/* ── SỐ LIỆU NHANH ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <StatTile
-          label="Trạng thái"
+          label={translate("status_568")}
           value={<StatusBadge type="support" status={request.status} />}
           hint={
             request.receivedConfirmed
-              ? 'Đã xác nhận nhận hỗ trợ'
+              ? translate("supportReceiptConfirmed_811")
               : isRejected
-                ? 'Hồ sơ không được phê duyệt'
+                ? translate("applicationNotApproved_832")
                 : request.status === 'pending'
-                  ? 'Đang chờ thẩm định'
-                  : 'Đang được điều phối hỗ trợ'
+                  ? translate("awaitingAssessment_833")
+                  : translate("supportIsBeingCoordinated_834")
           }
           icon={<BadgeCheck className="w-4 h-4" />}
           tone={
@@ -481,27 +488,27 @@ export default function SupportRequestDetailPage() {
           }
         />
         <StatTile
-          label="Mức độ ưu tiên"
+          label={translate("priority_835")}
           value={urgency.label}
           hint={urgency.description}
           icon={<AlertTriangle className="w-4 h-4" />}
           tone={urgency.tone}
         />
         <StatTile
-          label="Chiến dịch liên quan"
-          value={campaign?.title || 'Không gắn chiến dịch'}
+          label={translate("relatedCampaign_836")}
+          value={campaign?.title || translate("noLinkedCampaign_837")}
           hint={
             campaign?.status
-              ? 'Có liên kết tới chiến dịch đang xét duyệt'
-              : 'Yêu cầu hỗ trợ độc lập'
+              ? translate("linkedToTheCampaignUnderReview_838")
+              : translate("independentSupportRequest_839")
           }
           icon={<HandHeart className="w-4 h-4" />}
           tone="primary"
         />
         <StatTile
-          label="Ngày gửi"
+          label={translate("submittedOn_575")}
           value={formatDateTime(request.createdAt)}
-          hint={`Cập nhật: ${formatDateTime(request.updatedAt)}`}
+          hint={translate("updated_576", { value1: formatDateTime(request.updatedAt) })}
           icon={<Calendar className="w-4 h-4" />}
           tone="slate"
         />
@@ -511,16 +518,16 @@ export default function SupportRequestDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div className="lg:col-span-2 space-y-6">
           <DetailSection
-            title="Nội dung yêu cầu"
-            subtitle="Toàn bộ thông tin bạn đã gửi tới ban điều phối"
+            title={translate("requestContent_840")}
+            subtitle={translate("allInformationSubmittedToCoordinators_841")}
             icon={<FileText className="w-4 h-4" />}
             extra={<StatusBadge type="support" status={request.status} />}
           >
-            <InfoRow label="Mã hồ sơ" mono>
-              <CodeChip value={request._id} label="mã hồ sơ" />
+            <InfoRow label={translate("applicationId_842")} mono>
+              <CodeChip value={request._id} label={translate("applicationId_843")} />
             </InfoRow>
-            <InfoRow label="Tiêu đề" value={request.title} />
-            <InfoRow label="Mức độ ưu tiên">
+            <InfoRow label={translate("title_844")} value={request.title} />
+            <InfoRow label={translate("priority_835")}>
               <span
                 className={`inline-flex items-center gap-1.5 text-[11px] font-bold border rounded-full px-2.5 py-1 ${urgency.className}`}
               >
@@ -528,16 +535,16 @@ export default function SupportRequestDetailPage() {
               </span>
             </InfoRow>
             <InfoRow
-              label="Trạng thái"
+              label={translate("status_568")}
               value={<StatusBadge type="support" status={request.status} />}
             />
             <InfoRow
-              label="Chiến dịch liên quan"
-              value={campaign?.title || 'Không gắn chiến dịch cụ thể'}
+              label={translate("relatedCampaign_836")}
+              value={campaign?.title || translate("notLinkedToASpecificCampaign_845")}
             />
-            <InfoRow label="Ngày gửi" value={formatDateTime(request.createdAt)} />
-            <InfoRow label="Cập nhật gần nhất" value={formatDateTime(request.updatedAt)} />
-            <InfoRow label="Mô tả chi tiết">
+            <InfoRow label={translate("submittedOn_575")} value={formatDateTime(request.createdAt)} />
+            <InfoRow label={translate("lastUpdated_588")} value={formatDateTime(request.updatedAt)} />
+            <InfoRow label={translate("detailedDescription_127")}>
               <span className="block text-left bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-3 text-sm text-gray-700 leading-relaxed whitespace-pre-line">
                 {request.description}
               </span>
@@ -545,8 +552,8 @@ export default function SupportRequestDetailPage() {
           </DetailSection>
 
           <DetailSection
-            title="Phản hồi từ điều phối viên"
-            subtitle="Ghi chú thẩm định và hướng xử lý hồ sơ"
+            title={translate("coordinatorResponse_846")}
+            subtitle={translate("assessmentNotesAndApplicationHandling_847")}
             icon={<MessageSquare className="w-4 h-4" />}
             tone={request.reviewNote ? 'info' : 'default'}
           >
@@ -557,11 +564,11 @@ export default function SupportRequestDetailPage() {
             ) : (
               <InlineEmpty
                 icon={<MessageSquare className="w-5 h-5" />}
-                title="Chưa có phản hồi"
+                title={translate("noResponseYet_848")}
                 description={
                   request.status === 'pending'
-                    ? 'Ban điều phối đang thẩm định hồ sơ và sẽ phản hồi trong thời gian sớm nhất.'
-                    : 'Hồ sơ này không có ghi chú thẩm định kèm theo.'
+                    ? translate("coordinatorsAreAssessingYourApplicationAndWillRespondAs_849")
+                    : translate("thisApplicationHasNoAssessmentNotes_850")
                 }
               />
             )}
@@ -575,7 +582,7 @@ export default function SupportRequestDetailPage() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-gray-900 truncate">
-                        {handledBy.fullName || 'Điều phối viên ReGive'}
+                        {handledBy.fullName || translate("regiveCoordinator_851")}
                       </p>
                       {handledBy.email && (
                         <p className="text-[11px] text-gray-500 truncate">{handledBy.email}</p>
@@ -583,29 +590,29 @@ export default function SupportRequestDetailPage() {
                     </div>
                   </div>
                   <InfoRow
-                    label="Thời điểm xử lý"
+                    label={translate("processingTime_631")}
                     value={
-                      request.handledAt ? formatDateTime(request.handledAt) : 'Chưa cập nhật'
+                      request.handledAt ? formatDateTime(request.handledAt) : translate("notUpdatedYet_852")
                     }
                   />
                   <InfoRow
-                    label="Kết quả"
+                    label={translate("result_853")}
                     value={<StatusBadge type="support" status={request.status} />}
                   />
                 </div>
               ) : (
                 <InlineEmpty
                   icon={<UserRound className="w-5 h-5" />}
-                  title="Chưa có người phụ trách"
-                  description="Hồ sơ đang chờ ban điều phối phân công người xử lý."
+                  title={translate("noCoordinatorAssignedYet_854")}
+                  description={translate("yourApplicationIsAwaitingStaffAssignment_855")}
                 />
               )}
             </div>
           </DetailSection>
 
           <DetailSection
-            title="Thông tin người thụ hưởng"
-            subtitle="Thông tin liên hệ dùng để điều phối hỗ trợ"
+            title={translate("beneficiaryInformation_856")}
+            subtitle={translate("contactInformationUsedToArrangeSupport_857")}
             icon={<Users className="w-4 h-4" />}
           >
             {beneficiary ? (
@@ -616,10 +623,11 @@ export default function SupportRequestDetailPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-gray-900 truncate">
-                      {beneficiary.fullName || 'Người thụ hưởng'}
+                      {beneficiary.fullName || translate("beneficiaries_206")}
                     </p>
                     <p className="text-[11px] text-gray-500">
-                      Hồ sơ yêu cầu hỗ trợ của ReGive
+
+                      {translate("regiveSupportRequestApplication_858")}
                     </p>
                   </div>
                 </div>
@@ -635,7 +643,7 @@ export default function SupportRequestDetailPage() {
                   </div>
                   <div className="rounded-2xl border border-gray-100 bg-gray-50/50 p-3.5">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5" /> Số điện thoại
+                      <Phone className="w-3.5 h-3.5" />  {translate("phoneNumber_722")}
                     </p>
                     <p className="text-sm font-semibold text-gray-900 mt-1 font-mono">
                       {beneficiary.phone || '—'}
@@ -643,53 +651,55 @@ export default function SupportRequestDetailPage() {
                   </div>
                 </div>
 
-                <InfoRow label="Địa chỉ liên hệ" value={beneficiary.address || '—'} />
+                <InfoRow label={translate("contactAddress_859")} value={beneficiary.address || '—'} />
                 <InfoRow
-                  label="Số thành viên hộ gia đình"
+                  label={translate("householdMembers_860")}
                   value={beneficiary.beneficiaryInfo?.householdSize ?? '—'}
-                  hint="Thông tin do bạn cung cấp khi đăng ký tài khoản."
+                  hint={translate("informationYouProvidedWhenRegisteringYourAccount_861")}
                 />
                 <InfoRow
-                  label="Ghi chú hoàn cảnh"
+                  label={translate("circumstances_862")}
                   value={beneficiary.beneficiaryInfo?.note || '—'}
                 />
               </div>
             ) : (
               <InlineEmpty
                 icon={<Users className="w-5 h-5" />}
-                title="Không tìm thấy thông tin người thụ hưởng"
-                description="Dữ liệu người thụ hưởng chưa được đồng bộ hoặc đã bị thay đổi."
+                title={translate("beneficiaryInformationNotFound_863")}
+                description={translate("beneficiaryDataHasNotBeenSynchronizedOrHasChanged_864")}
               />
             )}
           </DetailSection>
 
           <DetailSection
-            title="Xác nhận đã nhận hỗ trợ"
-            subtitle="Bước cuối cùng để hoàn tất hồ sơ yêu cầu hỗ trợ"
+            title={translate("confirmSupportReceived_789")}
+            subtitle={translate("theFinalStepToCompleteYourSupportRequest_865")}
             icon={<CheckCircle2 className="w-4 h-4" />}
             tone={request.receivedConfirmed ? 'success' : 'default'}
           >
             {request.receivedConfirmed ? (
               <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 space-y-2">
                 <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm">
-                  <CheckCircle2 className="w-4 h-4" /> Bạn đã xác nhận nhận hỗ trợ
+                  <CheckCircle2 className="w-4 h-4" />  {translate("youConfirmedReceivingSupport_866")}
                 </div>
                 <p className="text-xs text-emerald-900 leading-relaxed">
-                  Thời điểm xác nhận:{' '}
+
+                  {translate("confirmationTime_867")}{' '}
                   <span className="font-semibold">
                     {request.receivedAt ? formatDateTime(request.receivedAt) : '—'}
                   </span>
                 </p>
                 <p className="text-xs text-emerald-900 leading-relaxed">
-                  Cảm ơn bạn đã phản hồi. Hồ sơ đã được ghi nhận hoàn tất trên hệ thống ReGive.
+
+                  {translate("thankYouForYourFeedbackYourApplicationIsMarked_868")}
                 </p>
               </div>
             ) : canConfirm ? (
               <div className="space-y-4">
                 <div className="rounded-2xl bg-amber-50 border border-amber-100 p-4 text-xs text-amber-900 leading-relaxed flex items-start gap-2">
                   <Info className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
-                  Khi đã nhận được hỗ trợ, hãy bấm xác nhận để ban điều phối cập nhật trạng thái hồ
-                  sơ và ghi nhận vào báo cáo minh bạch.
+
+                  {translate("afterReceivingSupportConfirmSoCoordinatorsCanUpdateYour_869")}
                 </div>
                 <Button
                   type="primary"
@@ -699,19 +709,20 @@ export default function SupportRequestDetailPage() {
                   onClick={() => setConfirmOpen(true)}
                   className="rounded-xl"
                 >
-                  Xác nhận đã nhận hỗ trợ
+
+                  {translate("confirmSupportReceived_789")}
                 </Button>
               </div>
             ) : (
               <InlineEmpty
                 icon={<Clock className="w-5 h-5" />}
                 title={
-                  isRejected ? 'Hồ sơ không được phê duyệt' : 'Chưa thể xác nhận nhận hỗ trợ'
+                  isRejected ? translate("applicationNotApproved_832") : translate("receiptCannotBeConfirmedYet_870")
                 }
                 description={
                   isRejected
-                    ? 'Yêu cầu không được phê duyệt nên không có bước xác nhận nhận hỗ trợ.'
-                    : 'Bạn có thể xác nhận sau khi hồ sơ được duyệt và quá trình hỗ trợ bắt đầu.'
+                    ? translate("thisRequestWasNotApprovedSoThereIsNo_871")
+                    : translate("youCanConfirmAfterApprovalAndOnceSupportBegins_872")
                 }
               />
             )}
@@ -721,16 +732,16 @@ export default function SupportRequestDetailPage() {
         {/* ── CỘT PHẢI: TIẾN TRÌNH / QUY TRÌNH / HỖ TRỢ ── */}
         <div className="space-y-6">
           <DetailSection
-            title="Tiến trình hồ sơ"
-            subtitle="Các mốc xử lý yêu cầu hỗ trợ của bạn"
+            title={translate("applicationProgress_873")}
+            subtitle={translate("yourSupportRequestMilestones_874")}
             icon={<Clock className="w-4 h-4" />}
           >
             <Timeline items={timelineItems} />
           </DetailSection>
 
           <DetailSection
-            title="Quy trình xử lý yêu cầu"
-            subtitle="ReGive xử lý hồ sơ theo 4 bước minh bạch"
+            title={translate("requestHandlingProcess_875")}
+            subtitle={translate("regiveHandlesApplicationsIn4TransparentSteps_876")}
             icon={<Sparkles className="w-4 h-4" />}
           >
             <ol className="space-y-3">
@@ -751,34 +762,39 @@ export default function SupportRequestDetailPage() {
           </DetailSection>
 
           <DetailSection
-            title="Cần hỗ trợ thêm?"
-            subtitle="Ban điều phối luôn sẵn sàng lắng nghe"
+            title={translate("needMoreHelp_877")}
+            subtitle={translate("theCoordinationTeamIsReadyToListen_878")}
             icon={<LifeBuoy className="w-4 h-4" />}
           >
             <ul className="space-y-3 text-xs text-gray-600 leading-relaxed">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-p-s600 mt-0.5 shrink-0" />
-                Gửi thêm yêu cầu mới nếu hoàn cảnh hoặc nhu cầu của bạn thay đổi.
+
+                {translate("submitANewRequestIfYourCircumstancesOrNeeds_879")}
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-p-s600 mt-0.5 shrink-0" />
-                Khi liên hệ, hãy kèm mã hồ sơ để được tra cứu nhanh hơn.
+
+                {translate("includeYourApplicationIdWhenContactingUsForFaster_880")}
               </li>
               <li className="flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-                Không chia sẻ thông tin hồ sơ cho người không liên quan.
+
+                {translate("doNotShareApplicationInformationWithUnrelatedParties_881")}
               </li>
             </ul>
 
             <div className="pt-4 space-y-2">
               <Link href="/support/new" className="block">
                 <Button block icon={<LifeBuoy className="w-4 h-4" />} className="rounded-xl">
-                  Tạo yêu cầu hỗ trợ mới
+
+                  {translate("createANewSupportRequest_882")}
                 </Button>
               </Link>
               <Link href="/faq" className="block">
                 <Button block icon={<FileText className="w-4 h-4" />} className="rounded-xl">
-                  Câu hỏi thường gặp
+
+                  {translate("frequentlyAskedQuestions_642")}
                 </Button>
               </Link>
             </div>
@@ -790,13 +806,15 @@ export default function SupportRequestDetailPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-3xl border border-gray-100 bg-white p-4 shadow-sm">
         <p className="text-xs text-gray-500 flex items-center gap-2 flex-wrap">
           <Hash className="w-3.5 h-3.5 text-gray-400" />
-          Mã hồ sơ:
+
+          {translate("applicationId_883")}
           <span className="font-mono font-bold text-gray-800">#{referenceCode}</span>
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href="/me/support-requests">
             <Button icon={<ArrowLeft className="w-4 h-4" />} className="rounded-xl">
-              Về danh sách yêu cầu
+
+              {translate("backToRequestList_884")}
             </Button>
           </Link>
           {campaign?._id && (
@@ -806,7 +824,8 @@ export default function SupportRequestDetailPage() {
                 icon={<ExternalLink className="w-4 h-4" />}
                 className="rounded-xl"
               >
-                Xem chiến dịch
+
+                {translate("viewCampaign_566")}
               </Button>
             </Link>
           )}
@@ -815,15 +834,15 @@ export default function SupportRequestDetailPage() {
 
       {/* ── MODAL XÁC NHẬN ĐÃ NHẬN HỖ TRỢ ── */}
       <Modal
-        title="Xác nhận đã nhận hỗ trợ"
+        title={translate("confirmSupportReceived_789")}
         open={confirmOpen}
         onCancel={() => {
           if (!confirming) setConfirmOpen(false);
         }}
         onOk={handleConfirmReceived}
         confirmLoading={confirming}
-        okText="Tôi đã nhận được hỗ trợ"
-        cancelText="Để sau"
+        okText={translate("iHaveReceivedSupport_885")}
+        cancelText={translate("later_886")}
         okButtonProps={{ className: 'rounded-xl' }}
         cancelButtonProps={{ className: 'rounded-xl' }}
         destroyOnHidden
@@ -832,21 +851,21 @@ export default function SupportRequestDetailPage() {
           <Alert
             type="warning"
             showIcon
-            message="Xác nhận này không thể hoàn tác"
-            description="Chỉ bấm xác nhận khi bạn đã thực sự nhận được hỗ trợ từ chiến dịch."
+            message={translate("thisConfirmationCannotBeUndone_887")}
+            description={translate("onlyConfirmOnceYouHaveActuallyReceivedSupportFrom_888")}
             className="rounded-xl"
           />
           <div className="rounded-xl bg-slate-50 border border-slate-100 p-3.5 space-y-1 text-xs">
             <p>
-              <span className="text-gray-500">Mã hồ sơ: </span>
+              <span className="text-gray-500">{translate("applicationId_883")} </span>
               <span className="font-mono font-bold text-gray-900">#{referenceCode}</span>
             </p>
             <p>
-              <span className="text-gray-500">Tiêu đề: </span>
+              <span className="text-gray-500">{translate("title_889")} </span>
               <span className="font-semibold text-gray-900">{request.title}</span>
             </p>
             <p>
-              <span className="text-gray-500">Mức độ ưu tiên: </span>
+              <span className="text-gray-500">{translate("priority_890")} </span>
               <span className="font-semibold text-gray-900">{urgency.label}</span>
             </p>
           </div>

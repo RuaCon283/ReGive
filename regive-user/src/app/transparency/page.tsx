@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "next-intl";
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Table, Tag, Input, Select, Button, Card, Statistic, Alert } from 'antd';
@@ -18,10 +19,13 @@ import {
 } from 'lucide-react';
 import { reportService } from '@/services/reportService';
 import { TransparencyLedgerData, TransparencyTransaction } from '@/types';
-import { formatVND, formatDateTime } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { SearchInput } from '@/components/shared/SearchInput';
 
 export default function TransparencyPage() {
+  const { formatVND, formatDateTime } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const [data, setData] = useState<TransparencyLedgerData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +40,7 @@ export default function TransparencyPage() {
       const res = await reportService.getTransparencyLedger();
       setData(res);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Không thể tải sổ cái minh bạch';
+      const msg = err instanceof Error ? err.message : translate("unableToLoadTheTransparencyLedger_1211");
       setError(msg);
     } finally {
       setLoading(false);
@@ -55,7 +59,7 @@ export default function TransparencyPage() {
       })
       .catch((err: unknown) => {
         if (!ignore) {
-          const msg = err instanceof Error ? err.message : 'Không thể tải sổ cái minh bạch';
+          const msg = err instanceof Error ? err.message : translate("unableToLoadTheTransparencyLedger_1211");
           setError(msg);
           setLoading(false);
         }
@@ -63,7 +67,7 @@ export default function TransparencyPage() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [translate]);
 
   const filteredTransactions = useMemo(() => {
     if (!data?.transactions) return [];
@@ -86,7 +90,7 @@ export default function TransparencyPage() {
 
   const columns = [
     {
-      title: 'Thời gian',
+      title: translate("time_1212"),
       dataIndex: 'timestamp',
       key: 'timestamp',
       width: 140,
@@ -97,7 +101,7 @@ export default function TransparencyPage() {
       ),
     },
     {
-      title: 'Mã & Dòng tiền',
+      title: translate("referenceFundFlow_1213"),
       key: 'code',
       width: 160,
       render: (_: unknown, record: TransparencyTransaction) => (
@@ -109,12 +113,14 @@ export default function TransparencyPage() {
             {record.direction === 'INFLOW' ? (
               <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-p-s100 text-p-s800">
                 <ArrowDownLeft className="w-3 h-3 text-p-s600" />
-                DÒNG TIỀN VÀO
+
+                {translate("inflow_1214")}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">
                 <ArrowUpRight className="w-3 h-3 text-rose-600" />
-                GIẢI NGÂN HỖ TRỢ
+
+                {translate("supportDisbursement_1215")}
               </span>
             )}
           </div>
@@ -122,7 +128,7 @@ export default function TransparencyPage() {
       ),
     },
     {
-      title: 'Khoản mục chi tiết',
+      title: translate("details_1216"),
       key: 'title',
       render: (_: unknown, record: TransparencyTransaction) => (
         <div className="space-y-1">
@@ -130,7 +136,7 @@ export default function TransparencyPage() {
             {record.title}
           </p>
           <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
-            <span>Đối tác: <strong className="text-gray-700">{record.partner}</strong></span>
+            <span>{translate("partner_1217")} <strong className="text-gray-700">{record.partner}</strong></span>
             <span>•</span>
             <span className="text-p-s700 font-medium">{record.campaignTitle}</span>
           </div>
@@ -138,7 +144,7 @@ export default function TransparencyPage() {
       ),
     },
     {
-      title: 'Số tiền / Giá trị',
+      title: translate("amountValue_1218"),
       dataIndex: 'amount',
       key: 'amount',
       align: 'right' as const,
@@ -151,7 +157,7 @@ export default function TransparencyPage() {
             }`}
           >
             {val == null
-              ? 'Đang cập nhật'
+              ? translate("updating_377")
               : `${record.direction === 'INFLOW' ? '+' : '-'} ${formatVND(val)}`}
           </span>
           <span className="block text-[10px] text-gray-400 mt-0.5">
@@ -169,13 +175,15 @@ export default function TransparencyPage() {
         <div className="relative z-10 max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-p-s100 text-p-s700 text-xs font-bold border border-p-s200">
             <ShieldCheck className="w-4 h-4 text-p-s600" />
-            <span>Sổ cái Thời gian thực (Real-time Transparency Ledger)</span>
+            <span>{translate("realTimeTransparencyLedger_1219")}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight leading-tight text-n-s900">
-            Minh Bạch Tuyệt Đối Nguồn Lực Thiện Nguyện
+
+            {translate("completeTransparencyForCharityResources_1220")}
           </h1>
           <p className="text-n-s500 text-sm leading-relaxed">
-            ReGive cam kết công khai 100% dòng tiền quyên góp, doanh thu bán vật phẩm tuần hoàn từ Marketplace và các khoản giải ngân thực địa.
+
+            {translate("regivePublishesAllDonationsReusableMarketplaceSalesAndField_1221")}
           </p>
         </div>
       </div>
@@ -184,7 +192,7 @@ export default function TransparencyPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between text-gray-500 text-xs font-bold uppercase mb-2">
-            <span>Tổng nguồn lực vào (Inflow)</span>
+            <span>{translate("totalResourcesReceivedInflow_1222")}</span>
             <div className="w-8 h-8 rounded-xl bg-p-s50 text-p-s600 flex items-center justify-center">
               <ArrowDownLeft className="w-4 h-4" />
             </div>
@@ -193,13 +201,14 @@ export default function TransparencyPage() {
             {formatVND(data?.summary.totalInflow || 0)}
           </div>
           <p className="text-[11px] text-gray-400 mt-2">
-            Gồm quyên góp trực tiếp & doanh thu bán đồ tuần hoàn
+
+            {translate("directDonationsReusableItemSales_1223")}
           </p>
         </div>
 
         <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between text-gray-500 text-xs font-bold uppercase mb-2">
-            <span>Giải ngân hỗ trợ (Outflow)</span>
+            <span>{translate("supportDisbursementsOutflow_1224")}</span>
             <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
               <ArrowUpRight className="w-4 h-4" />
             </div>
@@ -208,13 +217,14 @@ export default function TransparencyPage() {
             {formatVND(data?.summary.totalOutflow || 0)}
           </div>
           <p className="text-[11px] text-gray-400 mt-2">
-            Kinh phí đã trao trực tiếp cho Người thụ hưởng & Chiến dịch
+
+            {translate("fundsDeliveredDirectlyToBeneficiariesCampaigns_1225")}
           </p>
         </div>
 
         <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
           <div className="flex items-center justify-between text-gray-500 text-xs font-bold uppercase mb-2">
-            <span>Tồn quỹ khả dụng</span>
+            <span>{translate("availableFundBalance_1226")}</span>
             <div className="w-8 h-8 rounded-xl bg-sec-s50 text-sec-s600 flex items-center justify-center">
               <Coins className="w-4 h-4" />
             </div>
@@ -223,7 +233,8 @@ export default function TransparencyPage() {
             {formatVND(data?.summary.netBalance || 0)}
           </div>
           <p className="text-[11px] text-gray-400 mt-2">
-            Sẵn sàng giải ngân theo từng cột mốc chiến dịch
+
+            {translate("readyForDisbursementAtCampaignMilestones_1227")}
           </p>
         </div>
       </div>
@@ -232,7 +243,7 @@ export default function TransparencyPage() {
       <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
         <div className="flex-1">
           <SearchInput
-            placeholder="Tìm theo mã giao dịch, tên đối tác hoặc chiến dịch..."
+            placeholder={translate("searchByTransactionIdPartnerOrCampaign_1228")}
             value={search}
             onChange={setSearch}
           />
@@ -245,9 +256,9 @@ export default function TransparencyPage() {
             size="large"
             className="min-w-[140px]"
             options={[
-              { label: 'Tất cả dòng tiền', value: 'ALL' },
-              { label: 'Dòng tiền vào (+)', value: 'INFLOW' },
-              { label: 'Giải ngân (-)', value: 'OUTFLOW' },
+              { label: translate("allFundFlows_1229"), value: 'ALL' },
+              { label: translate("inflow_1230"), value: 'INFLOW' },
+              { label: translate("disbursement_1231"), value: 'OUTFLOW' },
             ]}
           />
 
@@ -257,10 +268,10 @@ export default function TransparencyPage() {
             size="large"
             className="min-w-[160px]"
             options={[
-              { label: 'Tất cả phân loại', value: 'ALL' },
-              { label: 'Quyên góp tiền', value: 'DONATION_MONEY' },
-              { label: 'Bán đồ tuần hoàn', value: 'MARKETPLACE_REVENUE' },
-              { label: 'Cứu trợ người thụ hưởng', value: 'BENEFICIARY_DISBURSEMENT' },
+              { label: translate("allCategories_1232"), value: 'ALL' },
+              { label: translate("moneyDonations_1233"), value: 'DONATION_MONEY' },
+              { label: translate("reusableItemSales_1234"), value: 'MARKETPLACE_REVENUE' },
+              { label: translate("beneficiaryRelief_1235"), value: 'BENEFICIARY_DISBURSEMENT' },
             ]}
           />
 
@@ -270,21 +281,24 @@ export default function TransparencyPage() {
             size="large"
             className="!rounded-xl"
           >
-            Làm mới
+
+            {translate("refresh_327")}
           </Button>
         </div>
       </div>
 
-      {error && <Alert message="Lỗi" description={error} type="error" showIcon />}
+      {error && <Alert message={translate("error_59")} description={error} type="error" showIcon />}
 
       {/* Ledger Table */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-2 sm:p-4">
         <div className="p-3 border-b border-gray-100 flex items-center justify-between">
           <span className="text-xs font-bold text-gray-700">
-            Hiển thị {filteredTransactions.length} giao dịch gần nhất
+
+            {translate("showing_328")} {filteredTransactions.length}  {translate("latestTransactions_1236")}
           </span>
           <span className="text-[11px] text-gray-400">
-            Kiểm toán lần cuối: {formatDateTime(data?.summary.lastAuditedAt)}
+
+            {translate("lastAudited_1237")} {formatDateTime(data?.summary.lastAuditedAt)}
           </span>
         </div>
 
@@ -302,10 +316,10 @@ export default function TransparencyPage() {
       <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-4">
         <HelpCircle className="w-5 h-5 text-sec-s600 shrink-0 mt-0.5" />
         <div className="text-xs text-gray-600 space-y-1">
-          <p className="font-bold text-gray-900 text-sm">Cơ chế bảo chứng minh bạch tại ReGive:</p>
+          <p className="font-bold text-gray-900 text-sm">{translate("howRegiveEnsuresTransparency_1238")}</p>
           <p>
-            Mọi thanh toán thành công qua Sandbox hay cổng thanh toán đều tự động kích hoạt một bản ghi tức thì vào Sổ cái công khai.
-            Các khoản phân phối hiện vật và tài chính cho Người thụ hưởng phải được xác thực bằng biên bản và hình ảnh thực địa trước khi đóng trạng thái hoàn tất.
+
+            {translate("everySuccessfulSandboxOrGatewayPaymentAutomaticallyCreatesA_1239")}
           </p>
         </div>
       </div>

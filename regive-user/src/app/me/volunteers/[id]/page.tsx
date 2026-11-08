@@ -1,5 +1,5 @@
 'use client';
-
+import { useTranslations } from "next-intl";
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { volunteerService } from '@/services/volunteerService';
 import { VolunteerRegistration } from '@/types';
-import { formatDate, formatDateTime } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { getErrorMessage } from '@/lib/errors';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { StatusBadge } from '@/components/shared/StatusBadge';
@@ -40,29 +40,32 @@ import {
   StatTile,
 } from '@/components/shared/DetailPrimitives';
 
-const VOLUNTEER_STEPS = [
-  { title: 'Gửi đăng ký', description: 'Hồ sơ tình nguyện được gửi tới ban điều phối.' },
-  { title: 'Xét duyệt hồ sơ', description: 'Ban điều phối kiểm tra kỹ năng và lịch rảnh.' },
-  { title: 'Phân công lịch', description: 'Bạn nhận được ngày, khung giờ và địa điểm cụ thể.' },
-  { title: 'Sẵn sàng tham gia', description: 'Có mặt đúng hẹn và phối hợp cùng đội tình nguyện.' },
-];
-
-const PREPARE_CHECKLIST = [
-  'Xác nhận lại ngày, khung giờ và địa điểm với điều phối viên trước 24 giờ.',
-  'Mặc trang phục gọn gàng, phù hợp với hoạt động ngoài trời.',
-  'Mang theo nước uống, khẩu trang và giấy tờ tùy thân nếu được yêu cầu.',
-  'Có mặt trước giờ hẹn ít nhất 15 phút để nhận bàn giao công việc.',
-  'Chụp lại hình ảnh hoạt động để ban điều phối cập nhật báo cáo minh bạch.',
-];
-
-const formatCalendarDate = (date: Date): string => {
-  const year = date.getFullYear();
-  const month = `${date.getMonth() + 1}`.padStart(2, '0');
-  const day = `${date.getDate()}`.padStart(2, '0');
-  return `${year}${month}${day}`;
-};
 
 export default function VolunteerDetailPage() {
+  const { formatDate, formatDateTime } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+  const VOLUNTEER_STEPS = [
+    { title: translate("submitRegistration_905"), description: translate("yourVolunteerApplicationIsSentToCoordinators_906") },
+    { title: translate("applicationReview_907"), description: translate("coordinatorsReviewYourSkillsAndAvailability_908") },
+    { title: translate("scheduleAssignment_909"), description: translate("youReceiveASpecificDateTimeSlotAndLocation_910") },
+    { title: translate("readyToParticipate_911"), description: translate("arriveOnTimeAndWorkWithTheVolunteerTeam_912") },
+  ];
+
+  const PREPARE_CHECKLIST = [
+    translate("confirmTheDateTimeAndLocationWithYourCoordinator_913"),
+    translate("wearPracticalClothingSuitableForOutdoorActivities_914"),
+    translate("bringWaterAMaskAndIdentificationIfRequested_915"),
+    translate("arriveAtLeast15MinutesEarlyToReceiveYour_916"),
+    translate("takeActivityPhotosSoCoordinatorsCanUpdateTransparencyReports_917"),
+  ];
+
+  const formatCalendarDate = (date: Date): string => {
+    const year = date.getFullYear();
+    const month = `${date.getMonth() + 1}`.padStart(2, '0');
+    const day = `${date.getDate()}`.padStart(2, '0');
+    return `${year}${month}${day}`;
+  };
+
   const params = useParams();
   const id = params?.id as string;
 
@@ -82,7 +85,7 @@ export default function VolunteerDetailPage() {
         if (!cancelled) setRegistration(detail);
       } catch (err) {
         if (!cancelled) {
-          setError(getErrorMessage(err, 'Không thể tải thông tin đăng ký tình nguyện'));
+          setError(getErrorMessage(err, translate("unableToLoadVolunteerRegistrationDetails_918")));
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -92,7 +95,7 @@ export default function VolunteerDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, translate]);
 
   const campaign =
     registration && registration.campaign && typeof registration.campaign === 'object'
@@ -116,8 +119,7 @@ export default function VolunteerDetailPage() {
     return 1;
   }, [registration, isRejected, isCancelled, isApproved]);
 
-  const steps = useMemo(
-    () =>
+  const steps = (() =>
       VOLUNTEER_STEPS.map((step, index) => {
         if (index === 0) {
           return {
@@ -166,17 +168,15 @@ export default function VolunteerDetailPage() {
           title: step.title,
           description: <span className="text-xs">{step.description}</span>,
         };
-      }),
-    [registration, schedule]
-  );
+      }))();
 
-  const timelineItems = useMemo<TimelineItem[]>(() => {
+  const timelineItems: TimelineItem[] = (() => {
     if (!registration) return [];
     const items: TimelineItem[] = [
       {
-        phase: 'Bước 1',
-        title: 'Gửi đăng ký tình nguyện',
-        description: 'Hồ sơ của bạn đã được gửi tới ban điều phối chiến dịch.',
+        phase: translate("step1_527"),
+        title: translate("submitVolunteerRegistration_919"),
+        description: translate("yourApplicationHasBeenSentToCampaignCoordinators_920"),
         date: formatDateTime(registration.createdAt),
         status: 'completed',
       },
@@ -184,11 +184,11 @@ export default function VolunteerDetailPage() {
 
     if (isRejected || isCancelled) {
       items.push({
-        phase: 'Kết thúc',
-        title: isRejected ? 'Hồ sơ bị từ chối' : 'Đăng ký đã bị hủy',
+        phase: translate("end_530"),
+        title: isRejected ? translate("applicationDeclined_921") : translate("registrationCancelled_922"),
         description: isRejected
-          ? 'Ban điều phối chưa thể sắp xếp bạn vào đợt tình nguyện này. Bạn có thể đăng ký chiến dịch khác.'
-          : 'Đăng ký tình nguyện đã được hủy bỏ.',
+          ? translate("coordinatorsCannotAssignYouToThisVolunteerActivityYou_923")
+          : translate("yourVolunteerRegistrationWasCancelled_924"),
         date: formatDateTime(registration.reviewedAt || registration.updatedAt),
         status: 'completed',
       });
@@ -196,38 +196,36 @@ export default function VolunteerDetailPage() {
     }
 
     items.push({
-      phase: 'Bước 2',
-      title: 'Xét duyệt hồ sơ',
+      phase: translate("step2_536"),
+      title: translate("applicationReview_907"),
       description: isApproved
-        ? 'Ban điều phối đã duyệt hồ sơ của bạn.'
-        : 'Ban điều phối đang kiểm tra kỹ năng và lịch rảnh của bạn.',
+        ? translate("coordinatorsHaveApprovedYourApplication_925")
+        : translate("coordinatorsAreReviewingYourSkillsAndAvailability_926"),
       date: registration.reviewedAt ? formatDateTime(registration.reviewedAt) : undefined,
       status: isApproved ? 'completed' : 'in_progress',
     });
 
     items.push({
-      phase: 'Bước 3',
-      title: 'Phân công lịch tham gia',
+      phase: translate("step3_541"),
+      title: translate("assignParticipationSchedule_927"),
       description: hasSchedule
-        ? `Bạn được phân công${schedule?.timeSlot ? ` khung ${schedule.timeSlot}` : ''}${
-            schedule?.location ? ` tại ${schedule.location}` : ''
-          }.`
-        : 'Lịch phân công sẽ được cập nhật sau khi hồ sơ được duyệt.',
+        ? translate("youAreAssigned_928", { value1: schedule?.timeSlot ? ` khung ${schedule.timeSlot}` : '', value2: schedule?.location ? translate("at_929", { value1: schedule.location }) : '' })
+        : translate("yourScheduleWillBeUpdatedAfterApproval_930"),
       date: schedule?.date ? formatDate(schedule.date) : undefined,
       status: hasSchedule ? 'completed' : isApproved ? 'in_progress' : 'upcoming',
     });
 
     items.push({
-      phase: 'Hoàn tất',
-      title: 'Sẵn sàng tham gia',
-      description: 'Bạn đã sẵn sàng cho buổi tình nguyện theo lịch phân công.',
+      phase: translate("complete_546"),
+      title: translate("readyToParticipate_911"),
+      description: translate("youAreReadyForYourScheduledVolunteerActivity_931"),
       status: isApproved && hasSchedule ? 'completed' : 'upcoming',
     });
 
     return items;
-  }, [registration, isApproved, isRejected, isCancelled, hasSchedule, schedule]);
+  })();
 
-  const calendarUrl = useMemo(() => {
+  const calendarUrl = (() => {
     if (!schedule?.date) return null;
     const start = new Date(schedule.date);
     if (Number.isNaN(start.getTime())) return null;
@@ -235,12 +233,12 @@ export default function VolunteerDetailPage() {
 
     const searchParams = new URLSearchParams({
       action: 'TEMPLATE',
-      text: `Tình nguyện: ${campaign?.title || 'Chiến dịch ReGive'}`,
+      text: translate("volunteering_932", { value1: campaign?.title || translate("regiveCampaign_933") }),
       dates: `${formatCalendarDate(start)}/${formatCalendarDate(end)}`,
       details: [
-        `Khung giờ: ${schedule.timeSlot || 'Theo phân công của ban điều phối'}`,
-        schedule.location ? `Địa điểm: ${schedule.location}` : '',
-        'Lịch được tạo từ ReGive.',
+        translate("time_934", { value1: schedule.timeSlot || translate("asAssignedByCoordinators_935") }),
+        schedule.location ? translate("location_936", { value1: schedule.location }) : '',
+        translate("scheduleCreatedByRegive_937"),
       ]
         .filter(Boolean)
         .join('\n'),
@@ -248,21 +246,21 @@ export default function VolunteerDetailPage() {
     });
 
     return `https://calendar.google.com/calendar/render?${searchParams.toString()}`;
-  }, [schedule, campaign]);
+  })();
 
   const handleCopyLocation = async () => {
     if (!schedule?.location) return;
     try {
       await navigator.clipboard.writeText(schedule.location);
-      message.success('Đã sao chép địa điểm!');
+      message.success(translate("locationCopied_938"));
     } catch {
-      message.error('Trình duyệt không cho phép sao chép tự động');
+      message.error(translate("yourBrowserDoesNotAllowAutomaticCopying_939"));
     }
   };
 
   if (loading) {
     return (
-      <DashboardLayout title="Chi tiết đăng ký tình nguyện" subtitle="Đang tải hồ sơ tình nguyện…">
+      <DashboardLayout title={translate("volunteerRegistrationDetails_940")} subtitle={translate("loadingVolunteerApplication_941")}>
         <DetailSkeleton />
       </DashboardLayout>
     );
@@ -270,25 +268,26 @@ export default function VolunteerDetailPage() {
 
   if (error || !registration) {
     return (
-      <DashboardLayout title="Chi tiết đăng ký tình nguyện">
+      <DashboardLayout title={translate("volunteerRegistrationDetails_940")}>
         <div className="max-w-2xl mx-auto py-8 space-y-4">
           <DetailBreadcrumb
             items={[
-              { label: 'Trang chủ', href: '/' },
-              { label: 'Đăng ký tình nguyện', href: '/me/volunteers' },
-              { label: 'Không tìm thấy' },
+              { label: translate("home_199"), href: '/' },
+              { label: translate("volunteerRegistration_942"), href: '/me/volunteers' },
+              { label: translate("notFound_552") },
             ]}
           />
           <Alert
             type="error"
             showIcon
-            message="Không thể hiển thị hồ sơ tình nguyện"
-            description={error || 'Không tìm thấy dữ liệu đăng ký tình nguyện.'}
+            message={translate("unableToDisplayTheVolunteerApplication_943")}
+            description={error || translate("volunteerRegistrationDetailsNotFound_944")}
             className="rounded-2xl"
           />
           <Link href="/me/volunteers">
             <Button icon={<ArrowLeft className="w-4 h-4" />} className="rounded-xl">
-              Quay lại danh sách đăng ký
+
+              {translate("backToRegistrations_945")}
             </Button>
           </Link>
         </div>
@@ -298,13 +297,13 @@ export default function VolunteerDetailPage() {
 
   return (
     <DashboardLayout
-      title="Chi tiết đăng ký tình nguyện"
-      subtitle={`Mã hồ sơ #${referenceCode}`}
+      title={translate("volunteerRegistrationDetails_940")}
+      subtitle={translate("application_820", { value1: referenceCode })}
     >
       <DetailBreadcrumb
         items={[
-          { label: 'Trang chủ', href: '/' },
-          { label: 'Đăng ký tình nguyện', href: '/me/volunteers' },
+          { label: translate("home_199"), href: '/' },
+          { label: translate("volunteerRegistration_942"), href: '/me/volunteers' },
           { label: `#${referenceCode}` },
         ]}
       />
@@ -318,26 +317,26 @@ export default function VolunteerDetailPage() {
           <div className="space-y-3 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 border border-white/25 rounded-full px-2.5 py-1">
-                <HandHeart className="w-3.5 h-3.5" /> Tình nguyện viên
+                <HandHeart className="w-3.5 h-3.5" />  {translate("volunteers_210")}
               </span>
               <StatusBadge type="volunteer" status={registration.status} />
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-black leading-tight break-words">
-              {campaign?.title || 'Đăng ký tình nguyện chiến dịch'}
+              {campaign?.title || translate("campaignVolunteerRegistration_946")}
             </h1>
 
             <p className="text-sm text-white/80 leading-relaxed max-w-2xl">
               {isRejected
-                ? 'Hồ sơ của bạn chưa được sắp xếp vào đợt tình nguyện này. Bạn vẫn có thể đồng hành cùng các chiến dịch khác của ReGive.'
+                ? translate("youWereNotAssignedToThisVolunteerActivityYou_947")
                 : isCancelled
-                  ? 'Đăng ký tình nguyện đã được hủy. Bạn có thể đăng ký lại nếu chiến dịch vẫn đang mở.'
-                  : 'Cảm ơn bạn đã dành thời gian và kỹ năng để đồng hành cùng chiến dịch.'}
+                  ? translate("yourVolunteerRegistrationWasCancelledYouMayRegisterAgain_948")
+                  : translate("thankYouForContributingYourTimeAndSkillsTo_949")}
             </p>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/75">
               <span className="inline-flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5" /> Đăng ký {formatDateTime(registration.createdAt)}
+                <Calendar className="w-3.5 h-3.5" />  {translate("registered_950")} {formatDateTime(registration.createdAt)}
               </span>
               {campaign?.location && (
                 <span className="inline-flex items-center gap-1.5 min-w-0">
@@ -354,30 +353,31 @@ export default function VolunteerDetailPage() {
           <div className="rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm p-5 space-y-4">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-white/70">
-                Lịch phân công
+
+                {translate("assignedSchedule_951")}
               </p>
               {hasSchedule ? (
                 <div className="mt-2 space-y-2 text-sm">
                   <p className="flex items-center gap-2 font-bold">
                     <Calendar className="w-4 h-4 shrink-0" />
-                    {schedule?.date ? formatDate(schedule.date) : 'Chưa xác định ngày'}
+                    {schedule?.date ? formatDate(schedule.date) : translate("dateNotDetermined_952")}
                   </p>
                   <p className="flex items-center gap-2">
                     <Clock className="w-4 h-4 shrink-0" />
-                    {schedule?.timeSlot || 'Theo phân công'}
+                    {schedule?.timeSlot || translate("asAssigned_953")}
                   </p>
                   <p className="flex items-start gap-2">
                     <MapPin className="w-4 h-4 shrink-0 mt-0.5" />
                     <span className="break-words">
-                      {schedule?.location || 'Chưa xác định địa điểm'}
+                      {schedule?.location || translate("locationNotDetermined_954")}
                     </span>
                   </p>
                 </div>
               ) : (
                 <p className="text-sm text-white/80 mt-2 leading-relaxed">
                   {isApproved
-                    ? 'Hồ sơ đã được duyệt, đang chờ điều phối viên xếp lịch cụ thể.'
-                    : 'Lịch phân công sẽ xuất hiện sau khi hồ sơ được duyệt.'}
+                    ? translate("yourApplicationIsApprovedAwaitingASpecificScheduleFrom_955")
+                    : translate("yourScheduleWillAppearAfterApproval_956")}
                 </p>
               )}
             </div>
@@ -390,7 +390,8 @@ export default function VolunteerDetailPage() {
                     icon={<CalendarPlus className="w-4 h-4" />}
                     className="w-full h-11 rounded-xl bg-white text-p-s800 hover:bg-white border-white font-bold"
                   >
-                    Thêm vào Google Calendar
+
+                    {translate("addToGoogleCalendar_957")}
                   </Button>
                 </a>
               )}
@@ -401,7 +402,8 @@ export default function VolunteerDetailPage() {
                     icon={<ExternalLink className="w-4 h-4" />}
                     className="w-full h-11 rounded-xl bg-transparent text-p-s800 !border-white/40 hover:!border-white font-bold"
                   >
-                    Xem chiến dịch
+
+                    {translate("viewCampaign_566")}
                   </Button>
                 </Link>
               )}
@@ -409,7 +411,8 @@ export default function VolunteerDetailPage() {
 
             <p className="text-[11px] text-white/60 leading-relaxed flex items-start gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              Mọi hoạt động tình nguyện đều có điều phối viên hướng dẫn và bảo hộ.
+
+              {translate("allVolunteerActivitiesIncludeCoordinatorGuidanceAndProtection_958")}
             </p>
           </div>
         </div>
@@ -417,8 +420,8 @@ export default function VolunteerDetailPage() {
 
       {/* ── TIẾN TRÌNH HỒ SƠ ── */}
       <DetailSection
-        title="Tiến trình hồ sơ tình nguyện"
-        subtitle="Theo dõi từng bước từ lúc gửi đăng ký đến khi nhận lịch phân công"
+        title={translate("volunteerApplicationProgress_959")}
+        subtitle={translate("followEveryStepFromRegistrationToScheduleAssignment_960")}
         icon={<HandHeart className="w-4 h-4" />}
         extra={<StatusBadge type="volunteer" status={registration.status} />}
       >
@@ -426,11 +429,11 @@ export default function VolunteerDetailPage() {
           <Alert
             type={isRejected ? 'error' : 'warning'}
             showIcon
-            message={isRejected ? 'Hồ sơ đã bị từ chối' : 'Đăng ký đã bị hủy'}
+            message={isRejected ? translate("applicationRejected_961") : translate("registrationCancelled_922")}
             description={
               isRejected
-                ? 'Ban điều phối chưa thể sắp xếp bạn vào đợt tình nguyện này. Hãy thử đăng ký chiến dịch khác phù hợp hơn.'
-                : 'Đăng ký tình nguyện đã được hủy. Bạn có thể đăng ký lại nếu chiến dịch vẫn đang nhận tình nguyện viên.'
+                ? translate("coordinatorsCannotAssignYouToThisActivityTryA_962")
+                : translate("yourRegistrationWasCancelledYouMayRegisterAgainIf_963")
             }
             className="rounded-xl"
           />
@@ -449,38 +452,38 @@ export default function VolunteerDetailPage() {
       {/* ── SỐ LIỆU NHANH ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <StatTile
-          label="Trạng thái hồ sơ"
+          label={translate("applicationStatus_822")}
           value={<StatusBadge type="volunteer" status={registration.status} />}
           hint={
             isApproved
-              ? 'Hồ sơ đã được duyệt'
+              ? translate("applicationApproved_964")
               : isRejected
-                ? 'Hồ sơ không được tiếp nhận'
+                ? translate("applicationNotAccepted_965")
                 : isCancelled
-                  ? 'Đăng ký đã bị hủy'
-                  : 'Đang chờ ban điều phối xét duyệt'
+                  ? translate("registrationCancelled_922")
+                  : translate("awaitingCoordinatorReview_966")
           }
           icon={<BadgeCheck className="w-4 h-4" />}
           tone={isApproved ? 'green' : isRejected || isCancelled ? 'rose' : 'amber'}
         />
         <StatTile
-          label="Chiến dịch"
+          label={translate("campaigns_250")}
           value={campaign?.title || '—'}
-          hint={campaign?.location || 'Chưa có địa điểm'}
+          hint={campaign?.location || translate("noLocationYet_967")}
           icon={<HandHeart className="w-4 h-4" />}
           tone="primary"
         />
         <StatTile
-          label="Ngày đăng ký"
+          label={translate("registrationDate_968")}
           value={formatDate(registration.createdAt)}
-          hint={`Cập nhật: ${formatDateTime(registration.updatedAt)}`}
+          hint={translate("updated_576", { value1: formatDateTime(registration.updatedAt) })}
           icon={<Calendar className="w-4 h-4" />}
           tone="slate"
         />
         <StatTile
-          label="Lịch phân công"
-          value={schedule?.date ? formatDate(schedule.date) : 'Chưa phân công'}
-          hint={schedule?.timeSlot || 'Chờ điều phối viên cập nhật'}
+          label={translate("assignedSchedule_951")}
+          value={schedule?.date ? formatDate(schedule.date) : translate("notAssigned_969")}
+          hint={schedule?.timeSlot || translate("awaitingACoordinatorUpdate_970")}
           icon={<Clock className="w-4 h-4" />}
           tone={hasSchedule ? 'sky' : 'amber'}
         />
@@ -490,44 +493,44 @@ export default function VolunteerDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div className="lg:col-span-2 space-y-6">
           <DetailSection
-            title="Thông tin đăng ký"
-            subtitle="Dữ liệu bạn đã cung cấp khi gửi hồ sơ tình nguyện"
+            title={translate("registrationInformation_971")}
+            subtitle={translate("detailsProvidedInYourVolunteerApplication_972")}
             icon={<FileText className="w-4 h-4" />}
             extra={<StatusBadge type="volunteer" status={registration.status} />}
           >
-            <InfoRow label="Mã hồ sơ" mono>
-              <CodeChip value={registration._id} label="mã hồ sơ" />
+            <InfoRow label={translate("applicationId_842")} mono>
+              <CodeChip value={registration._id} label={translate("applicationId_843")} />
             </InfoRow>
             <InfoRow
-              label="Trạng thái"
+              label={translate("status_568")}
               value={<StatusBadge type="volunteer" status={registration.status} />}
             />
-            <InfoRow label="Chiến dịch" value={campaign?.title || '—'} />
-            <InfoRow label="Ngày gửi hồ sơ" value={formatDateTime(registration.createdAt)} />
+            <InfoRow label={translate("campaigns_250")} value={campaign?.title || '—'} />
+            <InfoRow label={translate("submissionDate_973")} value={formatDateTime(registration.createdAt)} />
             <InfoRow
-              label="Thời điểm xét duyệt"
+              label={translate("reviewTime_974")}
               value={
                 registration.reviewedAt
                   ? formatDateTime(registration.reviewedAt)
-                  : 'Chưa được xét duyệt'
+                  : translate("notReviewedYet_975")
               }
             />
-            <InfoRow label="Cập nhật gần nhất" value={formatDateTime(registration.updatedAt)} />
-            <InfoRow label="Kỹ năng / thế mạnh">
+            <InfoRow label={translate("lastUpdated_588")} value={formatDateTime(registration.updatedAt)} />
+            <InfoRow label={translate("skillsStrengths_976")}>
               <span className="block text-left bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-3 text-sm text-gray-700 leading-relaxed whitespace-pre-line">
-                {registration.skills || 'Bạn chưa ghi rõ kỹ năng.'}
+                {registration.skills || translate("youHaveNotSpecifiedYourSkills_977")}
               </span>
             </InfoRow>
-            <InfoRow label="Thời gian có thể tham gia">
+            <InfoRow label={translate("availableTimes_978")}>
               <span className="block text-left bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-3 text-sm text-gray-700 leading-relaxed whitespace-pre-line">
-                {registration.availabilityNote || 'Bạn chưa ghi rõ lịch rảnh.'}
+                {registration.availabilityNote || translate("youHaveNotSpecifiedYourAvailability_979")}
               </span>
             </InfoRow>
           </DetailSection>
 
           <DetailSection
-            title="Lịch phân công chính thức"
-            subtitle="Thông tin do điều phối viên cập nhật sau khi duyệt hồ sơ"
+            title={translate("officialSchedule_980")}
+            subtitle={translate("updatedByCoordinatorsAfterApplicationApproval_981")}
             icon={<Calendar className="w-4 h-4" />}
             tone={hasSchedule ? 'success' : 'default'}
             extra={
@@ -538,7 +541,8 @@ export default function VolunteerDetailPage() {
                     icon={<CalendarPlus className="w-3.5 h-3.5" />}
                     className="rounded-lg text-xs"
                   >
-                    Thêm vào lịch
+
+                    {translate("addToCalendar_982")}
                   </Button>
                 </a>
               ) : undefined
@@ -549,26 +553,26 @@ export default function VolunteerDetailPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="rounded-2xl border border-p-s100 bg-p-s50/60 p-4">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-p-s700 flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5" /> Ngày tham gia
+                      <Calendar className="w-3.5 h-3.5" />  {translate("participationDate_983")}
                     </p>
                     <p className="text-sm font-black text-gray-900 mt-1.5">
-                      {schedule?.date ? formatDate(schedule.date) : 'Chưa xác định'}
+                      {schedule?.date ? formatDate(schedule.date) : translate("notDetermined_984")}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-sky-100 bg-sky-50/60 p-4">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-sky-700 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" /> Khung giờ
+                      <Clock className="w-3.5 h-3.5" />  {translate("timeSlot_985")}
                     </p>
                     <p className="text-sm font-black text-gray-900 mt-1.5">
-                      {schedule?.timeSlot || 'Theo phân công'}
+                      {schedule?.timeSlot || translate("asAssigned_953")}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-sec-s100 bg-sec-s50/60 p-4">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-sec-s700 flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5" /> Địa điểm
+                      <MapPin className="w-3.5 h-3.5" />  {translate("location_986")}
                     </p>
                     <p className="text-sm font-black text-gray-900 mt-1.5 break-words">
-                      {schedule?.location || 'Chưa xác định'}
+                      {schedule?.location || translate("notDetermined_984")}
                     </p>
                   </div>
                 </div>
@@ -580,32 +584,33 @@ export default function VolunteerDetailPage() {
                     onClick={handleCopyLocation}
                     className="rounded-xl"
                   >
-                    Sao chép địa điểm tập trung
+
+                    {translate("copyMeetingLocation_987")}
                   </Button>
                 )}
 
                 <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-3.5 text-xs text-emerald-900 flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                  Hãy có mặt trước giờ hẹn ít nhất 15 phút và liên hệ điều phối viên nếu có thay
-                  đổi đột xuất.
+
+                  {translate("arriveAtLeast15MinutesEarlyAndContactYour_988")}
                 </div>
               </div>
             ) : (
               <InlineEmpty
                 icon={<Calendar className="w-5 h-5" />}
-                title={isApproved ? 'Đã duyệt — đang chờ phân công lịch' : 'Chưa có lịch phân công'}
+                title={isApproved ? translate("approvedAwaitingSchedule_989") : translate("noAssignedScheduleYet_990")}
                 description={
                   isApproved
-                    ? 'Điều phối viên đang sắp xếp ngày, khung giờ và địa điểm phù hợp với lịch rảnh của bạn.'
-                    : 'Lịch phân công chỉ xuất hiện sau khi hồ sơ của bạn được duyệt.'
+                    ? translate("coordinatorsAreArrangingADateTimeAndLocationMatching_991")
+                    : translate("yourScheduleAppearsOnlyAfterYourApplicationIsApproved_992")
                 }
               />
             )}
           </DetailSection>
 
           <DetailSection
-            title="Chiến dịch bạn đăng ký"
-            subtitle="Thông tin chiến dịch và thời gian diễn ra"
+            title={translate("yourRegisteredCampaign_993")}
+            subtitle={translate("campaignInformationAndDates_994")}
             icon={<HandHeart className="w-4 h-4" />}
             extra={
               campaign?._id ? (
@@ -615,7 +620,8 @@ export default function VolunteerDetailPage() {
                     icon={<ExternalLink className="w-3.5 h-3.5" />}
                     className="rounded-lg text-xs"
                   >
-                    Mở chiến dịch
+
+                    {translate("openCampaign_600")}
                   </Button>
                 </Link>
               ) : undefined
@@ -628,7 +634,7 @@ export default function VolunteerDetailPage() {
                     {campaign.bannerImage ? (
                       <img
                         src={campaign.bannerImage}
-                        alt={campaign.title || 'Ảnh chiến dịch'}
+                        alt={campaign.title || translate("campaignImage_601")}
                         className="w-full h-full object-cover"
                         loading="lazy"
                       />
@@ -667,7 +673,8 @@ export default function VolunteerDetailPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="rounded-2xl border border-gray-100 bg-gray-50/60 p-3.5">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                      Bắt đầu
+
+                      {translate("start_995")}
                     </p>
                     <p className="text-sm font-bold text-gray-900 mt-1">
                       {campaign.startDate ? formatDate(campaign.startDate) : '—'}
@@ -675,7 +682,8 @@ export default function VolunteerDetailPage() {
                   </div>
                   <div className="rounded-2xl border border-gray-100 bg-gray-50/60 p-3.5">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                      Kết thúc
+
+                      {translate("end_530")}
                     </p>
                     <p className="text-sm font-bold text-gray-900 mt-1">
                       {campaign.endDate ? formatDate(campaign.endDate) : '—'}
@@ -686,15 +694,15 @@ export default function VolunteerDetailPage() {
             ) : (
               <InlineEmpty
                 icon={<HandHeart className="w-5 h-5" />}
-                title="Không tìm thấy thông tin chiến dịch"
-                description="Chiến dịch có thể đã bị ẩn hoặc dữ liệu chưa được đồng bộ."
+                title={translate("campaignInformationNotFound_605")}
+                description={translate("theCampaignMayBeHiddenOrItsDetailsHave_606")}
               />
             )}
           </DetailSection>
 
           <DetailSection
-            title="Kết quả xét duyệt"
-            subtitle="Người phụ trách và thời điểm cập nhật hồ sơ"
+            title={translate("reviewResult_996")}
+            subtitle={translate("assignedStaffAndApplicationUpdateTime_997")}
             icon={<UserRound className="w-4 h-4" />}
             tone={isApproved ? 'success' : isRejected ? 'warning' : 'default'}
           >
@@ -706,7 +714,7 @@ export default function VolunteerDetailPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-gray-900 truncate">
-                      {reviewer.fullName || 'Điều phối viên ReGive'}
+                      {reviewer.fullName || translate("regiveCoordinator_851")}
                     </p>
                     {reviewer.email && (
                       <p className="text-[11px] text-gray-500 truncate">{reviewer.email}</p>
@@ -714,19 +722,19 @@ export default function VolunteerDetailPage() {
                   </div>
                 </div>
                 <InfoRow
-                  label="Thời điểm xét duyệt"
+                  label={translate("reviewTime_974")}
                   value={registration.reviewedAt ? formatDateTime(registration.reviewedAt) : '—'}
                 />
                 <InfoRow
-                  label="Kết quả"
+                  label={translate("result_853")}
                   value={<StatusBadge type="volunteer" status={registration.status} />}
                 />
               </div>
             ) : (
               <InlineEmpty
                 icon={<UserRound className="w-5 h-5" />}
-                title="Chưa có kết quả xét duyệt"
-                description="Hồ sơ đang chờ điều phối viên kiểm tra kỹ năng và lịch rảnh của bạn."
+                title={translate("noReviewResultYet_998")}
+                description={translate("yourApplicationIsAwaitingAReviewOfYourSkills_999")}
               />
             )}
 
@@ -734,16 +742,16 @@ export default function VolunteerDetailPage() {
               <Alert
                 type="error"
                 showIcon
-                message="Vì sao hồ sơ có thể bị từ chối?"
-                description="Thường do chiến dịch đã đủ tình nguyện viên, kỹ năng chưa phù hợp hoặc lịch rảnh không trùng với đợt triển khai. Bạn có thể đăng ký chiến dịch khác."
+                message={translate("whyMightAnApplicationBeDeclined_1000")}
+                description={translate("theCampaignMayHaveEnoughVolunteersNeedDifferentSkills_1001")}
                 className="rounded-xl mt-4"
               />
             )}
           </DetailSection>
 
           <DetailSection
-            title="Chuẩn bị trước buổi tình nguyện"
-            subtitle="Danh sách gợi ý giúp bạn tham gia hiệu quả và an toàn"
+            title={translate("prepareForYourVolunteerActivity_1002")}
+            subtitle={translate("suggestionsToHelpYouParticipateSafelyAndEffectively_1003")}
             icon={<ListChecks className="w-4 h-4" />}
           >
             <ul className="space-y-3">
@@ -761,8 +769,8 @@ export default function VolunteerDetailPage() {
             </ul>
             <p className="text-[11px] text-gray-400 mt-3 leading-relaxed flex items-start gap-1.5">
               <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              Đây là gợi ý chung. Hướng dẫn chính thức sẽ do điều phối viên của chiến dịch cung cấp
-              khi bạn nhận lịch phân công.
+
+              {translate("theseAreGeneralSuggestionsYourCampaignCoordinatorWillProvide_1004")}
             </p>
           </DetailSection>
         </div>
@@ -770,42 +778,47 @@ export default function VolunteerDetailPage() {
         {/* ── CỘT PHẢI: TIẾN TRÌNH / HỖ TRỢ ── */}
         <div className="space-y-6">
           <DetailSection
-            title="Tiến trình hồ sơ"
-            subtitle="Các mốc quan trọng của đăng ký tình nguyện"
+            title={translate("applicationProgress_873")}
+            subtitle={translate("importantVolunteerRegistrationMilestones_1005")}
             icon={<Clock className="w-4 h-4" />}
           >
             <Timeline items={timelineItems} />
           </DetailSection>
 
           <DetailSection
-            title="Liên hệ & hỗ trợ"
-            subtitle="Điều phối viên luôn sẵn sàng giải đáp"
+            title={translate("contactSupport_1006")}
+            subtitle={translate("yourCoordinatorIsReadyToAnswerQuestions_1007")}
             icon={<Sparkles className="w-4 h-4" />}
           >
             <ul className="space-y-3 text-xs text-gray-600 leading-relaxed">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-p-s600 mt-0.5 shrink-0" />
-                Mỗi chiến dịch chỉ nhận một đăng ký tình nguyện cho mỗi tài khoản.
+
+                {translate("eachAccountCanRegisterOncePerCampaign_1008")}
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-p-s600 mt-0.5 shrink-0" />
-                Nếu có việc đột xuất, hãy báo cho điều phối viên sớm nhất có thể.
+
+                {translate("tellYourCoordinatorAsSoonAsPossibleIfSomething_1009")}
               </li>
               <li className="flex items-start gap-2">
                 <XCircle className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-                Không tự ý thay đổi địa điểm hoặc thời gian khi chưa được duyệt.
+
+                {translate("doNotChangeTheLocationOrTimeWithoutApproval_1010")}
               </li>
             </ul>
 
             <div className="pt-4 space-y-2">
               <Link href="/support/new" className="block">
                 <Button block icon={<HandHeart className="w-4 h-4" />} className="rounded-xl">
-                  Gửi yêu cầu hỗ trợ
+
+                  {translate("submitASupportRequest_641")}
                 </Button>
               </Link>
               <Link href="/faq" className="block">
                 <Button block icon={<FileText className="w-4 h-4" />} className="rounded-xl">
-                  Câu hỏi thường gặp
+
+                  {translate("frequentlyAskedQuestions_642")}
                 </Button>
               </Link>
             </div>
@@ -817,13 +830,15 @@ export default function VolunteerDetailPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-3xl border border-gray-100 bg-white p-4 shadow-sm">
         <p className="text-xs text-gray-500 flex items-center gap-2 flex-wrap">
           <Hash className="w-3.5 h-3.5 text-gray-400" />
-          Mã hồ sơ:
+
+          {translate("applicationId_883")}
           <span className="font-mono font-bold text-gray-800">#{referenceCode}</span>
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href="/me/volunteers">
             <Button icon={<ArrowLeft className="w-4 h-4" />} className="rounded-xl">
-              Về danh sách đăng ký
+
+              {translate("backToRegistrationList_1011")}
             </Button>
           </Link>
           {campaign?._id && (
@@ -833,7 +848,8 @@ export default function VolunteerDetailPage() {
                 icon={<ExternalLink className="w-4 h-4" />}
                 className="rounded-xl"
               >
-                Xem chiến dịch
+
+                {translate("viewCampaign_566")}
               </Button>
             </Link>
           )}

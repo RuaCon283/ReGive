@@ -1,38 +1,42 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useTranslations } from "next-intl";
+import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { Button, Alert, Tag } from 'antd';
 import { CheckCheck, CheckCircle2, Clock, ArrowRight } from 'lucide-react';
 import { notificationService } from '@/services/notificationService';
 import { Notification } from '@/types';
-import { formatDateTime } from '@/lib/format';
+import { useLocalizedFormat } from "@/i18n/useLocalizedFormat";
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { TableSkeleton } from '@/components/shared/LoadingSkeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
 
 export default function NotificationsPage() {
+  const { formatDateTime } = useLocalizedFormat();
+  const translate = useTranslations("ui");
+
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [unreadOnly, setUnreadOnly] = useState(false);
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const data = await notificationService.listMine(unreadOnly ? { unread: true } : undefined);
       setNotifications(data);
     } catch (err: any) {
-      setError(err.message || 'Không thể tải thông báo');
+      setError(err.message || translate("unableToLoadNotifications_1012"));
     } finally {
       setLoading(false);
     }
-  };
+  }, [translate, unreadOnly]);
 
   useEffect(() => {
     fetchNotifications();
-  }, [unreadOnly]);
+  }, [unreadOnly, fetchNotifications]);
 
   const handleMarkRead = async (id: string) => {
     try {
@@ -64,8 +68,8 @@ export default function NotificationsPage() {
 
   return (
     <DashboardLayout
-      title="Thông Báo Của Bạn"
-      subtitle="Cập nhật trạng thái quyên góp, tình nguyện và đơn hàng của bạn"
+      title={translate("yourNotifications_1013")}
+      subtitle={translate("updatesOnYourDonationsVolunteeringAndOrders_1014")}
     >
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3">
@@ -74,25 +78,26 @@ export default function NotificationsPage() {
               onClick={() => setUnreadOnly(!unreadOnly)}
               className={unreadOnly ? 'border-p-s600 text-p-s700 bg-p-s50' : ''}
             >
-              {unreadOnly ? 'Xem tất cả' : 'Chỉ chưa đọc'}
+              {unreadOnly ? translate("viewAll_434") : translate("unreadOnly_1015")}
             </Button>
             <Button
               size="small"
               icon={<CheckCheck className="w-3.5 h-3.5" />}
               onClick={handleMarkAllRead}
             >
-              Đánh dấu tất cả đã đọc
+
+              {translate("markAllAsRead_1016")}
             </Button>
           </div>
 
-        {error && <Alert message="Lỗi" description={error} type="error" showIcon />}
+        {error && <Alert message={translate("error_59")} description={error} type="error" showIcon />}
 
         {loading ? (
           <TableSkeleton rows={4} />
         ) : notifications.length === 0 ? (
           <EmptyState
-            title="Không có thông báo mới"
-            description="Bạn đã cập nhật tất cả thông tin mới nhất trên hệ thống."
+            title={translate("noNewNotifications_1017")}
+            description={translate("youReAllCaughtUp_1018")}
           />
         ) : (
           <div className="space-y-3">
@@ -131,7 +136,7 @@ export default function NotificationsPage() {
                         className="inline-flex items-center gap-1 text-p-s700 font-semibold hover:underline"
                         onClick={() => !n.isRead && handleMarkRead(n._id)}
                       >
-                        <span>Xem chi tiết</span>
+                        <span>{translate("viewDetails_772")}</span>
                         <ArrowRight className="w-3 h-3" />
                       </Link>
                     </div>
@@ -142,10 +147,11 @@ export default function NotificationsPage() {
                       type="text"
                       size="small"
                       onClick={() => handleMarkRead(n._id)}
-                      title="Đánh dấu đã đọc"
+                      title={translate("markAsRead_1019")}
                       className="text-xs text-gray-400 hover:text-p-s600 shrink-0"
                     >
-                      Đã đọc
+
+                      {translate("read_1020")}
                     </Button>
                   )}
                 </div>
