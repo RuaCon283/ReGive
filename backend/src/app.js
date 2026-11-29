@@ -21,6 +21,7 @@ const reportRoutes = require('./routes/reportRoutes');
 const aiRoutes = require('./routes/aiRoutes');
 const commentRoutes = require('./routes/commentRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
+const postRoutes = require('./routes/postRoutes');
 
 const app = express();
 
@@ -54,10 +55,22 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/comments', commentRoutes);
 app.use('/api/uploads', uploadRoutes);
+app.use('/api/posts', postRoutes);
 
 // Serve uploaded files statically
 const path = require('path');
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
+app.use(
+  '/uploads',
+  express.static(path.join(__dirname, '../uploads'), {
+    setHeaders: (res) => {
+      res.setHeader(
+        'Cross-Origin-Resource-Policy',
+        'cross-origin'
+      );
+    },
+  })
+);
 
 app.use(notFound);
 app.use(errorHandler);

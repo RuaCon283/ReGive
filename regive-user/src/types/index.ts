@@ -546,7 +546,7 @@ export type Notification = {
   updatedAt: string;
 };
 
-export type CommentTargetType = 'campaign' | 'product';
+export type CommentTargetType = 'campaign' | 'product' | 'post';
 
 export type CommentAuthor = {
   _id?: string;
@@ -570,7 +570,7 @@ export type ApiResponse<T> = {
   success: boolean;
   message?: string;
   data: T;
-  errors?: any;
+  errors?: unknown;
 };
 
 export type TransparencyTransaction = {
@@ -596,4 +596,67 @@ export type TransparencyLedgerData = {
     lastAuditedAt: string;
   };
   transactions: TransparencyTransaction[];
+};
+
+export type PostType =
+  | 'general'
+  | 'campaign_update'
+  | 'volunteer_story'
+  | 'announcement';
+
+export type PostStatus = 'published' | 'hidden';
+
+export type PostAuthor = {
+  _id: string;
+  fullName: string;
+  role: Role | 'ADMIN' | 'EMPLOYEE';
+};
+
+export type PostCampaign = {
+  _id: string;
+  title: string;
+  status: string;
+};
+
+export type Post = {
+  _id: string;
+  author: PostAuthor | null;
+  campaign: PostCampaign | null;
+  content: string;
+  images: string[];
+  type: PostType;
+  status: PostStatus;
+  isPinned: boolean;
+  likeCount: number;
+  commentCount: number;
+  likedByMe: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PostListResponse = {
+  posts: Post[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+export type PostPayload = {
+  content: string;
+  images?: string[];
+  type?: PostType;
+  campaign?: string | null;
+};
+
+export type PostListParams = {
+  page?: number;
+  limit?: number;
+  campaign?: string;
+  type?: PostType;
+};
+
+export type PostReactionResponse = {
+  _id: string;
+  likeCount: number;
+  likedByMe: boolean;
 };

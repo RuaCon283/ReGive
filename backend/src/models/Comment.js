@@ -4,7 +4,7 @@ const commentSchema = new mongoose.Schema(
   {
     targetType: {
       type: String,
-      enum: ['campaign', 'product'],
+      enum: ['campaign', 'product', 'post'],
       required: true,
     },
     targetId: {
