@@ -14,6 +14,8 @@ const suggestionSchema = new mongoose.Schema(
     suitableForMarketplace: { type: Boolean, default: false },
     confidence: { type: Number, default: 0, min: 0, max: 1 },
     rationale: { type: String, default: '' },
+    suggestedTitle: { type: String, default: '' },
+    suggestedDescription: { type: String, default: '' },
   },
   { _id: false }
 );

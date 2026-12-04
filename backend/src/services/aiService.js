@@ -1,8 +1,19 @@
+const fs = require('fs/promises');
+const path = require('path');
 const {
   PRODUCT_CONDITION,
   PRODUCT_QUALITY,
 } = require('../constants/enums');
 const config = require('../config');
+
+const UPLOADS_ROOT = path.resolve(__dirname, '../../uploads');
+const MIME_BY_EXT = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+};
 
 const CATEGORY_KEYWORDS = [
   { category: 'bags', keywords: ['balo', 'tui', 'bag', 'backpack', 'vali'] },
@@ -160,6 +171,8 @@ function runHeuristicAssessmentSync({ name, description, category, images, extra
       confidence,
       rationale:
         'Đánh giá dựa trên thông tin văn bản và siêu dữ liệu hình ảnh của sản phẩm. Cần người phụ trách duyệt trước khi áp dụng.',
+      suggestedTitle: String(name || '').trim().slice(0, 120),
+      suggestedDescription: String(description || '').trim().slice(0, 500),
       impactMetrics: buildImpactMetrics(detectedCategory, suggestedPrice),
     },
     rawResponse: {
@@ -215,6 +228,8 @@ function normalizeAiSuggestion(raw, input) {
     rationale:
       String(raw.rationale || '').trim().slice(0, 1000) ||
       'Gemini gợi ý kết quả này từ thông tin văn bản và tín hiệu hình ảnh của sản phẩm. Cần người phụ trách duyệt trước khi áp dụng.',
+    suggestedTitle: String(raw.suggestedTitle || fallback.suggestedTitle || '').trim().slice(0, 120),
+    suggestedDescription: String(raw.suggestedDescription || fallback.suggestedDescription || '').trim().slice(0, 500),
     impactMetrics: buildImpactMetrics(category, suggestedPrice, raw.impactMetrics || {}),
   };
 }
@@ -222,15 +237,19 @@ function normalizeAiSuggestion(raw, input) {
 function buildGeminiPrompt(input) {
   return [
     'Bạn là thành phần AI đánh giá sản phẩm cho ReGive, một nền tảng từ thiện và chợ đồ cũ tại Việt Nam.',
-    'Hãy phân tích sản phẩm được quyên góp dựa trên văn bản và hình ảnh được cung cấp.',
-    'Chỉ trả về JSON. Không bao gồm markdown.',
+    'Hãy phân tích kỹ cả hình ảnh thực tế (nếu có) và thông tin văn bản của sản phẩm được quyên góp.',
+    'Chỉ trả về JSON hợp lệ. Không bao gồm markdown.',
     '',
-    'Các giá trị category được phép: bags, clothing, books, electronics, toys, home, other.',
-    'Các giá trị condition được phép: new, like_new, good, fair, poor, damaged.',
-    'Các giá trị quality được phép: high, medium, low.',
-    'Giá phải tính bằng VND và thực tế đối với một chợ đồ cũ từ thiện tại Việt Nam.',
-    'Đặt suitableForMarketplace=false cho các món đồ bị hư hỏng, không an toàn, kém chất lượng, không sử dụng được hoặc có rủi ro vệ sinh.',
-    'Kết quả từ AI chỉ là gợi ý. Admin/Employee là con người sẽ xem xét trước khi áp dụng.',
+    'Quy tắc đánh giá:',
+    '- category chỉ được chọn trong: bags, clothing, books, electronics, toys, home, other.',
+    '- condition chỉ được chọn trong: new, like_new, good, fair, poor, damaged.',
+    '- quality chỉ được chọn trong: high, medium, low.',
+    '- suggestedPrice tính bằng VND, thực tế với chợ đồ cũ từ thiện tại Việt Nam (làm tròn nghìn đồng).',
+    '- Đặt suitableForMarketplace=false nếu món đồ bị hư hỏng, nứt vỡ, hở điện, ẩm mốc, rách nát, mất vệ sinh hoặc không an toàn khi sử dụng.',
+    '- Trong rationale (tiếng Việt), hãy nêu rõ các dấu hiệu quan sát được từ hình ảnh (độ mới bề mặt, vết trầy xước, phụ kiện đi kèm, tình trạng sử dụng).',
+    '- suggestedTitle: gợi ý tên sản phẩm ngắn gọn, rõ ràng bằng tiếng Việt (tối đa 120 ký tự).',
+    '- suggestedDescription: gợi ý mô tả tình trạng và đặc điểm sản phẩm quan sát được từ ảnh (tối đa 500 ký tự).',
+    '- Kết quả từ AI chỉ là gợi ý. Admin/Employee là con người sẽ xem xét trước khi áp dụng.',
     '',
     'Dữ liệu sản phẩm:',
     JSON.stringify(
@@ -259,6 +278,8 @@ function geminiResponseSchema() {
       suitableForMarketplace: { type: 'BOOLEAN' },
       confidence: { type: 'NUMBER' },
       rationale: { type: 'STRING' },
+      suggestedTitle: { type: 'STRING' },
+      suggestedDescription: { type: 'STRING' },
       impactMetrics: {
         type: 'OBJECT',
         properties: {
@@ -279,6 +300,8 @@ function geminiResponseSchema() {
       'suitableForMarketplace',
       'confidence',
       'rationale',
+      'suggestedTitle',
+      'suggestedDescription',
       'impactMetrics',
     ],
   };
@@ -309,13 +332,52 @@ async function fetchImageAsInlineData(url, signal) {
   };
 }
 
+async function readLocalUploadAsInlineData(value) {
+  let relPath = null;
+  if (value.startsWith('/uploads/')) {
+    relPath = value.slice('/uploads/'.length);
+  } else {
+    try {
+      const parsed = new URL(value);
+      if (
+        ['localhost', '127.0.0.1'].includes(parsed.hostname) &&
+        parsed.pathname.startsWith('/uploads/')
+      ) {
+        relPath = parsed.pathname.slice('/uploads/'.length);
+      }
+    } catch (_err) {
+      return null;
+    }
+  }
+  if (!relPath) return null;
+
+  const resolved = path.resolve(UPLOADS_ROOT, relPath);
+  if (!resolved.startsWith(UPLOADS_ROOT + path.sep)) return null;
+
+  const ext = path.extname(resolved).toLowerCase();
+  const mimeType = MIME_BY_EXT[ext];
+  if (!mimeType) return null;
+
+  const buf = await fs.readFile(resolved);
+  if (buf.byteLength > GEMINI_IMAGE_MAX_BYTES) return null;
+
+  return {
+    mimeType,
+    data: buf.toString('base64'),
+  };
+}
+
 async function buildImageParts(images, signal) {
   const parts = [];
   for (const image of (images || []).slice(0, 3)) {
     if (typeof image !== 'string' || !image.trim()) continue;
     const value = image.trim();
     const dataUri = parseDataUriImage(value);
-    const inlineImage = dataUri || (await fetchImageAsInlineData(value, signal).catch(() => null));
+    const localImage = dataUri ? null : await readLocalUploadAsInlineData(value).catch(() => null);
+    const inlineImage =
+      dataUri ||
+      localImage ||
+      (await fetchImageAsInlineData(value, signal).catch(() => null));
     if (inlineImage) {
       parts.push({
         inline_data: {
