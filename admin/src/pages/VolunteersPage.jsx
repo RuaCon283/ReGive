@@ -97,7 +97,7 @@ export default function VolunteersPage() {
                 render: (row) => (
                   <div>
                     <p className="font-medium">{displayName(row.user)}</p>
-                    <p className="text-xs text-ink/50">{row.user?.phone || row.user?.email}</p>
+                    <p className="text-xs text-muted-foreground">{row.user?.phone || row.user?.email}</p>
                   </div>
                 ),
               },
@@ -123,7 +123,7 @@ export default function VolunteersPage() {
                   <button
                     type="button"
                     onClick={() => openReview(row)}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-moss hover:bg-ink/5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-primary hover:bg-foreground/5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     <CheckCircle2 size={16} />
                     Duyệt

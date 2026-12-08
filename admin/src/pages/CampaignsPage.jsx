@@ -182,7 +182,7 @@ export default function CampaignsPage() {
                   <div className="flex justify-end gap-1">
                     <Link
                       to={`/campaigns/${oid(row)}`}
-                      className="p-2 rounded-lg text-moss hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
+                      className="icon-button text-primary"
                       title="Xem chi tiết"
                       aria-label="Xem chi tiết"
                     >
@@ -193,7 +193,7 @@ export default function CampaignsPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(row)}
-                          className="p-2 rounded-lg text-forest hover:bg-ink/5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
+                          className="icon-button text-primary"
                           title="Sửa"
                           aria-label="Sửa"
                         >
@@ -202,7 +202,7 @@ export default function CampaignsPage() {
                         <button
                           type="button"
                           onClick={() => setDeleting(row)}
-                          className="p-2 rounded-lg text-rose hover:bg-rose/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+                          className="icon-button text-danger hover:bg-danger-soft hover:text-danger"
                           title="Xoá"
                           aria-label="Xoá"
                         >
@@ -239,7 +239,7 @@ export default function CampaignsPage() {
           <Field label="Địa điểm">
             <Input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} required />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Bắt đầu">
               <Input type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} required />
             </Field>
@@ -247,7 +247,7 @@ export default function CampaignsPage() {
               <Input type="date" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} required />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Trạng thái">
               <Select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
                 {CAMPAIGN_STATUSES.map((s) => (

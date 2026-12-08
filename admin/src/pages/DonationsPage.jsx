@@ -60,7 +60,7 @@ export default function DonationsPage() {
       <PageHeader
         eyebrow="Quyên góp"
         title="Quyên góp"
-        description="Xử lý quyên góp tiền/sản phẩm. Sản phẩm có thể intake vào kho để đánh giá."
+        description="Theo dõi quyên góp tiền và sản phẩm, xác nhận tiếp nhận và chuyển sản phẩm vào kho."
       />
       <div className="mb-4 grid max-w-xl gap-3 sm:grid-cols-2">
         <FilterSelect
@@ -101,7 +101,7 @@ export default function DonationsPage() {
                 render: (row) => (
                   <div>
                     <p className="font-medium">{displayName(row.donor)}</p>
-                    <p className="text-xs text-ink/50">{row.donor?.email}</p>
+                    <p className="text-xs text-muted-foreground">{row.donor?.email}</p>
                   </div>
                 ),
               },
@@ -147,10 +147,10 @@ export default function DonationsPage() {
                         type="button"
                         onClick={() => intake(row)}
                         disabled={busy === oid(row)}
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-forest hover:bg-ink/5 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-primary hover:bg-foreground/5 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       >
                         <PackagePlus size={16} />
-                        Intake sản phẩm
+                        Tiếp nhận sản phẩm
                       </button>
                     ) : null}
                   </div>

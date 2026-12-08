@@ -1,0 +1,8 @@
+{
+  "registerRedirect": "/campaigns/fixture/donate-product",
+  "loginRedirect": "/campaigns/fixture/donate-product",
+  "returnedToContribution": true,
+  "supportIntentPreserved": true,
+  "unsafeRedirectRejected": true,
+  "issues": []
+}

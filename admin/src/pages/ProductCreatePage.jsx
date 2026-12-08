@@ -4,14 +4,10 @@ import {
   ArrowLeft,
   Camera,
   Check,
-  Info,
   Package,
   Palette,
-  Ruler,
-  Scale,
   ShieldCheck,
   Tag,
-  Warehouse,
   X,
 } from 'lucide-react';
 import { productApi, uploadApi } from '../api/client';
@@ -37,22 +33,15 @@ import {
   QUALITIES,
 } from '../lib/constants';
 
-const accentStyles = {
-  moss: { icon: 'bg-moss/10 text-moss' },
-  clay: { icon: 'bg-clay/10 text-clay' },
-  leaf: { icon: 'bg-leaf/10 text-leaf' },
-};
-
-const SectionTitle = ({ icon: Icon, title, subtitle, accent = 'moss' }) => {
-  const s = accentStyles[accent] || accentStyles.moss;
+const SectionTitle = ({ icon: Icon, title, subtitle }) => {
   return (
     <div className="flex items-start gap-3">
-      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${s.icon}`}>
-        <Icon size={20} />
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
+        <Icon size={20} aria-hidden="true" />
       </div>
       <div>
-        <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>
-        {subtitle && <p className="text-sm text-ink/50 mt-0.5">{subtitle}</p>}
+        <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+        {subtitle && <p className="text-sm text-muted-foreground mt-0.5">{subtitle}</p>}
       </div>
     </div>
   );
@@ -165,7 +154,7 @@ export default function ProductCreatePage() {
           <button
             type="button"
             onClick={() => navigate('/products')}
-            className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-forest hover:bg-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-11 rounded-control px-4 py-2 text-sm font-medium text-primary hover:bg-white transition-colors cursor-pointer"
           >
             <ArrowLeft size={16} />
             Quay lại
@@ -179,7 +168,7 @@ export default function ProductCreatePage() {
           <div className="space-y-6 lg:col-span-2">
             {/* Thông tin cơ bản */}
             <Card className="overflow-hidden !p-0">
-              <div className="bg-gradient-to-r from-forest/5 to-moss/5 px-6 py-4 border-b border-forest/8">
+              <div className="bg-n-s50 px-6 py-4 border-b border-border-subtle">
                 <SectionTitle
                   icon={Package}
                   title="Thông tin cơ bản"
@@ -203,7 +192,7 @@ export default function ProductCreatePage() {
                     rows={4}
                   />
                 </Field>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field label="Danh mục">
                     <Select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                       <option value="">— Chọn danh mục —</option>
@@ -226,26 +215,27 @@ export default function ProductCreatePage() {
 
             {/* Giá và tồn kho */}
             <Card className="overflow-hidden !p-0">
-              <div className="bg-gradient-to-r from-clay/5 to-clay/3 px-6 py-4 border-b border-clay/10">
+              <div className="bg-n-s50 px-6 py-4 border-b border-border-subtle">
                 <SectionTitle
                   icon={Tag}
                   title="Giá và tồn kho"
                   subtitle="Thiết lập giá bán và số lượng"
-                  accent="clay"
                 />
               </div>
               <div className="p-6">
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <Field label="Giá bán" required>
                     <div className="relative">
                       <Input
+                        className="pr-8"
                         type="number"
                         min="0"
+                        required
                         value={form.price}
                         onChange={(e) => setForm({ ...form, price: e.target.value })}
                         placeholder="0"
                       />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-ink/40 font-medium pointer-events-none">₫</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium pointer-events-none">₫</span>
                     </div>
                   </Field>
                   <Field label="Giá gốc">
@@ -253,11 +243,12 @@ export default function ProductCreatePage() {
                       <Input
                         type="number"
                         min="0"
+                        className="pr-8"
                         value={form.originalPrice}
                         onChange={(e) => setForm({ ...form, originalPrice: e.target.value })}
                         placeholder="0"
                       />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-ink/40 font-medium pointer-events-none">₫</span>
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-medium pointer-events-none">₫</span>
                     </div>
                   </Field>
                   <Field label="Số lượng tồn">
@@ -275,16 +266,15 @@ export default function ProductCreatePage() {
 
             {/* Đánh giá sơ bộ */}
             <Card className="overflow-hidden !p-0">
-              <div className="bg-gradient-to-r from-leaf/5 to-leaf/3 px-6 py-4 border-b border-leaf/10">
+              <div className="bg-n-s50 px-6 py-4 border-b border-border-subtle">
                 <SectionTitle
                   icon={ShieldCheck}
                   title="Đánh giá sơ bộ"
                   subtitle="Tình trạng và chất lượng sản phẩm"
-                  accent="leaf"
                 />
               </div>
               <div className="p-6">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field label="Tình trạng">
                     <Select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })}>
                       <option value="">— Chưa đánh giá —</option>
@@ -307,7 +297,7 @@ export default function ProductCreatePage() {
 
             {/* Thông tin khác */}
             <Card className="overflow-hidden !p-0">
-              <div className="bg-gradient-to-r from-moss/5 to-moss/3 px-6 py-4 border-b border-moss/10">
+              <div className="bg-n-s50 px-6 py-4 border-b border-border-subtle">
                 <SectionTitle
                   icon={Palette}
                   title="Chi tiết sản phẩm"
@@ -315,7 +305,7 @@ export default function ProductCreatePage() {
                 />
               </div>
               <div className="p-6">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field label={<>Màu sắc</>}>
                     <Select value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })}>
                       <option value="">— Chọn màu —</option>
@@ -355,25 +345,25 @@ export default function ProductCreatePage() {
 
           {/* Cột phải - Sticky sidebar */}
           <div className="space-y-6">
-            <div className="lg:sticky lg:top-6 space-y-6">
+            <div className="lg:sticky lg:top-24 space-y-6">
               {/* Hình ảnh */}
               <Card className="overflow-hidden !p-0">
-                <div className="bg-gradient-to-r from-purple-50 to-purple-50/30 px-6 py-4 border-b border-purple-100">
+                <div className="bg-n-s50 px-6 py-4 border-b border-border-subtle">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-purple-100 text-purple-600">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                       <Camera size={20} />
                     </div>
                     <div>
-                      <h2 className="font-display text-lg font-semibold text-ink">Hình ảnh</h2>
-                      <p className="text-sm text-ink/50 mt-0.5">Tối đa 10 ảnh, sẽ tải lên khi tạo</p>
+                      <h2 className="text-lg font-semibold text-foreground">Hình ảnh</h2>
+                      <p className="text-sm text-muted-foreground mt-0.5">Tối đa 10 ảnh, sẽ tải lên khi tạo</p>
                     </div>
                   </div>
                 </div>
                 <div className="p-6 space-y-4">
                   {form.imageFiles.length > 0 && (
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {form.imageFiles.map((item, i) => (
-                        <div key={i} className="group relative aspect-square rounded-2xl overflow-hidden border border-forest/10 shadow-sm">
+                        <div key={i} className="group relative aspect-square rounded-xl overflow-hidden border border-border-subtle shadow-sm">
                           <img
                             src={item.preview}
                             alt={`Ảnh ${i + 1}`}
@@ -383,13 +373,13 @@ export default function ProductCreatePage() {
                           <button
                             type="button"
                             onClick={() => removeImage(i)}
-                            className="absolute top-2 right-2 p-1.5 rounded-full bg-rose text-white opacity-0 group-hover:opacity-100 transition-all cursor-pointer shadow-lg hover:bg-rose/90"
+                            className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-control bg-danger text-white transition-colors hover:bg-danger-hover"
                             aria-label="Xoá ảnh"
                           >
                             <X size={14} />
                           </button>
                           {i === 0 && (
-                            <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-forest/80 text-white text-xs font-medium backdrop-blur-sm">
+                            <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-primary/80 text-white text-xs font-medium backdrop-blur-sm">
                               Ảnh bìa
                             </span>
                           )}
@@ -397,13 +387,13 @@ export default function ProductCreatePage() {
                       ))}
                     </div>
                   )}
-                  <label className="block w-full rounded-2xl border-2 border-dashed border-forest/15 bg-gradient-to-b from-forest/3 to-transparent hover:from-forest/8 hover:border-forest/30 transition-all flex flex-col items-center justify-center gap-3 py-10 cursor-pointer group">
-                    <div className="p-3 rounded-2xl bg-forest/8 group-hover:bg-forest/12 transition-colors">
-                      <Camera size={24} className="text-forest/50 group-hover:text-forest/70 transition-colors" />
+                  <label className="block w-full rounded-xl border-2 border-dashed border-border-subtle bg-n-s50 hover:bg-primary-soft hover:border-primary/30 transition-all flex flex-col items-center justify-center gap-3 py-10 cursor-pointer group focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
+                    <div className="p-3 rounded-xl bg-primary/8 group-hover:bg-primary/12 transition-colors">
+                      <Camera size={24} className="text-primary/50 group-hover:text-primary/70 transition-colors" />
                     </div>
                     <div className="text-center">
-                      <span className="text-sm text-forest font-semibold block">Chọn ảnh để tải lên</span>
-                      <span className="text-xs text-ink/40 mt-1 block">PNG, JPG, WEBP • Tối đa 10 ảnh</span>
+                      <span className="text-sm text-primary font-semibold block">Chọn ảnh để tải lên</span>
+                      <span className="text-xs text-muted-foreground mt-1 block">PNG, JPG, WEBP • Tối đa 10 ảnh</span>
                     </div>
                     <input
                       type="file"
@@ -413,12 +403,13 @@ export default function ProductCreatePage() {
                         handleImageSelect(e.target.files);
                         e.target.value = '';
                       }}
-                      className="hidden"
+                      className="sr-only"
+                      aria-label="Chọn ảnh sản phẩm"
                     />
                   </label>
                   {form.imageFiles.length > 0 && (
-                    <div className="flex items-center gap-2 text-xs text-ink/50">
-                      <Check size={14} className="text-moss" />
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Check size={14} className="text-primary" />
                       <span>{form.imageFiles.length} ảnh đã chọn</span>
                     </div>
                   )}
@@ -428,16 +419,16 @@ export default function ProductCreatePage() {
               {/* Progress */}
               <Card className="!p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-medium text-ink/70">Hoàn thiện</span>
-                  <span className="text-sm font-semibold text-forest">{progressPercent}%</span>
+                  <span className="text-sm font-medium text-muted-foreground">Hoàn thiện</span>
+                  <span className="text-sm font-semibold text-primary">{progressPercent}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-mist overflow-hidden">
+                <div className="h-2 rounded-full bg-muted overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-forest to-moss transition-all duration-500"
+                    className="h-full rounded-full bg-primary transition-all duration-500"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
-                <p className="text-xs text-ink/40 mt-2">
+                <p className="text-xs text-muted-foreground mt-2">
                   {progressPercent < 50 ? 'Hãy điền thêm thông tin để sản phẩm hoàn chỉnh hơn' : progressPercent < 100 ? 'Sắp xong rồi! Bổ sung thêm nhé' : 'Tuyệt vời! Sản phẩm đã đầy đủ thông tin'}
                 </p>
               </Card>

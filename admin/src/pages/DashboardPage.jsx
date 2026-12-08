@@ -1,23 +1,24 @@
 import { Link } from 'react-router-dom';
+import { HeartHandshake, Package, RefreshCw, ShoppingBag, Wallet } from 'lucide-react';
 import { reportApi } from '../api/client';
-import { Badge, Card, EmptyState, ErrorBox, PageHeader, Skeleton, StatCard, Table } from '../components/ui';
+import { Badge, Button, Card, EmptyState, ErrorBox, PageHeader, Skeleton, StatCard, Table } from '../components/ui';
 import { useAsync } from '../lib/hooks';
 import { LABELS } from '../lib/constants';
 import { displayName, formatDate, formatVnd, oid } from '../lib/format';
 
 const linkClass =
-  'rounded text-sm text-moss hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss';
+  'rounded text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 function DashboardSkeleton() {
   return (
     <div role="status" className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-28 rounded-3xl" />
+          <Skeleton key={i} className="h-28 rounded-card" />
         ))}
       </div>
-      <Skeleton className="h-56 rounded-3xl" />
-      <Skeleton className="h-56 rounded-3xl" />
+      <Skeleton className="h-56 rounded-card" />
+      <Skeleton className="h-56 rounded-card" />
       <span className="sr-only">Đang tải báo cáo…</span>
     </div>
   );
@@ -33,6 +34,7 @@ export default function DashboardPage() {
         eyebrow="Báo cáo"
         title="Tổng quan vận hành"
         description="Doanh thu marketplace, quyên góp tiền, tồn kho thấp và hoạt động gần đây."
+        actions={<Button variant="outline" onClick={reload} disabled={loading}><RefreshCw size={16} aria-hidden="true" /> Làm mới</Button>}
       />
 
       {loading ? <DashboardSkeleton /> : null}
@@ -51,16 +53,16 @@ function DashboardContent({ overview }) {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Doanh thu bán hàng" value={formatVnd(summary.orderRevenue)} hint="Thanh toán đơn thành công" />
-        <StatCard label="Quyên góp tiền" value={formatVnd(summary.donationRevenue)} hint={`${summary.moneyDonationsCompleted} khoản hoàn tất`} />
-        <StatCard label="Đơn chờ xử lý" value={summary.ordersPending} hint={`${summary.ordersPaid} đơn đã thanh toán/xử lý`} />
-        <StatCard label="Tồn kho thấp" value={summary.lowStock} hint={`${summary.listedProducts}/${summary.totalProducts} SP đang bán`} />
+        <StatCard icon={Wallet} label="Doanh thu bán hàng" value={formatVnd(summary.orderRevenue)} hint="Thanh toán đơn thành công" />
+        <StatCard icon={HeartHandshake} label="Quyên góp tiền" value={formatVnd(summary.donationRevenue)} hint={`${summary.moneyDonationsCompleted} khoản hoàn tất`} />
+        <StatCard icon={ShoppingBag} label="Đơn chờ xử lý" value={summary.ordersPending} hint={`${summary.ordersPaid} đơn đã thanh toán/xử lý`} />
+        <StatCard icon={Package} label="Tồn kho thấp" value={summary.lowStock} hint={`${summary.listedProducts}/${summary.totalProducts} sản phẩm đang bán`} />
       </div>
 
       <div className="mt-6 space-y-4">
         <Card>
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="font-display text-xl">Đơn gần đây</h2>
+            <h2 className="font-semibold text-xl">Đơn gần đây</h2>
             <Link aria-label="Xem tất cả đơn hàng" className={linkClass} to="/orders">
               Xem tất cả
             </Link>
@@ -78,7 +80,7 @@ function DashboardContent({ overview }) {
                   render: (row) => (
                     <Link
                       aria-label={`Xem đơn hàng ${row.orderCode}`}
-                      className="rounded font-medium text-moss hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
+                      className="rounded font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       to="/orders"
                     >
                       {row.orderCode}
@@ -108,13 +110,13 @@ function DashboardContent({ overview }) {
               ]}
             />
           ) : (
-            <p className="text-sm text-ink/50">Chưa có đơn.</p>
+            <p className="text-sm text-muted-foreground">Chưa có đơn.</p>
           )}
         </Card>
 
         <Card>
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="font-display text-xl">Thanh toán</h2>
+            <h2 className="font-semibold text-xl">Thanh toán</h2>
             <Link aria-label="Xem tất cả thanh toán" className={linkClass} to="/payments">
               Xem tất cả
             </Link>
@@ -134,13 +136,13 @@ function DashboardContent({ overview }) {
               ]}
             />
           ) : (
-            <p className="text-sm text-ink/50">Chưa có thanh toán.</p>
+            <p className="text-sm text-muted-foreground">Chưa có thanh toán.</p>
           )}
         </Card>
 
         <Card>
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="font-display text-xl">Kho gần đây</h2>
+            <h2 className="font-semibold text-xl">Kho gần đây</h2>
             <Link aria-label="Xem tất cả giao dịch kho" className={linkClass} to="/inventory">
               Xem tất cả
             </Link>
@@ -160,7 +162,7 @@ function DashboardContent({ overview }) {
               ]}
             />
           ) : (
-            <p className="text-sm text-ink/50">Chưa có giao dịch kho.</p>
+            <p className="text-sm text-muted-foreground">Chưa có giao dịch kho.</p>
           )}
         </Card>
       </div>

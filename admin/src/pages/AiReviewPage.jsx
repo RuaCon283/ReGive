@@ -35,10 +35,10 @@ function suggestionToForm(suggestion = {}) {
 function AiReviewSkeleton() {
   return (
     <div role="status" className="space-y-4">
-      <Skeleton className="h-16 w-2/3 rounded-3xl" />
+      <Skeleton className="h-16 w-2/3 rounded-card" />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Skeleton className="h-96 rounded-3xl" />
-        <Skeleton className="h-96 rounded-3xl" />
+        <Skeleton className="h-96 rounded-card" />
+        <Skeleton className="h-96 rounded-card" />
       </div>
       <span className="sr-only">Đang tải đánh giá AI…</span>
     </div>
@@ -49,7 +49,7 @@ function PendingSkeleton() {
   return (
     <div role="status" className="grid gap-3">
       {[0, 1, 2].map((i) => (
-        <Skeleton key={i} className="h-20 rounded-3xl" />
+        <Skeleton key={i} className="h-20 rounded-card" />
       ))}
       <span className="sr-only">Đang tải hàng chờ AI…</span>
     </div>
@@ -150,26 +150,26 @@ export default function AiReviewPage() {
     return (
       <div>
         <PageHeader
-          eyebrow="AI · Human-in-the-loop"
+          eyebrow="Đánh giá sản phẩm"
           title="So sánh gợi ý AI"
-          description="Xem ảnh và gợi ý bên trái, chỉnh form bên phải, rồi Confirm. AI không tự đăng marketplace."
+          description="Đối chiếu thông tin sản phẩm với gợi ý AI, chỉnh sửa nếu cần và xác nhận để áp dụng."
           actions={
             <Link
               to="/ai"
               aria-label="Quay lại hàng chờ AI"
-              className="rounded text-sm text-moss hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
+              className="rounded text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               ← Hàng chờ AI
             </Link>
           }
         />
-        <div className="mb-4 rounded-2xl bg-lime/30 px-4 py-3 text-sm text-ink">
-          Trạng thái: <Badge value={detail.status} map={LABELS.ai} /> · Provider {detail.provider || 'heuristic'} ·{' '}
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-control border border-p-s200 bg-primary-soft px-4 py-3 text-sm text-foreground">
+          Trạng thái: <Badge value={detail.status} map={LABELS.ai} /> ·{' '}
           {formatDate(detail.createdAt)}
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
-            <h2 className="font-display mb-3 text-2xl">{product?.name || 'Sản phẩm'}</h2>
+            <h2 className="font-semibold mb-3 text-2xl">{product?.name || 'Sản phẩm'}</h2>
             {product?.images?.length ? (
               <div className="mb-4 flex gap-2 overflow-x-auto">
                 {product.images.map((src) => (
@@ -177,54 +177,54 @@ export default function AiReviewPage() {
               key={src}
               src={src}
               alt={product.name ? `Ảnh sản phẩm: ${product.name}` : 'Ảnh sản phẩm'}
-              className="h-36 w-36 rounded-2xl object-cover"
+              className="h-36 w-36 rounded-xl object-cover"
             />
                 ))}
               </div>
             ) : (
-              <div className="mb-4 flex h-36 items-center justify-center rounded-2xl bg-mist text-sm text-ink/50">
+              <div className="mb-4 flex h-36 items-center justify-center rounded-xl bg-muted text-sm text-muted-foreground">
                 Không có ảnh
               </div>
             )}
-            <p className="mb-4 text-sm text-ink/70">{product?.description || detail.input?.extraNote || '—'}</p>
+            <p className="mb-4 text-sm text-muted-foreground">{product?.description || detail.input?.extraNote || '—'}</p>
             <dl className="space-y-2 text-sm">
-              <div className="flex justify-between gap-4 border-b border-forest/8 py-2">
-                <dt className="text-ink/50">Danh mục</dt>
+              <div className="flex justify-between gap-4 border-b border-border-subtle py-2">
+                <dt className="text-muted-foreground">Danh mục</dt>
                 <dd>{suggestion.category || '—'}</dd>
               </div>
-              <div className="flex justify-between gap-4 border-b border-forest/8 py-2">
-                <dt className="text-ink/50">Tình trạng</dt>
+              <div className="flex justify-between gap-4 border-b border-border-subtle py-2">
+                <dt className="text-muted-foreground">Tình trạng</dt>
                 <dd>{LABELS.condition[suggestion.condition] || suggestion.condition || '—'}</dd>
               </div>
-              <div className="flex justify-between gap-4 border-b border-forest/8 py-2">
-                <dt className="text-ink/50">Chất lượng</dt>
+              <div className="flex justify-between gap-4 border-b border-border-subtle py-2">
+                <dt className="text-muted-foreground">Chất lượng</dt>
                 <dd>{LABELS.quality[suggestion.quality] || suggestion.quality || '—'}</dd>
               </div>
-              <div className="flex justify-between gap-4 border-b border-forest/8 py-2">
-                <dt className="text-ink/50">Giá gợi ý</dt>
+              <div className="flex justify-between gap-4 border-b border-border-subtle py-2">
+                <dt className="text-muted-foreground">Giá gợi ý</dt>
                 <dd>{formatVnd(suggestion.suggestedPrice)}</dd>
               </div>
-              <div className="flex justify-between gap-4 border-b border-forest/8 py-2">
-                <dt className="text-ink/50">Marketplace?</dt>
+              <div className="flex justify-between gap-4 border-b border-border-subtle py-2">
+                <dt className="text-muted-foreground">Marketplace?</dt>
                 <dd>{suggestion.suitableForMarketplace ? 'Có' : 'Không'}</dd>
               </div>
               <div className="flex justify-between gap-4 py-2">
-                <dt className="text-ink/50">Độ tin cậy</dt>
+                <dt className="text-muted-foreground">Độ tin cậy</dt>
                 <dd>{suggestion.confidence != null ? Math.round(suggestion.confidence * 100) + '%' : '—'}</dd>
               </div>
             </dl>
             {suggestion.rationale ? (
-              <p className="mt-4 rounded-2xl bg-white p-3 text-sm text-ink/70">{suggestion.rationale}</p>
+              <p className="mt-4 rounded-xl bg-white p-3 text-sm text-muted-foreground">{suggestion.rationale}</p>
             ) : null}
           </Card>
 
           <Card>
-            <h2 className="font-display mb-1 text-2xl">Quyết định của nhân sự</h2>
-            <p className="mb-4 text-sm text-ink/55">
-              {changed ? 'Bạn đang override gợi ý AI.' : 'Giữ nguyên gợi ý rồi xác nhận.'}
+            <h2 className="font-semibold mb-1 text-2xl">Quyết định của nhân sự</h2>
+            <p className="mb-4 text-sm text-muted-foreground">
+              {changed ? 'Bạn đã chỉnh sửa gợi ý AI.' : 'Kiểm tra gợi ý trước khi xác nhận.'}
             </p>
             {detail.status !== 'suggested' ? (
-              <p className="text-sm text-ink/60">Assessment này đã được xử lý.</p>
+              <p className="text-sm text-muted-foreground">Đánh giá này đã được xử lý.</p>
             ) : (
               <form
                 className="space-y-3"
@@ -236,7 +236,7 @@ export default function AiReviewPage() {
                 <Field label="Danh mục">
                   <Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
                 </Field>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Tình trạng">
                     <Select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })}>
                       {CONDITIONS.map((s) => (
@@ -256,7 +256,7 @@ export default function AiReviewPage() {
                     </Select>
                   </Field>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Giá gợi ý">
                     <Input
                       type="number"
@@ -290,7 +290,7 @@ export default function AiReviewPage() {
                 </Field>
                 <div className="flex flex-wrap gap-2 pt-2">
                   <Button type="submit" disabled={saving} loading={saving === 'confirm'}>
-                    {saving === 'confirm' ? 'Đang lưu…' : changed ? 'Override & áp dụng' : 'Confirm & áp dụng'}
+                    {saving === 'confirm' ? 'Đang lưu…' : changed ? 'Lưu chỉnh sửa và áp dụng' : 'Xác nhận và áp dụng'}
                   </Button>
                   <Button variant="danger" disabled={saving} loading={saving === 'reject'} onClick={reject}>
                     Từ chối
@@ -307,9 +307,9 @@ export default function AiReviewPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="AI Review"
+        eyebrow="Đánh giá sản phẩm"
         title="Hàng chờ AI"
-        description="Chỉ các assessment status suggested. Confirm mới ghi vào product; publish là bước khác."
+        description="Xem xét các gợi ý AI đang chờ xác nhận trước khi áp dụng vào sản phẩm."
       />
       <DataState
         loading={pending.loading}
@@ -325,7 +325,7 @@ export default function AiReviewPage() {
           <Card key={oid(a)} className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="font-medium">{a.product?.name || 'Sản phẩm'}</p>
-              <p className="text-sm text-ink/60">
+              <p className="text-sm text-muted-foreground">
                 {a.suggestion?.category} · {LABELS.condition[a.suggestion?.condition] || a.suggestion?.condition} ·{' '}
                 {formatVnd(a.suggestion?.suggestedPrice)} · {formatDate(a.createdAt)}
               </p>
@@ -334,7 +334,7 @@ export default function AiReviewPage() {
               onClick={() => navigate(`/ai/${oid(a)}`)}
               aria-label={`Review gợi ý AI cho ${a.product?.name || 'sản phẩm'}`}
             >
-              Review
+              Xem đánh giá
             </Button>
           </Card>
         ))}

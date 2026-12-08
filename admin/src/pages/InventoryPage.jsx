@@ -74,7 +74,7 @@ export default function InventoryPage() {
       <PageHeader
         eyebrow="Kho vận"
         title="Kho & tồn"
-        description="Nhập, xuất, điều chỉnh tồn. Publish marketplace cần sản phẩm còn hàng."
+        description="Quản lý nhập, xuất và tồn kho để sẵn sàng đăng bán sản phẩm."
       />
 
       <DataState
@@ -84,8 +84,8 @@ export default function InventoryPage() {
         onRetry={summary.reload}
         skeleton={
           <div role="status" className="mb-6 grid gap-4 sm:grid-cols-2">
-            <Skeleton className="h-28 rounded-3xl" />
-            <Skeleton className="h-28 rounded-3xl" />
+            <Skeleton className="h-28 rounded-card" />
+            <Skeleton className="h-28 rounded-card" />
             <span className="sr-only">Đang tải tồn kho…</span>
           </div>
         }
@@ -101,7 +101,7 @@ export default function InventoryPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-1">
-          <h2 className="font-display mb-4 text-xl">Ghi nhận kho</h2>
+          <h2 className="font-semibold mb-4 text-xl">Ghi nhận kho</h2>
           <div className="space-y-3">
             <Field label="Sản phẩm">
               <Select value={form.productId} onChange={(e) => setForm({ ...form, productId: e.target.value })}>
@@ -132,7 +132,7 @@ export default function InventoryPage() {
               <Button variant="outline" disabled={!form.productId || saving} loading={saving === 'out'} onClick={() => submit('out')}>
                 Xuất
               </Button>
-              <Button variant="lime" disabled={!form.productId || saving} loading={saving === 'adjust'} onClick={() => submit('adjust')}>
+              <Button variant="secondary" disabled={!form.productId || saving} loading={saving === 'adjust'} onClick={() => submit('adjust')}>
                 Điều chỉnh
               </Button>
             </div>
@@ -140,7 +140,7 @@ export default function InventoryPage() {
         </Card>
 
         <Card className="lg:col-span-2">
-          <h2 className="font-display mb-4 text-xl">Tồn hiện tại</h2>
+          <h2 className="font-semibold mb-4 text-xl">Tồn hiện tại</h2>
           {stock?.products?.length ? (
             <Table
               label="Tồn kho hiện tại"
@@ -153,7 +153,7 @@ export default function InventoryPage() {
                   render: (row) => (
                     <Link
                       aria-label={`Xem sản phẩm ${row.name}`}
-                      className="rounded font-medium text-moss hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
+                      className="rounded font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       to={`/products/${oid(row)}`}
                     >
                       {row.name}
@@ -175,7 +175,7 @@ export default function InventoryPage() {
 
       <Card className="mt-4">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="font-display text-xl">Lịch sử giao dịch</h2>
+          <h2 className="font-semibold text-xl">Lịch sử giao dịch</h2>
           <div className="w-48">
             <FilterSelect
               label="Lọc theo loại giao dịch kho"

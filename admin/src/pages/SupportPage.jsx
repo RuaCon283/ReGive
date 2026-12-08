@@ -56,7 +56,7 @@ export default function SupportPage() {
       <PageHeader
         eyebrow="Hỗ trợ"
         title="Yêu cầu hỗ trợ"
-        description="Duyệt hồ sơ người thụ hưởng. Không lộ dữ liệu nhạy cảm ra ngoài phạm vi nhân sự."
+        description="Xem xét yêu cầu từ người thụ hưởng và theo dõi tiến trình hỗ trợ."
       />
       <div className="mb-4 max-w-xs">
         <FilterSelect
@@ -87,7 +87,7 @@ export default function SupportPage() {
                 render: (row) => (
                   <div>
                     <p className="font-medium">{displayName(row.beneficiary)}</p>
-                    <p className="text-xs text-ink/50">
+                    <p className="text-xs text-muted-foreground">
                       {row.beneficiary?.phone || row.beneficiary?.email}
                       {row.beneficiary?.beneficiaryInfo?.householdSize
                         ? ` · ${row.beneficiary.beneficiaryInfo.householdSize} người`
@@ -102,7 +102,7 @@ export default function SupportPage() {
                 render: (row) => (
                   <div>
                     <p className="font-medium">{row.title}</p>
-                    <p className="line-clamp-2 text-xs text-ink/55">{row.description}</p>
+                    <p className="line-clamp-2 text-xs text-muted-foreground">{row.description}</p>
                   </div>
                 ),
               },
@@ -120,7 +120,7 @@ export default function SupportPage() {
                   <button
                     type="button"
                     onClick={() => openReview(row)}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-forest hover:bg-ink/5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-primary hover:bg-foreground/5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     <SquarePen size={16} />
                     Xử lý
@@ -135,9 +135,9 @@ export default function SupportPage() {
       <Modal open={Boolean(current)} title="Xử lý yêu cầu hỗ trợ" onClose={() => setCurrent(null)}>
         {current ? (
           <form className="space-y-3" onSubmit={onReview}>
-            <p className="text-sm text-ink/70">{current.description}</p>
+            <p className="text-sm text-muted-foreground">{current.description}</p>
             {current.beneficiary?.address ? (
-              <p className="text-xs text-ink/50">Địa chỉ: {current.beneficiary.address}</p>
+              <p className="text-xs text-muted-foreground">Địa chỉ: {current.beneficiary.address}</p>
             ) : null}
             <Field label="Trạng thái">
               <Select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>

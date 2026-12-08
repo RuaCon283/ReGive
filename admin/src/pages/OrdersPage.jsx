@@ -47,7 +47,7 @@ export default function OrdersPage() {
       <PageHeader
         eyebrow="Vận hành"
         title="Đơn hàng"
-        description="Chỉ chuyển trạng thái hợp lệ: paid → processing → shipped → completed. Huỷ khi pending/paid/processing."
+        description="Theo dõi đơn mua hàng, xác nhận xử lý và cập nhật tiến trình giao hàng."
       />
       <div className="mb-4 max-w-xs">
         <FilterSelect
@@ -79,7 +79,7 @@ export default function OrdersPage() {
                 render: (row) => (
                   <div>
                     <p>{displayName(row.buyer)}</p>
-                    <p className="text-xs text-ink/50">{row.phone || row.buyer?.phone}</p>
+                    <p className="text-xs text-muted-foreground">{row.phone || row.buyer?.phone}</p>
                   </div>
                 ),
               },
@@ -114,7 +114,7 @@ export default function OrdersPage() {
       <Modal open={Boolean(current)} title={current ? `Đơn ${current.orderCode}` : ''} onClose={() => setCurrent(null)}>
         {current ? (
           <div className="space-y-4">
-            <p className="text-sm text-ink/70">
+            <p className="text-sm text-muted-foreground">
               {displayName(current.buyer)} · {current.shippingAddress || 'Chưa có địa chỉ'}
             </p>
             <p className="text-sm">
@@ -136,7 +136,7 @@ export default function OrdersPage() {
                 </Button>
               ))}
               {!ORDER_NEXT[current.status]?.length ? (
-                <p className="text-sm text-ink/50">Không còn bước chuyển trạng thái.</p>
+                <p className="text-sm text-muted-foreground">Không còn bước chuyển trạng thái.</p>
               ) : null}
             </div>
           </div>

@@ -21,7 +21,7 @@ import { displayName, formatDate, formatDateOnly, formatVnd, oid } from '../lib/
 import { useAsync } from '../lib/hooks';
 
 const linkClass =
-  'rounded text-sm text-moss hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss';
+  'rounded text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 export default function CampaignDetailPage() {
   const { id } = useParams();
@@ -84,22 +84,22 @@ export default function CampaignDetailPage() {
           </div>
 
           <Card>
-            <h2 className="font-display text-xl">Thông tin</h2>
+            <h2 className="font-semibold text-xl">Thông tin</h2>
             <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-              <p className="text-ink/70"><strong>Địa điểm:</strong> {campaign.location}</p>
-              <p className="text-ink/70"><strong>Tổ chức:</strong> {campaign.organization || '—'}</p>
-              <p className="text-ink/70"><strong>Danh mục:</strong> {campaign.category || '—'}</p>
-              <p className="text-ink/70"><strong>Mục tiêu:</strong> {campaign.goal}</p>
+              <p className="text-muted-foreground"><strong>Địa điểm:</strong> {campaign.location}</p>
+              <p className="text-muted-foreground"><strong>Tổ chức:</strong> {campaign.organization || '—'}</p>
+              <p className="text-muted-foreground"><strong>Danh mục:</strong> {campaign.category || '—'}</p>
+              <p className="text-muted-foreground"><strong>Mục tiêu:</strong> {campaign.goal}</p>
             </div>
             {campaign.description && (
-              <p className="mt-3 text-sm text-ink/70 whitespace-pre-wrap">{campaign.description}</p>
+              <p className="mt-3 text-sm text-muted-foreground whitespace-pre-wrap">{campaign.description}</p>
             )}
           </Card>
 
           {/* Chỉ ADMIN mới thêm được cập nhật hoạt động — nhất quán với quyền sửa/xoá chiến dịch */}
           {isAdmin && (
           <Card>
-            <h2 className="font-display text-xl">Thêm cập nhật hoạt động</h2>
+            <h2 className="font-semibold text-xl">Thêm cập nhật hoạt động</h2>
             <form className="mt-3 space-y-3" onSubmit={submitActivity}>
               <Field label="Tiêu đề" required>
                 <Input value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="Ví dụ: Trao quà đợt 1" />
@@ -117,7 +117,7 @@ export default function CampaignDetailPage() {
           )}
 
           <Card>
-            <h2 className="font-display text-xl">Nhật ký hoạt động</h2>
+            <h2 className="font-semibold text-xl">Nhật ký hoạt động</h2>
             {campaign.activities?.length ? (
               <Table
                 compact
@@ -132,12 +132,12 @@ export default function CampaignDetailPage() {
                 ]}
               />
             ) : (
-              <p className="text-sm text-ink/50">Chưa có cập nhật hoạt động.</p>
+              <p className="text-sm text-muted-foreground">Chưa có cập nhật hoạt động.</p>
             )}
           </Card>
 
           <Card>
-            <h2 className="font-display text-xl">Quyên góp</h2>
+            <h2 className="font-semibold text-xl">Quyên góp</h2>
             {donationsQ.loading ? (
               <TableSkeleton rows={3} columns={4} />
             ) : donations.length ? (
@@ -154,12 +154,12 @@ export default function CampaignDetailPage() {
                 ]}
               />
             ) : (
-              <p className="text-sm text-ink/50">Chưa có quyên góp.</p>
+              <p className="text-sm text-muted-foreground">Chưa có quyên góp.</p>
             )}
           </Card>
 
           <Card>
-            <h2 className="font-display text-xl">Tình nguyện viên</h2>
+            <h2 className="font-semibold text-xl">Tình nguyện viên</h2>
             {volunteersQ.loading ? (
               <TableSkeleton rows={3} columns={4} />
             ) : volunteers.length ? (
@@ -176,7 +176,7 @@ export default function CampaignDetailPage() {
                 ]}
               />
             ) : (
-              <p className="text-sm text-ink/50">Chưa có tình nguyện viên.</p>
+              <p className="text-sm text-muted-foreground">Chưa có tình nguyện viên.</p>
             )}
           </Card>
         </div>

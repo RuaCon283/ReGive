@@ -465,6 +465,12 @@ async function assessProductInput(input) {
     try {
       return await runGeminiAssessment(input);
     } catch (err) {
+      console.error('[Gemini] Model:', config.aiModel);
+    console.error('[Gemini] Error name:', err.name);
+    console.error(
+      '[Gemini] Error message:',
+      String(err.message).split(config.aiApiKey || '__NO_KEY__').join('[REDACTED]')
+    );
       const fallback = await runHeuristicAssessment(input);
       return {
         ...fallback,

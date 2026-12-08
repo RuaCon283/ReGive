@@ -74,7 +74,7 @@ export default function UsersPage() {
                 render: (row) => (
                   <div>
                     <p className="font-medium">{row.fullName}</p>
-                    <p className="text-xs text-ink/50">{row.email}</p>
+                    <p className="text-xs text-muted-foreground">{row.email}</p>
                   </div>
                 ),
               },
@@ -85,7 +85,7 @@ export default function UsersPage() {
                   isSelf(row) ? (
                     <Badge value={row.role} map={LABELS.role} />
                   ) : (
-                    <Select value={row.role} onChange={(e) => handleRoleChange(row, e.target.value)}>
+                    <Select aria-label={`Vai trò của ${row.fullName}`} value={row.role} onChange={(e) => handleRoleChange(row, e.target.value)}>
                       {Object.values(ROLES).map((r) => (
                         <option key={r} value={r}>
                           {LABELS.role[r]}
@@ -116,8 +116,8 @@ export default function UsersPage() {
                     <button
                       type="button"
                       onClick={() => handleToggleStatus(row)}
-                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss ${
-                        row.isActive ? 'text-rose hover:bg-rose/10' : 'text-moss hover:bg-ink/5'
+                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        row.isActive ? 'text-danger hover:bg-danger/10' : 'text-primary hover:bg-foreground/5'
                       }`}
                     >
                       {row.isActive ? <Lock size={16} /> : <Unlock size={16} />}

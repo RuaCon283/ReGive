@@ -1,0 +1,73 @@
+{
+  "auditDate": "2026-11-07",
+  "sourceCommit": "35a8324",
+  "target": "http://127.0.0.1:3000",
+  "locale": "vi",
+  "environment": {
+    "backendDefaultHealth": "http://127.0.0.1:5000/api/health",
+    "backendDefaultStatus": "ECONNREFUSED",
+    "visibleDataState": "Network Error; no live campaign or product data verified",
+    "authenticatedJourneysTested": false,
+    "paymentsSubmitted": false,
+    "userStudyConducted": false
+  },
+  "homeMeasurements": [
+    {
+      "viewportWidth": 1440,
+      "viewportHeight": 900,
+      "scrollWidth": 1440,
+      "heroHeadingTop": 188,
+      "heroHeadingFontSize": 60,
+      "calculatorHeadingTop": 1223,
+      "campaignHeadingTop": 1836,
+      "marketplaceHeadingTop": 2461,
+      "languageSelectHeight": 34
+    },
+    {
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "scrollWidth": 390,
+      "heroHeadingTop": 204,
+      "heroHeadingFontSize": 30,
+      "calculatorHeadingTop": 1491,
+      "campaignHeadingTop": 2259,
+      "marketplaceHeadingTop": 2947,
+      "languageSelectHeight": 34,
+      "mobileFilterChipHeight": 36
+    }
+  ],
+  "contrastReferencePairs": [
+    { "foreground": "#024870", "background": "#FFFFFF", "ratio": 9.71 },
+    { "foreground": "#64748B", "background": "#FFFFFF", "ratio": 4.76 },
+    { "foreground": "#94A3B8", "background": "#FFFFFF", "ratio": 2.56 },
+    { "foreground": "#0AA3D6", "background": "#FFFFFF", "ratio": 2.91 },
+    { "foreground": "#18C9FF", "background": "#FFFFFF", "ratio": 1.94 },
+    { "foreground": "#0284C7", "background": "#F0F9FF", "ratio": 3.84 }
+  ],
+  "staticClassOccurrences": {
+    "scope": "TSX source under regive-user/src/app and regive-user/src/components; not rendered element counts",
+    "gradient": { "count": 53, "files": 24 },
+    "fontBlack": { "count": 119, "files": 37 },
+    "textXsOr10pxOr11px": { "count": 486, "files": 48 },
+    "rounded2xlOr3xl": { "count": 228, "files": 45 },
+    "transitionAll": { "count": 21, "files": 12 }
+  },
+  "tasteQuickScan": {
+    "fail": 73,
+    "warn": 33,
+    "archive": "taste-home-raw.zip",
+    "interpretation": "Marketing/design heuristics with false positives; not a WCAG score or a count of independently confirmed product defects",
+    "limitations": [
+      "Quick scan, not a full interaction audit",
+      "Rhythm, address and tile checks disabled",
+      "Forms, authenticated tasks, hover and reduced-motion behavior not certified",
+      "No production performance or conversion conclusions"
+    ]
+  },
+  "screenshots": [
+    "home-desktop.png",
+    "home-mobile.png",
+    "campaigns-mobile.png",
+    "register-mobile.png"
+  ]
+}

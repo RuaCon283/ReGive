@@ -1,0 +1,750 @@
+{
+  "fixture": true,
+  "results": [
+    {
+      "locale": "vi",
+      "route": "/",
+      "heading": "Góp tiền, đồ dùng và thời gian cho cộng đồng.",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/about",
+      "heading": "Về ReGive — Nền Tảng Trao Tặng Tuần Hoàn",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/faq",
+      "heading": "Câu Hỏi Thường Gặp (FAQ)",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/policy",
+      "heading": "Chính Sách & Điều Khoản Hoạt Động",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/login",
+      "heading": "Đăng Nhập Tài Khoản",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/register",
+      "heading": "Tạo Tài Khoản Mới",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/forgot-password",
+      "heading": "Quên Mật Khẩu",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/reset-password",
+      "heading": "Đặt Lại Mật Khẩu",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/verify-email",
+      "heading": "Xác Thực Email",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/campaigns",
+      "heading": "Chiến Dịch Thiện Nguyện",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/marketplace",
+      "heading": "Vật Phẩm Gây Quỹ ReGive",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/transparency",
+      "heading": "Sổ cái nguồn lực cộng đồng",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/me/dashboard",
+      "heading": "Xin chào, Người kiểm thử!",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/profile",
+      "heading": "Cài Đặt Tài Khoản",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/notifications",
+      "heading": "Thông Báo Của Bạn",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/me/donations",
+      "heading": "Lịch Sử Quyên Góp",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/me/donations/fixture",
+      "heading": "Chi tiết quyên góp",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/me/orders",
+      "heading": "Đơn Hàng Marketplace",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/me/orders/fixture",
+      "heading": "Chi tiết đơn hàng",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/me/payments",
+      "heading": "Lịch Sử Thanh Toán",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/me/support-requests",
+      "heading": "Yêu Cầu Hỗ Trợ Của Tôi",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/me/support-requests/fixture",
+      "heading": "Chi tiết yêu cầu hỗ trợ",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/me/volunteers",
+      "heading": "Đăng Ký Tình Nguyện",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/me/volunteers/fixture",
+      "heading": "Chi tiết đăng ký tình nguyện",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/support/new",
+      "heading": "Gửi Yêu Cầu Hỗ Trợ",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/campaigns/create",
+      "heading": "Đề xuất chiến dịch thiện nguyện mới",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/campaigns/fixture",
+      "heading": "Góp sách cho lớp học cộng đồng",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/campaigns/fixture/donate-money",
+      "heading": "Ủng hộ tiền",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/campaigns/fixture/donate-product",
+      "heading": "Quyên Góp Hiện Vật",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/campaigns/fixture/volunteer",
+      "heading": "Đăng Ký Tình Nguyện Viên",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/marketplace/fixture",
+      "heading": "Bộ sách đọc dành cho học sinh",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "vi",
+      "route": "/payments/fixture/checkout",
+      "heading": "Thông tin thanh toán",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/",
+      "heading": "Give money, useful items and your time.",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/about",
+      "heading": "About ReGive — A Circular Giving Platform",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/faq",
+      "heading": "Frequently Asked Questions (FAQ)",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/policy",
+      "heading": "Policies & Terms of Operation",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/login",
+      "heading": "Sign In",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/register",
+      "heading": "Create an Account",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/forgot-password",
+      "heading": "Forgot Password",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/reset-password",
+      "heading": "Reset Password",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/verify-email",
+      "heading": "Verify Email",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/campaigns",
+      "heading": "Charity Campaigns",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/marketplace",
+      "heading": "ReGive Fundraising Items",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/transparency",
+      "heading": "Community resources ledger",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/me/dashboard",
+      "heading": "Hello, Người kiểm thử!",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/profile",
+      "heading": "Account Settings",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/notifications",
+      "heading": "Your Notifications",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/me/donations",
+      "heading": "Donation History",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/me/donations/fixture",
+      "heading": "Donation details",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/me/orders",
+      "heading": "Marketplace Orders",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/me/orders/fixture",
+      "heading": "Order details",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/me/payments",
+      "heading": "Payment History",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/me/support-requests",
+      "heading": "My Support Requests",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/me/support-requests/fixture",
+      "heading": "Support request details",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/me/volunteers",
+      "heading": "Volunteer Registrations",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/me/volunteers/fixture",
+      "heading": "Volunteer registration details",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/support/new",
+      "heading": "Request Support",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/campaigns/create",
+      "heading": "Propose a charity campaign",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/campaigns/fixture",
+      "heading": "Góp sách cho lớp học cộng đồng",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/campaigns/fixture/donate-money",
+      "heading": "Donate money",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/campaigns/fixture/donate-product",
+      "heading": "Donate Items",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/campaigns/fixture/volunteer",
+      "heading": "Volunteer Registration",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/marketplace/fixture",
+      "heading": "Bộ sách đọc dành cho học sinh",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "locale": "en",
+      "route": "/payments/fixture/checkout",
+      "heading": "Payment details",
+      "overflow": false,
+      "applicationError": false
+    },
+    {
+      "width": 1440,
+      "route": "/",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/campaigns",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/marketplace",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/register?intent=support",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/campaigns/fixture",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/marketplace/fixture",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/campaigns/fixture/donate-product",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/me/dashboard",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/payments/fixture/checkout",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/campaigns",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/marketplace",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/register?intent=support",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/campaigns/fixture",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/marketplace/fixture",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/campaigns/fixture/donate-product",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/me/dashboard",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/payments/fixture/checkout",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/campaigns",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/marketplace",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/register?intent=support",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/campaigns/fixture",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/marketplace/fixture",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/campaigns/fixture/donate-product",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/me/dashboard",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/payments/fixture/checkout",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/campaigns",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/marketplace",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/register?intent=support",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/campaigns/fixture",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/marketplace/fixture",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/campaigns/fixture/donate-product",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/me/dashboard",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/payments/fixture/checkout",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/campaigns",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/marketplace",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/register?intent=support",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/campaigns/fixture",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/marketplace/fixture",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/campaigns/fixture/donate-product",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/me/dashboard",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/payments/fixture/checkout",
+      "overflow": false
+    }
+  ],
+  "issues": [],
+  "checks": {
+    "errors": [
+      {
+        "route": "/campaigns",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/marketplace",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/transparency",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/dashboard",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/donations",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/orders",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/payments",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/volunteers",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/support-requests",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      }
+    ],
+    "confirmationCount": 1,
+    "testPaymentRecorded": true,
+    "orderPaymentTitle": true,
+    "noUnknownPaymentConfirmation": true,
+    "quickViewOpened": true,
+    "quickViewClosed": true,
+    "filterUrl": "http://127.0.0.1:3107/campaigns?searchQuery=s%C3%A1ch",
+    "filterValue": "sách",
+    "beneficiaryChecked": true,
+    "skipLink": "Đến nội dung chính",
+    "falseGrade": false,
+    "noWarranty": true,
+    "falseLegalVerification": false
+  }
+}

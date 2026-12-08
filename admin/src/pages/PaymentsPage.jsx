@@ -16,7 +16,7 @@ export default function PaymentsPage() {
       <PageHeader
         eyebrow="Tài chính"
         title="Thanh toán"
-        description="Sandbox gateway. Nhân sự xem toàn bộ giao dịch đơn hàng và quyên góp tiền."
+        description="Tra cứu giao dịch thanh toán đơn hàng và quyên góp tiền qua cổng thanh toán thử nghiệm."
       />
       <div className="mb-4 grid max-w-xl gap-3 sm:grid-cols-2">
         <FilterSelect

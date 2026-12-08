@@ -1,0 +1,302 @@
+{
+  "fixture": true,
+  "results": [
+    {
+      "width": 1440,
+      "route": "/",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/campaigns",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/marketplace",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/register?intent=support",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/campaigns/fixture",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/marketplace/fixture",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/campaigns/fixture/donate-product",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/me/dashboard",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "route": "/payments/fixture/checkout",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/campaigns",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/marketplace",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/register?intent=support",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/campaigns/fixture",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/marketplace/fixture",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/campaigns/fixture/donate-product",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/me/dashboard",
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "route": "/payments/fixture/checkout",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/campaigns",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/marketplace",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/register?intent=support",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/campaigns/fixture",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/marketplace/fixture",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/campaigns/fixture/donate-product",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/me/dashboard",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "route": "/payments/fixture/checkout",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/campaigns",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/marketplace",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/register?intent=support",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/campaigns/fixture",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/marketplace/fixture",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/campaigns/fixture/donate-product",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/me/dashboard",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "route": "/payments/fixture/checkout",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/campaigns",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/marketplace",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/register?intent=support",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/campaigns/fixture",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/marketplace/fixture",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/campaigns/fixture/donate-product",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/me/dashboard",
+      "overflow": false
+    },
+    {
+      "width": 320,
+      "route": "/payments/fixture/checkout",
+      "overflow": false
+    }
+  ],
+  "issues": [],
+  "checks": {
+    "errors": [
+      {
+        "route": "/campaigns",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/marketplace",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/transparency",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/dashboard",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/donations",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/orders",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/payments",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/volunteers",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      },
+      {
+        "route": "/me/support-requests",
+        "alert": true,
+        "hasTechnicalError": false,
+        "hasEmptyState": false
+      }
+    ],
+    "confirmationCount": 1,
+    "testPaymentRecorded": true,
+    "orderPaymentTitle": true,
+    "noUnknownPaymentConfirmation": true,
+    "quickViewOpened": true,
+    "quickViewClosed": true,
+    "filterUrl": "http://127.0.0.1:3107/campaigns?searchQuery=s%C3%A1ch",
+    "filterValue": "sách",
+    "beneficiaryChecked": true,
+    "skipLink": "Đến nội dung chính",
+    "falseGrade": false,
+    "noWarranty": true,
+    "falseLegalVerification": false
+  }
+}

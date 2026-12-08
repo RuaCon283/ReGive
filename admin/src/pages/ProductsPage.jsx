@@ -62,7 +62,7 @@ export default function ProductsPage() {
       <PageHeader
         eyebrow="Sản phẩm"
         title="Sản phẩm"
-        description="Intake → đánh giá (thủ công hoặc AI) → nhập kho → publish. AI không tự đăng bán."
+        description="Tiếp nhận, đánh giá và quản lý sản phẩm trước khi đăng bán tại cửa hàng gây quỹ."
         actions={
           <Button onClick={() => navigate('/products/new')}>
             <Plus size={18} />
@@ -99,7 +99,7 @@ export default function ProductsPage() {
                 render: (row) => (
                   <Link
                     aria-label={`Xem chi tiết sản phẩm ${row.name}`}
-                    className="rounded font-medium text-moss hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
+                    className="rounded font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     to={`/products/${oid(row)}`}
                   >
                     {row.name}
@@ -133,8 +133,8 @@ export default function ProductsPage() {
                       type="button"
                       onClick={() => togglePublish(row)}
                       disabled={busy === oid(row)}
-                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss ${
-                        row.listedOnMarketplace ? 'text-rose hover:bg-rose/10' : 'text-moss hover:bg-ink/5'
+                      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                        row.listedOnMarketplace ? 'text-danger hover:bg-danger/10' : 'text-primary hover:bg-foreground/5'
                       }`}
                     >
                       {row.listedOnMarketplace ? <Ban size={16} /> : <Rocket size={16} />}
@@ -145,7 +145,7 @@ export default function ProductsPage() {
                       onClick={() => setDeleting(row)}
                       title="Xoá sản phẩm"
                       aria-label="Xoá sản phẩm"
-                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-rose hover:bg-rose/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-danger hover:bg-danger/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
                     >
                       <Trash2 size={16} />
                       Xoá

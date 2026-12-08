@@ -4,9 +4,9 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 const ToastContext = createContext(null);
 
 const TONE_META = {
-  ok: { icon: Check, className: 'border-moss/20 bg-forest text-lime' },
-  info: { icon: Info, className: 'border-moss/20 bg-white text-forest' },
-  danger: { icon: AlertTriangle, className: 'border-rose/20 bg-white text-rose' },
+  ok: { icon: Check, className: 'border-success-border bg-success-soft text-success' },
+  info: { icon: Info, className: 'border-info-border bg-info-soft text-info' },
+  danger: { icon: AlertTriangle, className: 'border-danger-border bg-danger-soft text-danger' },
 };
 
 export function ToastProvider({ children }) {
@@ -40,7 +40,7 @@ export function ToastProvider({ children }) {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed right-4 top-4 z-[80] flex w-[min(92vw,360px)] flex-col gap-2"
+        className="pointer-events-none fixed right-4 top-24 z-[80] flex w-[min(92vw,360px)] flex-col gap-2"
       >
         {toasts.map((toast) => {
           const meta = TONE_META[toast.tone] || TONE_META.ok;
@@ -48,7 +48,7 @@ export function ToastProvider({ children }) {
           return (
             <div
               key={toast.id}
-              className={`animate-toast-in pointer-events-auto rounded-2xl border px-4 py-3 text-sm shadow-lg ${meta.className}`}
+              className={`animate-toast-in pointer-events-auto rounded-control border px-4 py-3 text-sm shadow-sm ${meta.className}`}
             >
               <div className="flex items-start gap-2.5">
                 <Icon size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
@@ -57,7 +57,7 @@ export function ToastProvider({ children }) {
                   type="button"
                   onClick={() => dismiss(toast.id)}
                   aria-label="Đóng thông báo"
-                  className="-mr-1 shrink-0 rounded-full p-1 opacity-70 transition hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+                  className="-mr-2 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
                 >
                   <X size={14} aria-hidden="true" />
                 </button>

@@ -33,12 +33,12 @@ const emptyAssess = {
 function ProductDetailSkeleton() {
   return (
     <div role="status" className="space-y-4">
-      <Skeleton className="h-16 w-2/3 rounded-3xl" />
+      <Skeleton className="h-16 w-2/3 rounded-card" />
       <div className="grid gap-4 lg:grid-cols-3">
-        <Skeleton className="h-64 rounded-3xl lg:col-span-2" />
-        <Skeleton className="h-64 rounded-3xl" />
+        <Skeleton className="h-64 rounded-card lg:col-span-2" />
+        <Skeleton className="h-64 rounded-card" />
       </div>
-      <Skeleton className="h-72 rounded-3xl" />
+      <Skeleton className="h-72 rounded-card" />
       <span className="sr-only">Đang tải sản phẩm…</span>
     </div>
   );
@@ -156,13 +156,13 @@ export default function ProductDetailPage() {
       <PageHeader
         eyebrow="Sản phẩm"
         title={product.name}
-        description="Đánh giá thủ công hoặc xác nhận gợi ý AI. Publish marketplace là bước riêng sau khi có tồn kho."
+        description="Cập nhật thông tin, đánh giá chất lượng và quản lý tồn kho trước khi đăng bán."
         actions={
           <>
             <Link
               to="/products"
               aria-label="Quay lại danh sách sản phẩm"
-              className="rounded text-sm text-moss hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
+              className="rounded text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               ← Danh sách
             </Link>
@@ -197,7 +197,7 @@ export default function ProductDetailPage() {
               key={src}
               src={src}
               alt={product.name ? `Ảnh sản phẩm: ${product.name}` : 'Ảnh sản phẩm'}
-              className="h-28 w-28 rounded-2xl object-cover"
+              className="h-28 w-28 rounded-xl object-cover"
             />
               ))}
             </div>
@@ -205,6 +205,7 @@ export default function ProductDetailPage() {
           <div className="w-48">
             <ImageUpload
               value={null}
+              disabled={uploadingImage}
               onChange={(file) => {
                 if (file) {
                   handleImageUpload(file);
@@ -213,35 +214,35 @@ export default function ProductDetailPage() {
               label="Thêm ảnh sản phẩm"
             />
           </div>
-          <p className="text-sm text-ink/70">{product.description || 'Chưa có mô tả.'}</p>
-          <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+          <p className="text-sm text-muted-foreground">{product.description || 'Chưa có mô tả.'}</p>
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             <div>
-              <dt className="text-xs text-ink/45">Giá bán</dt>
+              <dt className="text-xs text-muted-foreground">Giá bán</dt>
               <dd className="font-medium">{formatVnd(product.price)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-ink/45">Giá gợi ý</dt>
+              <dt className="text-xs text-muted-foreground">Giá gợi ý</dt>
               <dd className="font-medium">{formatVnd(product.suggestedPrice)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-ink/45">Tồn kho</dt>
+              <dt className="text-xs text-muted-foreground">Tồn kho</dt>
               <dd className="font-medium">{product.stockQuantity}</dd>
             </div>
             <div>
-              <dt className="text-xs text-ink/45">Vị trí</dt>
+              <dt className="text-xs text-muted-foreground">Vị trí</dt>
               <dd className="font-medium">{product.storageLocation || '—'}</dd>
             </div>
           </dl>
         </Card>
 
         <Card className="space-y-3">
-          <h2 className="font-display text-xl">Nhập / xuất kho</h2>
+          <h2 className="font-semibold text-xl">Nhập / xuất kho</h2>
           <Field label="Số lượng">
             <Input type="number" min="1" value={stockQty} onChange={(e) => setStockQty(Number(e.target.value) || 1)} />
           </Field>
           <div className="flex flex-wrap gap-2">
             <Button
-              variant="lime"
+              variant="secondary"
               disabled={busy === 'in'}
               loading={busy === 'in'}
               onClick={() =>
@@ -261,13 +262,13 @@ export default function ProductDetailPage() {
               Xuất kho
             </Button>
           </div>
-          <p className="text-xs text-ink/50">Publish yêu cầu sản phẩm đã review, phù hợp marketplace và còn tồn.</p>
+          <p className="text-xs text-muted-foreground">Chỉ đăng bán sản phẩm đã được đánh giá, phù hợp cửa hàng và còn hàng trong kho.</p>
         </Card>
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="font-display mb-4 text-xl">Cập nhật thông tin</h2>
+          <h2 className="font-semibold mb-4 text-xl">Cập nhật thông tin</h2>
           <form
             className="space-y-3"
             onSubmit={(e) => {
@@ -305,7 +306,7 @@ export default function ProductDetailPage() {
         </Card>
 
         <Card>
-          <h2 className="font-display mb-4 text-xl">Đánh giá thủ công</h2>
+          <h2 className="font-semibold mb-4 text-xl">Đánh giá thủ công</h2>
           <form
             className="space-y-3"
             onSubmit={(e) => {
@@ -322,7 +323,7 @@ export default function ProductDetailPage() {
               );
             }}
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Tình trạng">
                 <Select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })}>
                   {CONDITIONS.map((s) => (
@@ -345,7 +346,7 @@ export default function ProductDetailPage() {
             <Field label="Danh mục">
               <Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Giá gợi ý">
                 <Input type="number" min="0" value={form.suggestedPrice} onChange={(e) => setForm({ ...form, suggestedPrice: e.target.value })} />
               </Field>
@@ -374,11 +375,11 @@ export default function ProductDetailPage() {
       <Card className="mt-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl">AI hỗ trợ — human-in-the-loop</h2>
-            <p className="text-sm text-ink/55">Gợi ý không tự áp dụng. Confirm/override mới ghi vào sản phẩm; vẫn không auto-publish.</p>
+            <h2 className="font-semibold text-xl">Đánh giá với AI hỗ trợ</h2>
+            <p className="text-sm text-muted-foreground">Kiểm tra và xác nhận gợi ý trước khi áp dụng. Sản phẩm chỉ được đăng bán khi bạn quyết định.</p>
           </div>
           <Button
-            variant="lime"
+            variant="secondary"
             disabled={busy === 'ai'}
             loading={busy === 'ai'}
             onClick={() => run('ai', () => aiApi.assess({ productId: id }), 'AI đã trả gợi ý — hãy xác nhận')}
@@ -387,9 +388,9 @@ export default function ProductDetailPage() {
           </Button>
         </div>
         {latestSuggested ? (
-          <div className="mb-4 rounded-2xl border border-lime bg-lime/20 p-4 text-sm">
+          <div className="mb-4 rounded-xl border border-accent bg-accent/20 p-4 text-sm">
             Có đánh giá đang chờ duyệt.{' '}
-            <Link className="font-medium text-moss underline" to={`/ai/${oid(latestSuggested)}`}>
+            <Link className="font-medium text-primary underline" to={`/ai/${oid(latestSuggested)}`}>
               Mở màn hình so sánh AI
             </Link>
           </div>
@@ -397,10 +398,10 @@ export default function ProductDetailPage() {
         <div className="space-y-3">
           {assessments.length ? (
             assessments.map((a) => (
-              <div key={oid(a)} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3">
+              <div key={oid(a)} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-4 py-3">
                 <div>
                   <Badge value={a.status} map={LABELS.ai} />
-                  <p className="mt-1 text-sm text-ink/70">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {a.suggestion?.category || '—'} · {LABELS.condition[a.suggestion?.condition] || a.suggestion?.condition} ·{' '}
                     {formatVnd(a.suggestion?.suggestedPrice)} · {formatDate(a.createdAt)}
                   </p>
@@ -409,7 +410,7 @@ export default function ProductDetailPage() {
                   <Link
                     to={`/ai/${oid(a)}`}
                     aria-label={`Review đánh giá AI tạo lúc ${formatDate(a.createdAt)}`}
-                    className="rounded text-sm font-medium text-moss hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
+                    className="rounded text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     Review
                   </Link>
@@ -417,7 +418,7 @@ export default function ProductDetailPage() {
               </div>
             ))
           ) : (
-            <p className="text-sm text-ink/50">Chưa có lần gọi AI nào.</p>
+            <p className="text-sm text-muted-foreground">Chưa có lần gọi AI nào.</p>
           )}
         </div>
       </Card>
