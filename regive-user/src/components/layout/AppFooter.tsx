@@ -121,7 +121,7 @@ export const AppFooter: React.FC = () => {
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 shrink-0 text-i-s500" />
-                <span className="text-sm text-n-s500">support@regive.vn</span>
+                <span className="text-sm text-n-s500">vanvu283tg@gmail.com</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 shrink-0 text-sec-s600" />
